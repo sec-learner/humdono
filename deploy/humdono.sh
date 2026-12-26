@@ -15,7 +15,7 @@ up() {
     docker volume inspect humdono_mongo-data >/dev/null 2>&1 && die "database pehle se hai par .env nahi hai. Purani .env wapas rakho, warna password nahi milega."
     local port=18180; while ss -ltnH | awk '{print $4}' | grep -q ":$port\$"; do port=$((port + 1)); done
     (umask 077; cat > .env <<X
-DOMAIN=${DOMAIN:-humdono.equzex.in}
+DOMAIN=${DOMAIN:-humdono.equzex.com}
 HUMDONO_PORT=$port
 ADMIN_EMAIL=$ADMIN_EMAIL
 ADMIN_PASSWORD=$(rand)
@@ -59,7 +59,7 @@ web() {
   local names; names=$(awk -v me="$CONF:" '/^# configuration file /{f=$4} f!=me && /server_name/' <<<"$all")
   grep -qwF "$DOMAIN" <<<"$names" && die "$DOMAIN kisi aur nginx file me pehle se hai"
   mkdir -p /var/www/humdono
-  if [ -z "$SSL_CERT" ]; then # pehle se koi certificate is domain par chalta hai (jaise *.equzex.in)?
+  if [ -z "$SSL_CERT" ]; then # pehle se koi certificate is domain par chalta hai (jaise *.equzex.com)?
     local c
     for c in /etc/letsencrypt/live/*/fullchain.pem; do
       [ -r "$c" ] && openssl x509 -in "$c" -noout -checkend 86400 >/dev/null || continue

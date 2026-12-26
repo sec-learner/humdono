@@ -20,7 +20,7 @@ keyPassword=...
 ```
 
 ```bash
-cd app && flutter build appbundle --release --dart-define=SERVER_URL=https://humdono.equzex.in
+cd app && flutter build appbundle --release --dart-define=SERVER_URL=https://humdono.equzex.com
 ```
 
 Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam badalna ho to pehle badlo.

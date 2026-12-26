@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Sirf dekhta hai. Kuch likhta, badalta, install ya restart nahi karta.
 # Passwords, .env aur container ke environment nahi padhta.
-D=${1:-humdono.equzex.in}
+D=${1:-humdono.equzex.com}
 h() { printf '\n== %s\n' "$1"; }
 SUDO=; [ "$(id -u)" = 0 ] || { sudo -n true 2>/dev/null && SUDO="sudo -n"; }
 h "System";       . /etc/os-release; echo "$PRETTY_NAME, $(uname -m), $(nproc) CPU"; free -m | sed -n 1,3p; df -h / | tail -1

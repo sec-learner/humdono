@@ -1,6 +1,6 @@
 # Humdono server par lagana
 
-`https://humdono.equzex.in` ke liye. Sab kuch `humdono` naam ke alag Docker stack me chalta hai.
+`https://humdono.equzex.com` ke liye. Sab kuch `humdono` naam ke alag Docker stack me chalta hai.
 
 ```
 Phone → Cloudflare → Nginx (server ka, 443) → 127.0.0.1:18180 → app → MongoDB
@@ -11,7 +11,7 @@ Phone → Cloudflare → Nginx (server ka, 443) → 127.0.0.1:18180 → app → 
 - MongoDB iska apna hai. Kisi doosre project ka MongoDB use nahi hota, aur iska koi port bahar nahi khulta.
 - App sirf `127.0.0.1` par khulta hai. Port 18180 bhara ho to script agla khaali port le leti hai.
 - Memory ki hadd: app 384 MB, MongoDB 1 GB.
-- Nginx me sirf ek nayi file banti hai: `/etc/nginx/conf.d/humdono.equzex.in.conf`. Galat nikle to wapas ho jaati hai aur Nginx reload nahi hota.
+- Nginx me sirf ek nayi file banti hai: `/etc/nginx/conf.d/humdono.equzex.com.conf`. Galat nikle to wapas ho jaati hai aur Nginx reload nahi hota.
 - Certbot `certonly` me chalta hai, wo kisi site ki config nahi badalta.
 
 ## 1. Pehle dekh lo (kuch badalta nahi)
@@ -22,7 +22,7 @@ bash deploy/check.sh
 
 ## 2. Cloudflare
 
-DNS me `humdono` naam ka `A` record server ke IP par, Proxy on (orange). SSL mode **Full (strict)** hona chahiye. Ye mode poore `equzex.in` par lagta hai, isliye badalne se pehle dekh lo ki baaki sites ke paas sahi certificate hai.
+DNS me `humdono` naam ka `A` record server ke IP par, Proxy on (orange). SSL mode **Full (strict)** hona chahiye. Ye mode poore `equzex.com` par lagta hai, isliye badalne se pehle dekh lo ki baaki sites ke paas sahi certificate hai.
 
 ## 3. App aur database
 
@@ -38,7 +38,7 @@ Passwords `deploy/.env` me bante hain. Admin ka pehla password wahin se dekho au
 sudo ./deploy/humdono.sh web
 ```
 
-Certificate na mile to Cloudflare me is ek record ko thodi der "DNS only" (grey) karo, dobara chalao, phir orange. Aage certificate khud renew hota hai. Server par pehle se `*.equzex.in` ka Let's Encrypt certificate ho to script wahi use karti hai. Cloudflare Origin certificate ho to `.env` me `SSL_CERT` aur `SSL_KEY` likh do.
+Certificate na mile to Cloudflare me is ek record ko thodi der "DNS only" (grey) karo, dobara chalao, phir orange. Aage certificate khud renew hota hai. Server par pehle se `*.equzex.com` ka Let's Encrypt certificate ho to script wahi use karti hai. Cloudflare Origin certificate ho to `.env` me `SSL_CERT` aur `SSL_KEY` likh do.
 
 ## 5. Roz ka backup
 

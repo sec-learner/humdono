@@ -29,7 +29,7 @@ Phir `http://localhost:8080/admin` kholo. `INSECURE_COOKIE=1` sirf apne computer
 
 ```bash
 cd app
-flutter build apk --release --dart-define=SERVER_URL=https://humdono.equzex.in
+flutter build apk --release --dart-define=SERVER_URL=https://humdono.equzex.com
 ```
 
 `SERVER_URL` khaali ho to app poora offline chalta hai, aur cloud backup, auto-sync, feedback aur ginti chhup jaate hain.
