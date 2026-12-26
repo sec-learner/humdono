@@ -60,12 +60,13 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 
 ## Content ke naye hisse
 
-`question` (roz ka sawaal), `idea` (date aur gift), `event` (tyohaar). Diwali jaise din ki date har saal badalti hai: admin panel me “har saal” off rakh kar sahi date daalo.
+`question` (roz ka sawaal), `idea` (date aur gift), `event` (tyohaar). Diwali jaise din ki date har saal badalti hai: admin panel me “Same date every year” off rakh kar sahi date daalo.
 
 `love` (pyar ke message aur coupon) aur `shayari`. Shayari me shayar ke dehant ka saal zaroori hai: 60 saal poore na hue hon to server save nahi karta. Text hamesha kisi chhapi kitaab se milao.
 
 ## Bhasha
 
+- Admin panel, server ke message aur deploy script: sirf English.
 - App ke button, menu aur hint: English (default) ya Hinglish. Code me har line `a.tr('hinglish', 'english')` hai. User ise Settings > Profile me badalta hai.
 - Content (roz ka kaam, sawaal, shayari, message, lessons): hamesha Hindi. Default lipi Devanagari hai, user Roman (Hinglish) chun sakta hai. Isliye admin panel me har content ke do box hain.
 
@@ -75,7 +76,7 @@ Message partner tak usi locked update me jaata hai jisme baaki jaankari jaati ha
 
 ## Ghar aur khana
 
-- `wish`: “Aaj kya khayein?” (`cook`) aur “Ye le aana” (`bring`) ki list, admin me “Khana aur farmaish”. Photo app ke andar hoti hai (`app/assets/dish/`), partner ko sirf item ka id jaata hai, photo nahi. Nayi photo ke liye app update chahiye, tab tak emoji dikhta hai.
+- `wish`: “Aaj kya khayein?” (`cook`) aur “Ye le aana” (`bring`) ki list, admin me “Food and requests”. Photo app ke andar hoti hai (`app/assets/dish/`), partner ko sirf item ka id jaata hai, photo nahi. Nayi photo ke liye app update chahiye, tab tak emoji dikhta hai.
 - Photo ka naam, photographer aur licence `app/assets/dish/credits.json` me hai. Ye Settings > Photo credits me aur bheje gaye card par dikhta hai. CC licence ki ye shart hai, ise mat hatao.
 - GIF stickers (`app/assets/gif/`) hamare banaye hue hain, emoji Noto Color Emoji (OFL) ke hain. Kisi GIF website se kuch nahi aata, isliye internet ya API key nahi lagti.
 - “Ghar aa rahe hain” me location kabhi nahi jaati, sirf user ka chuna hua waqt.

@@ -62,7 +62,7 @@ export async function restoreItems(db, b, who) {
 async function seed(db) {
   const { version, ...b } = JSON.parse(readFileSync(new URL('../seed/content.json', import.meta.url), 'utf8'));
   await restoreItems(db, b, 'seed');
-  await db.versions.insertOne({ _id: await db.next('versions'), bundle: JSON.stringify(await buildBundle(db)), note: 'Shuruaati content', by: 'seed', at: now() });
+  await db.versions.insertOne({ _id: await db.next('versions'), bundle: JSON.stringify(await buildBundle(db)), note: 'Starting content', by: 'seed', at: now() });
 }
 
 export const addUser = async (db, email, pw, role) =>

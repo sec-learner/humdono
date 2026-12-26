@@ -1,5 +1,5 @@
-# Humdono ka apna alag stack. Naam, network, volume sab "humdono" se shuru hote
-# hain, isliye server ke baaki projects se kuch takrata nahi.
+# Humdono's own stack. Every name, network and volume starts with "humdono", so
+# nothing clashes with other projects on the server.
 name: humdono
 
 x-common: &common
@@ -22,7 +22,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
       TRUST_PROXY: "1"
-    # Sirf server ke andar se khulta hai. Bahar ka raasta Nginx hai.
+    # Reachable only from this machine. Nginx is the way in.
     ports: ["127.0.0.1:${HUMDONO_PORT:?}:8080"]
     networks: [web, data]
     mem_limit: 384m
@@ -41,7 +41,7 @@ services:
       - mongo-data:/data/db
       - mongo-config:/data/configdb
       - ./mongo-init.js:/docker-entrypoint-initdb.d/init.js:ro
-    # Koi port bahar nahi khulta, aur is network se internet bhi nahi.
+    # Opens no port, and this network has no internet access.
     networks: [data]
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok || quit(1)"]

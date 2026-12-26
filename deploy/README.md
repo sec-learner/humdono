@@ -62,7 +62,13 @@ Aakhri 14 backup `deploy/backups/` me rehte hain. Ye usi server par hain, isliye
 
 ## Dhyan rakhna
 
-- **Cloudflare:** "Bot Fight Mode" ya "Under Attack" on ho to phone ka app ruk sakta hai, kyunki app captcha hal nahi kar sakta.
+- **Cloudflare captcha:** app captcha hal nahi kar sakta, isliye `/api/` par challenge nahi lagna chahiye. Security rules > Custom rule, sabse upar, Action **Skip**, sab options tick:
+
+  ```
+  (http.host eq "humdono.equzex.com" and (starts_with(http.request.uri.path, "/api/") or http.request.uri.path eq "/healthz"))
+  ```
+
+  "Bot Fight Mode" (free plan) kisi rule se skip nahi hota. Wo on ho to use band karo, ya is record ko "DNS only" rakho.
 - **Cloudflare ke IP:** `nginx/cloudflare-ips.txt` me hain. Kabhi badlein to [cloudflare.com/ips](https://www.cloudflare.com/ips/) se file badal kar `web` dobara chalao.
 - **Nginx Docker me ho:** `web` command host ke Nginx ke liye hai. Us haal me Nginx ko is app ke network se jodna padega.
 - **Ek hi app container chalao.** Rate limit aur message ka kram usi ek process me sambhalta hai.
