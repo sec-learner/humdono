@@ -1,0 +1,53 @@
+# Launch ke kadam
+
+## 1. Server
+
+Poora tarika `deploy/README.md` me hai: Docker, MongoDB, Nginx, Certbot, Cloudflare, backup.
+
+## 2. App ko sign karna
+
+```bash
+keytool -genkey -v -keystore ~/humdono-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+`app/android/key.properties` banao (ye git me nahi jaati):
+
+```
+storeFile=/poora/raasta/humdono-upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+```bash
+cd app && flutter build appbundle --release --dart-define=SERVER_URL=https://humdono.equzex.in
+```
+
+Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam badalna ho to pehle badlo.
+
+## 3. Launch se pehle ki list
+
+- [ ] Naam, trademark aur Play Store par naam check
+- [ ] Privacy policy aur niyam vakeel se jaanch, apna naam aur sampark jodna (admin > Privacy aur niyam)
+- [ ] Lessons ko kisi doctor (gynaecologist) se padhwana
+- [ ] Xiaomi, Vivo, Oppo, Samsung par: phone restart ke baad dawai ka reminder, raat bhar ke baad reminder, lock screen par kya dikhta hai
+- [ ] Do asli phone par: QR scan, WhatsApp update link, auto-sync, unpair
+- [ ] App band karke dekho: partner ke update ki notification aadhe se ek ghante me aati hai?
+- [ ] Har admin ka 2-step login on karo (Mera account)
+- [ ] Shayari ke 22 text ek baar chhapi kitaab (jaise Deewan-e-Ghalib) se milao
+- [ ] Dish photos: zyadatar CC BY-SA licence ki hain. Commercial use chalta hai, par credit dikhana zaroori hai (Settings > Photo credits aur card par). Vakeel ko `app/assets/dish/credits.json` dikhana
+- [ ] Asli phone par WhatsApp me GIF aur photo card bhej kar dekhna
+- [ ] Play Store listing ke liye English privacy policy: admin me abhi Hinglish aur Hindi hai
+- [ ] Is saal ke tyohaaron ki sahi date admin panel me daalo
+- [ ] Backup banao, app hatao, dobara install karo, wapas lao: password se aur recovery code se
+- [ ] Play Console: Health apps declaration, Data safety form, 18+ target audience, exact alarm ki wajah (dawai ke reminder)
+- [ ] Naye personal account ke liye 12 testers, 14 din closed test
+- [ ] Hafta 4 me 25% log active hain? (admin > Dashboard)
+
+## 4. Paid premium se pehle
+
+Play Store payment (Google Play Billing) abhi juda nahi hai, kyunki uske liye Play Console account aur wahan bana product chahiye. Tab tak premium admin ke code se khulta hai.
+
+1. Play Console me subscription banao
+2. App me `in_app_purchase` jodo, server par purchase token Google se verify karo, phir wahi premium token do jo code wala raasta deta hai (`/api/v1/premium/redeem`)
+3. Admin > App settings me "Premium abhi sabke liye free" off karo aur Publish karo

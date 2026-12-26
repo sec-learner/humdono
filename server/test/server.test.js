@@ -1,0 +1,182 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { openDb, addUser, sha, totpAt } from '../src/db.js';
+import { createApp, isoWeek, weeksSince } from '../src/app.js';
+import { validate, publishProblems, KINDS } from '../src/schema.js';
+
+// Needs a MongoDB to talk to; uses its own throwaway database there.
+const db = await openDb(process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27017', `humdono_test_${randomBytes(4).toString('hex')}`);
+for (const r of ['owner', 'editor', 'viewer']) await addUser(db, `${r}@t`, 'correct horse 1', r);
+const srv = await createApp(db, { trustProxy: true, secureCookie: false });
+await new Promise((r) => srv.listen(0, r));
+test.after(async () => { srv.closeAllConnections(); srv.close(); await db.mongo.dropDatabase(); await db.close(); });
+const base = `http://127.0.0.1:${srv.address().port}`;
+let ipn = 0;
+const call = async (method, path, { body, cookie, headers = {}, raw } = {}) => {
+  const r = await fetch(base + path, { method, redirect: 'manual', headers: { 'x-forwarded-for': `10.0.0.${++ipn % 250}`, ...(cookie ? { cookie } : {}), ...(path.startsWith('/admin/api') ? { 'x-humdono': '1' } : {}), ...headers }, body: raw ?? (body && JSON.stringify(body)) });
+  const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; }
+  return { s: r.status, j, h: r.headers };
+};
+const login = async (r) => (await call('POST', '/admin/api/login', { body: { email: `${r}@t`, password: 'correct horse 1' } })).h.get('set-cookie').split(';')[0];
+const owner = await login('owner'), editor = await login('editor'), viewer = await login('viewer');
+const hex = () => randomBytes(32).toString('hex');
+
+test('seed content is valid and publishable', () => {
+  const s = JSON.parse(readFileSync(new URL('../seed/content.json', import.meta.url)));
+  for (const k of ['task', 'nudge', 'lesson', 'phase', 'question', 'idea', 'event', 'love', 'shayari', 'page']) for (const { id, ...d } of s[k]) {
+    const v = validate(k, d); assert.deepEqual(v.errors, [], `${k} ${id}`); assert.deepEqual(v.warnings, [], `${k} ${id}`); assert.deepEqual(v.data, d);
+  }
+  assert.deepEqual(publishProblems(s), []);
+});
+test('content is served with etag', async () => {
+  const a = await call('GET', '/api/v1/content'); assert.equal(a.s, 200); assert.ok(a.j.task.length > 10);
+  assert.equal((await call('GET', '/api/v1/content', { headers: { 'if-none-match': a.h.get('etag') } })).s, 304);
+});
+test('admin needs login, csrf header and role', async () => {
+  assert.equal((await call('GET', '/admin/api/items/task')).s, 401);
+  assert.equal((await call('POST', '/admin/api/publish', { cookie: owner, body: { note: 'x' }, headers: { 'x-humdono': '0' } })).s, 403);
+  assert.equal((await call('PUT', '/admin/api/items/task/x', { cookie: viewer, body: {} })).s, 403);
+  assert.equal((await call('POST', '/admin/api/publish', { cookie: editor, body: { note: 'x' } })).s, 403);
+  assert.equal((await call('GET', '/admin/api/users', { cookie: editor })).s, 403);
+  assert.equal((await call('POST', '/admin/api/login', { body: { email: 'owner@t', password: 'nope' } })).s, 401);
+  assert.equal((await call('GET', '/admin/api/items/constructor', { cookie: owner })).s, 404);
+});
+test('login is rate limited per address', async () => {
+  let last; for (let i = 0; i < 11; i++) last = await call('POST', '/admin/api/login', { body: { email: 'x@y', password: 'z' }, headers: { 'x-forwarded-for': '9.9.9.9' } });
+  assert.equal(last.s, 429);
+});
+test('nudges that would expose health data are refused, pressure is flagged', async () => {
+  const d = { title: { hg: 'Period 2 din me', hi: 'याद' }, body: { hg: 'a', hi: 'ब' }, trigger: 'daily', mode: 'both', principle: 'curiosity' };
+  assert.equal((await call('PUT', '/admin/api/items/nudge/bad', { cookie: editor, body: { data: d, status: 'live', create: true } })).s, 422);
+  d.title.hg = 'Wo naraaz hai'; const ok = await call('PUT', '/admin/api/items/nudge/warn', { cookie: editor, body: { data: d, status: 'draft', create: true } });
+  assert.equal(ok.s, 200); assert.equal(ok.j.warnings.length, 1);
+});
+test('draft → publish → rollback', async () => {
+  const item = (await call('GET', '/admin/api/items/task', { cookie: owner })).j[0];
+  const data = { ...item.data, minutes: 42 };
+  assert.equal((await call('PUT', `/admin/api/items/task/${item.id}`, { cookie: editor, body: { data, status: 'live', base: 1 } })).s, 409);
+  assert.equal((await call('PUT', `/admin/api/items/task/${item.id}`, { cookie: editor, body: { data, status: 'live', base: item.updated_at } })).s, 200);
+  const mins = async () => (await call('GET', '/api/v1/content')).j.task.find((t) => t.id === item.id).minutes;
+  assert.equal(await mins(), item.data.minutes);
+  assert.equal((await call('GET', '/admin/api/publish', { cookie: owner })).j.changes.length, 1);
+  assert.equal((await call('POST', '/admin/api/publish', { cookie: owner, body: { note: 'test' } })).s, 200);
+  assert.equal(await mins(), 42);
+  assert.equal((await call('POST', '/admin/api/rollback/1', { cookie: owner })).s, 200);
+  assert.equal(await mins(), item.data.minutes);
+  assert.equal((await call('GET', '/admin/api/publish', { cookie: owner })).j.changes.length, 0);
+});
+test('publish is blocked when content would leave a hole', async () => {
+  const rows = (await call('GET', '/admin/api/items/nudge', { cookie: owner })).j.filter((r) => r.data.trigger === 'miss');
+  for (const r of rows) await call('PUT', `/admin/api/items/nudge/${r.id}`, { cookie: owner, body: { data: r.data, status: 'draft', base: r.updated_at } });
+  assert.equal((await call('POST', '/admin/api/publish', { cookie: owner, body: { note: 'x' } })).s, 422);
+  await call('POST', '/admin/api/rollback/1', { cookie: owner });
+});
+test('relay delivers, forgets, and never stores the mailbox name', async () => {
+  const qb = hex(); assert.equal((await call('POST', `/api/v1/relay/${qb}?quiet=1`, { raw: randomBytes(60) })).s, 201);
+  assert.equal((await call('GET', `/api/v1/relay/${qb}?peek=1`)).j.last, 0); await db.relay.deleteMany({});
+  const box = hex(), msg = randomBytes(200);
+  assert.equal((await call('POST', `/api/v1/relay/${box}`, { raw: msg })).s, 201);
+  const got = (await call('GET', `/api/v1/relay/${box}`)).j.messages;
+  assert.deepEqual(Buffer.from(got[0].body, 'base64'), msg);
+  assert.equal((await db.relay.findOne()).box, sha(box));
+  await call('DELETE', `/api/v1/relay/${box}/${got[0].id}`);
+  assert.equal(await db.relay.countDocuments(), 0);
+  for (let i = 0; i < 25; i++) await call('POST', `/api/v1/relay/${box}`, { raw: msg });
+  assert.equal((await call('GET', `/api/v1/relay/${box}`)).j.messages.length, 20);
+  assert.equal((await call('POST', `/api/v1/relay/${box}`, { raw: randomBytes(70000) })).s, 413);
+});
+test('backup can only be changed by the phone that made it', async () => {
+  const id = 'ABCDEFGH23456789', w = hex(), blob = randomBytes(5000), H = { 'x-write-token': w };
+  assert.equal((await call('PUT', `/api/v1/backup/${id}`, { raw: blob, headers: H })).s, 200);
+  assert.equal((await call('PUT', `/api/v1/backup/${id}`, { raw: blob, headers: { 'x-write-token': hex() } })).s, 403);
+  await call('DELETE', `/api/v1/backup/${id}`, { headers: { 'x-write-token': hex() } });
+  const r = await fetch(`${base}/api/v1/backup/${id}`); assert.deepEqual(Buffer.from(await r.arrayBuffer()), blob);
+  await call('DELETE', `/api/v1/backup/${id}`, { headers: H });
+  assert.equal((await call('GET', `/api/v1/backup/${id}`)).s, 404);
+});
+test('premium gate: code, token, single use', async () => {
+  const cfg = (await call('GET', '/admin/api/items/config', { cookie: owner })).j[0];
+  await call('PUT', '/admin/api/items/config/app', { cookie: owner, body: { data: { ...cfg.data, premiumOpen: false }, status: 'live', base: cfg.updated_at } });
+  await call('POST', '/admin/api/publish', { cookie: owner, body: { note: 'paid' } });
+  assert.equal((await call('POST', `/api/v1/relay/${hex()}`, { raw: randomBytes(50) })).s, 402);
+  const code = (await call('POST', '/admin/api/codes', { cookie: owner, body: { count: 1, days: 30, uses: 1 } })).j.codes[0];
+  const p = await call('POST', '/api/v1/premium/redeem', { body: { code: code.toLowerCase().match(/.{4}/g).join('-') } }); assert.equal(p.s, 200);
+  assert.equal((await call('POST', '/api/v1/premium/redeem', { body: { code } })).s, 404);
+  assert.equal((await call('POST', `/api/v1/relay/${hex()}`, { raw: randomBytes(50), headers: { authorization: `Bearer ${p.j.token}` } })).s, 201);
+});
+test('2-step login: needs a code, a code works once, owner can reset', async () => {
+  assert.equal(totpAt('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 1), '287082'); // RFC 6238 test vector
+  const step = () => Math.floor(Date.now() / 30000), cred = { email: 'editor@t', password: 'correct horse 1' };
+  assert.equal((await call('POST', '/admin/api/2fa/start', { cookie: editor, body: { password: 'x' } })).s, 403);
+  const { secret } = (await call('POST', '/admin/api/2fa/start', { cookie: editor, body: { password: cred.password } })).j;
+  assert.equal((await call('POST', '/admin/api/2fa/enable', { cookie: editor, body: { code: '12345é' } })).s, 400);
+  assert.equal((await call('POST', '/admin/api/2fa/enable', { cookie: editor, body: { code: totpAt(secret, step() - 1) } })).s, 200);
+  const no = await call('POST', '/admin/api/login', { body: cred }); assert.equal(no.s, 401); assert.equal(no.j.needCode, true);
+  const code = totpAt(secret, step() + 1);
+  assert.equal((await call('POST', '/admin/api/login', { body: { ...cred, code } })).s, 200);
+  assert.equal((await call('POST', '/admin/api/login', { body: { ...cred, code } })).s, 401);
+  const u = (await call('GET', '/admin/api/users', { cookie: owner })).j.find((x) => x.email === cred.email); assert.equal(u.twofa, 1);
+  await call('PUT', `/admin/api/users/${u.id}`, { cookie: owner, body: { role: 'editor', active: true, reset2fa: true } });
+  assert.equal((await call('POST', '/admin/api/login', { body: cred })).s, 200);
+});
+test('export and import: round trip, all or nothing', async () => {
+  const f = (await call('GET', '/admin/api/export', { cookie: owner })).j;
+  assert.equal((await call('POST', '/admin/api/import', { cookie: owner, body: f })).j.count, f.items.length);
+  const before = (await call('GET', '/admin/api/publish', { cookie: owner })).j.changes?.length;
+  assert.ok(before < 10, `unchanged items listed as changed: ${before}`);
+  const q0 = f.items.find((x) => x.kind === 'question'), e0 = f.items.find((x) => x.kind === 'event');
+  q0.data.text.hg = 'Badla hua?'; e0.data.date = '2027-02-30';
+  assert.equal((await call('POST', '/admin/api/import', { cookie: owner, body: { humdono: 'content', items: [q0, e0] } })).s, 422);
+  assert.notEqual((await call('GET', '/admin/api/items/question', { cookie: owner })).j.find((x) => x.id === q0.id).data.text.hg, 'Badla hua?');
+  assert.equal((await call('POST', '/admin/api/import', { cookie: editor, body: f })).s, 403);
+});
+test('shayari still under copyright cannot be saved', async () => {
+  const L = { hg: 'x', hi: 'x' }, d = { text: L, meaning: L, poet: L, source: L, mood: 'pyar' };
+  const put = (died) => call('PUT', '/admin/api/items/shayari/naya-1', { cookie: editor, body: { status: 'draft', data: { ...d, died } } });
+  assert.equal((await put(new Date().getUTCFullYear() - 60)).s, 422);
+  assert.equal((await put(1869)).s, 200);
+});
+test('peek tells only whether something waits', async () => {
+  const b = hex(); assert.deepEqual((await call('GET', `/api/v1/relay/${b}?peek=1`)).j, { last: 0 });
+  await db.relay.insertOne({ _id: await db.next('relay'), box: sha(b), body: randomBytes(40), at: Date.now(), quiet: 0 });
+  await db.relay.insertOne({ _id: await db.next('relay'), box: sha(b), body: randomBytes(40), at: Date.now(), quiet: 1 });
+  const r = (await call('GET', `/api/v1/relay/${b}?peek=1`)).j;
+  assert.equal((await call('GET', `/api/v1/relay/${b}`)).j.messages.length, 2);
+  assert.ok(r.last < (await call('GET', `/api/v1/relay/${b}`)).j.messages[1].id, 'a quiet message must not notify'); assert.ok(r.last > 0); assert.equal(Object.keys(r).length, 1);
+});
+test('stats keep totals only and drop anything unexpected', async () => {
+  const wk = isoWeek(new Date(Date.now() - 35 * 864e5));
+  const r = await call('POST', '/api/v1/stats', { body: { events: [{ e: 'active_week', k: `${wk}|0`, n: 4 }, { e: 'active_week', k: `${wk}|4`, n: 1 }, { e: 'symptom', k: 'x', n: 1 }, { e: 'open', k: 'Priya', n: 1 }] } });
+  assert.equal(r.j.saved, 2);
+  const d = (await call('GET', '/admin/api/dashboard', { cookie: viewer })).j; assert.equal(d.retention[4].pct, 25); assert.equal(weeksSince(wk), 5);
+});
+test('pages escape content; disabled user is logged out', async () => {
+  assert.match((await call('GET', '/privacy')).j, /medical device nahi/);
+  const u = (await call('GET', '/admin/api/users', { cookie: owner })).j.find((x) => x.role === 'viewer');
+  await call('PUT', `/admin/api/users/${u.id}`, { cookie: owner, body: { role: 'viewer', active: false } });
+  assert.equal((await call('GET', '/admin/api/me', { cookie: viewer })).s, 401);
+  assert.ok(KINDS.task);
+});
+test('requests at the same moment do not trip over each other', async () => {
+  await call('POST', '/admin/api/rollback/1', { cookie: owner }); // sharing is free again
+  const box = hex();
+  const all = await Promise.all(Array.from({ length: 15 }, () => call('POST', `/api/v1/relay/${box}`, { raw: randomBytes(60) })));
+  assert.ok(all.every((r) => r.s === 201));
+  assert.equal(new Set((await call('GET', `/api/v1/relay/${box}`)).j.messages.map((m) => m.id)).size, 15);
+  const code = (await call('POST', '/admin/api/codes', { cookie: owner, body: { count: 1, days: 1, uses: 3 } })).j.codes[0];
+  const used = await Promise.all(Array.from({ length: 8 }, () => call('POST', '/api/v1/premium/redeem', { body: { code } })));
+  assert.equal(used.filter((r) => r.s === 200).length, 3);
+  const id = 'ZZZZZZZZ23456789', put = await Promise.all([hex(), hex(), hex()].map((w) => call('PUT', `/api/v1/backup/${id}`, { raw: randomBytes(100), headers: { 'x-write-token': w } })));
+  assert.deepEqual(put.map((r) => r.s).sort(), [200, 403, 403]);
+  const item = (await call('GET', '/admin/api/items/task', { cookie: owner })).j[0];
+  const edits = await Promise.all([11, 12, 13].map((minutes) => call('PUT', `/admin/api/items/task/${item.id}`, { cookie: owner, body: { data: { ...item.data, minutes }, status: 'live', base: item.updated_at } })));
+  assert.deepEqual(edits.map((r) => r.s).sort(), [200, 409, 409]);
+});
+test('database operators in a request are not obeyed', async () => {
+  assert.equal((await call('POST', '/admin/api/login', { body: { email: { $gt: '' }, password: 'correct horse 1' } })).s, 400);
+  assert.equal((await call('POST', '/api/v1/premium/redeem', { body: { code: { $gt: '' } } })).s, 400);
+  assert.equal((await call('POST', '/admin/api/users', { cookie: owner, body: { email: 'q@t', role: ['owner'], password: 'correct horse 1' } })).s, 400);
+  assert.equal((await call('POST', '/api/v1/stats', { body: { events: [{ e: 'open', k: ['all'], n: 1 }] } })).j.saved, 0);
+});

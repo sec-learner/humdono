@@ -1,0 +1,456 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:humdono/app_state.dart';
+import 'package:humdono/core/alarms.dart';
+import 'package:humdono/core/content.dart';
+import 'package:humdono/core/crypto.dart';
+import 'package:humdono/core/cycle.dart';
+import 'package:humdono/core/insights.dart';
+import 'package:humdono/core/dates.dart';
+import 'package:humdono/core/nudges.dart';
+import 'package:humdono/core/store.dart';
+import 'package:humdono/core/tasks.dart';
+import 'package:humdono/services/notify.dart';
+import 'package:humdono/services/server.dart';
+import 'package:humdono/services/store_native.dart';
+
+final seed = File('assets/content.json').readAsStringSync();
+final content = Content(jsonDecode(seed));
+int d(int m, int day, [int y = 2026]) => dayOf(DateTime(y, m, day));
+
+/// A relay that behaves like the real one, in memory.
+class FakeRelay {
+  final boxes = <String, List<(int, List<int>)>>{};
+  int n = 0;
+  final quiet = <bool>[];
+  late final client = MockClient((r) async {
+    final s = r.url.pathSegments;
+    if (s[2] != 'relay') return http.Response('{}', 304);
+    final b = boxes.putIfAbsent(s[3], () => []);
+    if (r.method == 'POST') {
+      b.add((++n, r.bodyBytes));
+      quiet.add(r.url.queryParameters.containsKey('quiet'));
+    }
+    if (r.method == 'DELETE') b.removeWhere((m) => m.$1 <= int.parse(s[4]));
+    return http.Response(jsonEncode({'messages': [for (final m in b) {'id': m.$1, 'body': base64.encode(m.$2)}]}), 200);
+  });
+}
+
+Future<AppState> person(String mode, String name, {DateTime Function()? now, FakeRelay? relay, Store? store}) async {
+  final a = AppState(store: store ?? MemoryStore(), notify: Notify(), server: Server(relay == null ? '' : 'http://x', client: relay?.client), now: now ?? () => DateTime(2026, 6, 10, 10));
+  await a.load(seed);
+  await a.put({'profile': {'name': name, 'mode': mode, 'partner': '', 'married': true, 'gender': mode == 'wife' ? 'f' : 'm'}});
+  addTearDown(a.dispose);
+  return a;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('bundled content equals the server seed', () => expect(seed, File('../server/seed/content.json').readAsStringSync()));
+
+  group('cycle', () {
+    test('is a 5 day range at first and 3 days once regular', () {
+      final one = cycleInfo([Period(d(6, 1))], d(6, 10))!;
+      expect(one.to - one.from + 1, 5);
+      expect(one.sure, false);
+      final reg = cycleInfo([for (var i = 0; i < 5; i++) Period(d(1, 1) + i * 30)], d(5, 10))!;
+      expect(reg.length, 30);
+      expect(reg.to - reg.from + 1, 3);
+      expect(reg.sure, true);
+    });
+    test('a missed log does not stretch the average', () => expect(cycleInfo([Period(d(1, 1)), Period(d(1, 29)), Period(d(4, 25))], d(4, 26))!.length, 28));
+    test('phases run in order, then stop when overdue', () {
+      final seen = <String?>[];
+      for (var t = d(6, 1); t < d(7, 10); t++) {
+        final p = cycleInfo([Period(d(6, 1), d(6, 5))], t)!.phase;
+        if (seen.isEmpty || seen.last != p) seen.add(p);
+      }
+      expect(seen, ['period', 'light', 'open', 'slow', null]);
+    });
+    test('refuses future and overlapping starts', () {
+      expect(periodClash([], d(6, 11), d(6, 10)), 'future');
+      expect(periodClash([Period(d(6, 1))], d(6, 5), d(6, 10)), 'near');
+      expect(periodClash([Period(d(5, 1))], d(6, 1), d(6, 10)), null);
+    });
+  });
+
+  group('tasks', () {
+    test('what the partner asked for comes first', () {
+      for (var day = 0; day < 60; day++) {
+        expect(rankTasks(content.tasks, 'husband', {'need:alone', 'phase:slow'}, day).first.id, 'h-space');
+      }
+    });
+    test('always has something for a person alone, and it varies', () {
+      for (final m in ['wife', 'husband']) {
+        final ids = {for (var day = 0; day < 30; day++) rankTasks(content.tasks, m, {}, day).first.id};
+        expect(ids.length, greaterThan(4));
+      }
+    });
+    test('easy puts two minute tasks first', () => expect(rankTasks(content.tasks, 'husband', {}, 5, easy: true).first.minutes, lessThanOrEqualTo(2)));
+  });
+
+  group('nudges', () {
+    List<PlannedNudge> plan({int every = 1, bool done = false, int count = 0, int today = 20600}) => planNudges(
+        nudges: content.nudges, mode: 'husband', today: today, timeLeftToday: true, doneToday: done, everyDays: every, partner: 'Priya', name: 'Rahul', count: count, week: 1, hindi: false);
+    test('fade out instead of piling up, then go silent', () {
+      final p = plan();
+      expect([for (final n in p) n.day - 20600], [0, 1, 2, 3, 5, 8, 14, 30]);
+      expect([for (final n in plan(every: 2)) n.day - 20600], [0, 2, 4, 8, 14, 30]);
+    });
+    test('nothing today once the task is done', () => expect(plan(done: true).first.day, 20601));
+    test('no repeats back to back, no unfilled words, no zero count', () {
+      for (var t = 20600; t < 20660; t++) {
+        final p = plan(today: t);
+        for (var i = 1; i < p.length; i++) {
+          expect(p[i].id == p[i - 1].id, false);
+        }
+        expect(p.any((n) => '${n.title}${n.body}'.contains('{') || n.id == 'm-3'), false);
+      }
+    });
+    test('popup: thanks first, once a day, kind welcome back', () {
+      String? pop({int? last, int? lastPopup, bool thanks = false, int count = 1, int mile = 0}) =>
+          popupTrigger(today: 20600, lastOpen: last, lastPopup: lastPopup, newThanks: thanks, count: count, shownMilestone: mile, doneYesterday: false, hadTaskYesterday: true, week: 1);
+      expect(pop(last: 20590), 'popup_welcome');
+      expect(pop(last: 20599), 'popup_missed');
+      expect(pop(last: 20599, lastPopup: 20600), null);
+      expect(pop(thanks: true, lastPopup: 20600), 'popup_thanks');
+      expect(pop(count: 7, mile: 3), 'popup_milestone');
+      expect(pop(last: 20599, count: 8, mile: 7), 'popup_missed');
+    });
+  });
+
+  group('alarms', () {
+    final now = DateTime(2026, 6, 10, 10); // Wednesday
+    test('medicine is hidden on the lock screen by default', () {
+      final r = {'id': 'a', 'type': 'medicine', 'title': 'BP ki dawai', 't': 540, 'rep': 'daily', 'on': true};
+      final a = reminderAlarms(r, now, hidePrivate: true, en: false).single;
+      expect(a.title.contains('BP'), false);
+      expect(a.at, DateTime(2026, 6, 11, 9));
+      expect(reminderAlarms(r, now, hidePrivate: false, en: false).single.title, 'BP ki dawai');
+    });
+    test('birthday: 7 days, 1 day and on the day, all in the future', () {
+      final a = reminderAlarms({'id': 'b', 'type': 'birthday', 'title': 'x', 't': 540, 'day': d(6, 12, 1995), 'on': true}, now, hidePrivate: true, en: false);
+      expect([for (final x in a) x.at], [DateTime(2027, 6, 5, 9), DateTime(2026, 6, 11, 9), DateTime(2026, 6, 12, 9)]);
+    });
+    test('29 Feb and month end', () {
+      expect(nextYearly(d(1, 1), 2, 29), d(2, 28));
+      expect(nextYearly(d(1, 1, 2028), 2, 29), d(2, 29, 2028));
+      expect(nextMonthly(d(12, 30), 31), d(1, 28, 2027));
+    });
+    test('leaving time skips a day off', () {
+      final a = leaveAlarms({'days': [3, 4], 'leave': 600, 'before': 15, 'off': [d(6, 11)]}, now, key: 'k', title: 't', body: 'b');
+      expect([for (final x in a) x.at], [DateTime(2026, 6, 17, 9, 45), DateTime(2026, 6, 18, 9, 45)]);
+    });
+  });
+
+  group('partner', () {
+    Future<(AppState, AppState)> couple({FakeRelay? relay}) async {
+      var t = DateTime(2026, 6, 10, 10);
+      DateTime now() => t = t.add(const Duration(milliseconds: 5));
+      final w = await person('wife', 'Priya', now: now, relay: relay), h = await person('husband', 'Rahul', now: now, relay: relay);
+      expect(await h.openLink('dekho ${await w.pairingLink()} '), 'pair');
+      return (w, h);
+    }
+
+    test('nothing is shared until switched on, and notes never are', () async {
+      final (w, h) = await couple();
+      await w.startPeriod(d(5, 20));
+      await w.logDay(w.today, {'sym': ['cramps'], 'note': 'RAAZ KI BAAT', 'need': 'chai'});
+      expect(w.snapshot().keys, ['n', 'm']);
+      for (final k in shareKeys) {
+        await w.share(k, true);
+      }
+      expect(jsonEncode(w.snapshot()).contains('RAAZ'), false);
+      expect(await h.openLink(await w.updateLink()), 'update');
+      expect(h.partner, 'Priya');
+      expect(h.peerPhase, 'slow');
+      expect(h.peerNeed, 'chai');
+      expect(h.task.when, contains('need:chai'));
+      await w.share('phase', false);
+      await w.share('need', false);
+      await h.openLink(await w.updateLink());
+      expect(h.peerPhase, null);
+      expect(h.peerNeed, null);
+    });
+    test('old, foreign and broken links are refused', () async {
+      final (w, h) = await couple();
+      final first = await w.updateLink(), second = await w.updateLink();
+      await h.openLink(second);
+      Matcher bad(String c) => throwsA(isA<LinkProblem>().having((e) => e.code, 'code', c));
+      await expectLater(h.openLink(first), bad('old'));
+      await expectLater(w.openLink(second), bad('bad')); // own message cannot be reflected
+      await expectLater(h.openLink('${second.substring(0, second.length - 4)}AAAA'), bad('bad'));
+      await expectLater(h.openLink('hello'), bad('bad'));
+      await expectLater((await person('wife', 'X')).openLink(second), bad('nopair'));
+      await expectLater(w.openLink(await w.pairingLink()), bad('self'));
+    });
+    test('chores: one owner, seen from each side, latest edit wins', () async {
+      final (w, h) = await couple();
+      await w.share('chores', true);
+      await h.share('chores', true);
+      await w.saveChore({'id': 'c1', 'title': 'Doodh', 'mine': true});
+      await h.openLink(await w.updateLink());
+      expect(h.chores.single['mine'], false);
+      await h.saveChore({...h.chores.single, 'mine': true});
+      await w.openLink(await h.updateLink());
+      expect(w.chores.single['mine'], false);
+    });
+    test('answers go only to the partner they were written for', () async {
+      final (w, h) = await couple();
+      await w.answer('Chhat wali chai');
+      expect(w.question!.id, h.question!.id);
+      await h.openLink(await w.updateLink());
+      expect(h.peerAnswerOn(h.today)!['x'], 'Chhat wali chai');
+      await h.unpair();
+      expect(h.map('panswers'), isEmpty);
+      await w.put({'pair': {...w.map('pair'), 'since': w.today + 1}}); // a later partner
+      expect(jsonEncode(w.snapshot()).contains('Chhat'), false);
+    });
+    test('shopping list merges, and a removed item stays removed', () async {
+      final (w, h) = await couple();
+      await w.share('shop', true);
+      await h.share('shop', true);
+      await w.saveShared('shop', {'id': 's1', 'title': 'Atta', 'got': false});
+      await h.openLink(await w.updateLink());
+      await h.saveShared('shop', {...h.shopping.single, 'got': true});
+      await w.openLink(await h.updateLink());
+      expect(w.shopping.single['got'], true);
+      await w.saveShared('shop', {...w.shopping.single, 'gone': true});
+      await h.openLink(await w.updateLink());
+      expect(h.shopping, isEmpty);
+    });
+    test('pregnancy: shared only if allowed, stops cleanly, period log survives', () async {
+      final (w, h) = await couple();
+      await w.startPeriod(d(5, 20));
+      await w.share('phase', true);
+      await w.put({'preg': {'due': w.today + 140, 'ask': [{'id': 'q', 'x': 'NIJI SAWAAL', 'ok': false}]}});
+      expect(w.periodOn, false);
+      expect(w.snapshot().containsKey('preg'), false);
+      expect(w.snapshot().containsKey('phases'), false);
+      await w.share('preg', true);
+      expect(jsonEncode(w.snapshot()).contains('NIJI'), false);
+      await h.openLink(await w.updateLink());
+      expect(pregnancy(h.peerDue!, h.today).week, 20);
+      expect(h.task.when, contains('preg'));
+      await w.put({'preg': null});
+      await h.openLink(await w.updateLink());
+      expect(h.peerDue, null);
+      expect(w.periods.length, 1);
+    });
+    test('gifts, medicine names and the card stay private by default', () async {
+      final (w, _) = await couple();
+      await w.put({'gifts': [{'id': 'g', 'x': 'GHADI', 'got': false}], 'info': {'blood': 'B+'}, 'reminders': [{'id': 'm', 'type': 'medicine', 'title': 'THYROID', 't': 480, 'rep': 'daily', 'day': w.today, 'wds': [], 'on': true, 'stock': 6}]});
+      expect(w.snapshot().keys, ['n', 'm']);
+      for (final k in shareKeys) {
+        await w.share(k, true);
+      }
+      await w.tickMed('m');
+      final s = jsonEncode(w.snapshot());
+      expect(s.contains('GHADI') || s.contains('THYROID'), false);
+      expect(w.snapshot()['meds']['v'], [1, 1]);
+      expect(w.list('reminders').single['stock'], 5);
+      expect(AppState.lowStock(w.list('reminders').single), true);
+      await w.tickMed('m');
+      expect(w.list('reminders').single['stock'], 6);
+    });
+    test('love: arrives once, reaction and coupon come back, then nothing is repeated', () async {
+      final relay = FakeRelay();
+      final (w, h) = await couple(relay: relay);
+      await w.sendLove('note', 'Tum ho to ghar hai');
+      await w.sendLove('coupon', 'Sar ki maalish');
+      await w.syncNow();
+      expect(relay.quiet.last, false);
+      await h.syncNow();
+      expect(h.newLove.map((x) => x['x']), ['Tum ho to ghar hai', 'Sar ki maalish']);
+      expect(relay.quiet.sublist(1), everyElement(isTrue), reason: 'a plain receipt must not notify');
+      final sent = relay.quiet.length;
+      await w.syncNow();
+      expect(w.snapshot().containsKey('love'), false); // confirmed, so no longer sent
+      expect(relay.quiet.sublist(sent), everyElement(isTrue));
+      final [note, coupon] = h.newLove;
+      await h.editLove(note['id'], {'seen': h.today});
+      await h.reactLove(note['id'], 'hug');
+      await h.useCoupon(coupon['id']);
+      await h.syncNow();
+      expect(relay.quiet.last, false);
+      await w.syncNow();
+      expect(w.list('love')[0]['r'], 'hug');
+      expect(w.list('love')[1]['u'], w.today);
+      expect(h.list('love').length, 2);
+      for (var i = 0; i < 4; i++) {
+        await h.syncNow();
+        await w.syncNow();
+      }
+      final n = relay.quiet.length;
+      await h.syncNow();
+      await w.syncNow();
+      expect(relay.quiet.length, n, reason: 'the two phones must fall silent');
+    });
+    test('food and errands: a request, an answer, and coming home', () async {
+      final relay = FakeRelay();
+      final (w, h) = await couple(relay: relay);
+      final ids = [for (final x in w.content.wishes.where((x) => x.type == 'bring').take(2)) x.id];
+      await w.sendLove('bring', 'Chocolate', extra: {'i': ids});
+      await h.sendLove('way', 'Raaste me hoon', extra: {'eta': 1150});
+      await w.syncNow();
+      await h.syncNow();
+      await w.syncNow();
+      expect(h.toBring.single['i'], ids);
+      expect(w.peerWay!['eta'], 1150);
+      await h.reactLove(h.toBring.single['id'], 'ok');
+      expect(h.toBring.length, 1, reason: 'a promise is not yet a chocolate');
+      await h.reactLove(h.toBring.single['id'], 'got');
+      expect(h.toBring, isEmpty);
+      await h.syncNow();
+      await w.syncNow();
+      expect(w.list('love').firstWhere((x) => x['k'] == 'bring')['r'], 'got');
+      // Yesterday's "on my way" is neither shown nor sent.
+      await w.put({'love': [for (final x in w.list('love')) x['k'] == 'way' ? {...x, 'd': w.today - 1} : x]});
+      expect(w.peerWay, null);
+      expect(w.newLove, isEmpty);
+      await h.put({'love': [for (final x in h.list('love')) x['k'] == 'way' ? {...x, 'd': h.today - 1, 'ok': false} : x]});
+      expect(jsonEncode(h.snapshot()).contains('Raaste'), false);
+    });
+    test('every dish photo exists and names its photographer and licence', () {
+      final credits = {for (final c in jsonDecode(File('assets/dish/credits.json').readAsStringSync())) c['id']: c};
+      final all = [for (final w in jsonDecode(File('assets/content.json').readAsStringSync())['wish']) if (w['photo'] != 'none') w['photo']];
+      expect(all.length, greaterThan(30));
+      for (final p in all) {
+        expect(File('assets/dish/$p.webp').existsSync(), true, reason: p);
+        expect(credits[p]?['by'], isNotEmpty, reason: p);
+        expect(credits[p]['licence'], matches(RegExp(r'^(CC0|Public domain|CC BY(-SA)? \d)')), reason: p);
+      }
+    });
+    test('the end-of-shift reminder is off until asked for', () async {
+      final (_, h) = await couple();
+      final work = {'days': [1, 2, 3, 4, 5, 6, 7], 'start': 600, 'end': 1140, 'leave': 540, 'before': 15, 'off': [], 'remind': false};
+      await h.put({'work': work});
+      expect(h.alarms().where((a) => a.title == 'Heading home?' || a.title == 'Ghar chalein?'), isEmpty);
+      await h.put({'work': {...work, 'tellHome': true}});
+      final l = h.alarms().where((a) => a.title == 'Heading home?' || a.title == 'Ghar chalein?').toList();
+      expect(l.length, 7);
+      expect(l.every((a) => a.at.hour == 19 && a.at.minute == 0), true);
+    });
+    test('love by link: repeats are ignored, a removed one stays removed, words never reach a later partner', () async {
+      final (w, h) = await couple();
+      await w.sendLove('note', 'Pehla');
+      await h.openLink(await w.updateLink());
+      await h.openLink(await w.updateLink());
+      expect(h.list('love').length, 1);
+      await h.dropLove(h.list('love').single['id']);
+      await h.openLink(await w.updateLink());
+      expect(h.list('love'), isEmpty);
+      await w.put({'pair': {...w.map('pair'), 'since': w.today + 1}});
+      expect(jsonEncode(w.snapshot()).contains('Pehla'), false);
+    });
+    test('a dated letter stays sealed and rings on its day', () async {
+      final (w, h) = await couple();
+      await w.sendLove('letter', 'RAAZ', open: w.today + 3);
+      await w.sendLove('letter', 'Udaas mat ho', when: 'sad');
+      await h.openLink(await w.updateLink());
+      expect(h.newLove, isEmpty);
+      expect(h.sealed(h.list('love').first), true);
+      final alarm = h.alarms().singleWhere((a) => a.title.contains('letter'));
+      expect(dayOf(alarm.at), h.today + 3);
+      expect('${alarm.title}${alarm.body}'.contains('RAAZ'), false);
+    });
+    test('auto-sync through the relay: thanks arrive once and nothing stays', () async {
+      final relay = FakeRelay();
+      final (w, h) = await couple(relay: relay);
+      await w.thank('Chai ke liye');
+      await w.syncNow();
+      expect(utf8.decode(relay.boxes.values.expand((b) => b).first.$2, allowMalformed: true).contains('Chai'), false);
+      await h.syncNow();
+      await w.syncNow();
+      await h.syncNow();
+      expect(h.list('thanks').where((t) => t['out'] == false).length, 1);
+      await w.syncNow();
+      expect(relay.boxes.values.every((b) => b.isEmpty), true);
+      await h.unpair();
+      expect(h.paired, false);
+    });
+    test('one payment covers both', () async {
+      final (w, h) = await couple();
+      final until = DateTime(2027).millisecondsSinceEpoch;
+      await w.put({'premium': {'token': 'tok', 'until': until}});
+      await h.openLink(await w.updateLink());
+      expect(h.premiumUntil, until);
+      expect(h.server.token, 'tok');
+    });
+  });
+
+  group('backup', () {
+    test('opens with password or recovery code, not without', () async {
+      final a = await person('wife', 'Priya');
+      await a.startPeriod(d(6, 1));
+      await a.put({'lock': {'pin': 'x'}});
+      final code = await a.makeVault('meri chai 123'), file = await a.backupFile();
+      expect(utf8.decode(file).contains('Priya'), false);
+      for (final secret in ['meri chai 123', groupCode(code).toLowerCase()]) {
+        final b = await person('husband', 'Y');
+        await b.restore(file, secret);
+        expect(b.name, 'Priya');
+        expect(b.periods.length, 1);
+        expect(b.map('lock'), isEmpty);
+      }
+      final c = await person('husband', 'Y');
+      await expectLater(c.restore(file, 'galat'), throwsA(isA<WrongPassword>()));
+      await expectLater(c.restore(utf8.encode('{}'), 'x'), throwsFormatException);
+      expect(c.name, 'Y');
+    }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  test('switching mode loses nothing, erase loses everything', () async {
+    final a = await person('wife', 'Priya');
+    await a.startPeriod(d(6, 1));
+    await a.put({'profile': {...a.profile, 'mode': 'husband'}});
+    expect(a.periodOn, false);
+    await a.put({'profile': {...a.profile, 'mode': 'wife'}});
+    expect(a.periods.length, 1);
+    await a.eraseAll();
+    expect(await a.store.readAll(), isEmpty);
+  });
+
+  test('data survives a restart in SQLite', () async {
+    sqfliteFfiInit();
+    final db = await databaseFactoryFfi.openDatabase(inMemoryDatabasePath, options: OpenDatabaseOptions(version: 1, onCreate: SqlStore.create));
+    final s = SqlStore(db);
+    final a = await person('wife', 'Priya', store: s);
+    await a.finishTask();
+    final b = AppState(store: s, notify: Notify(), server: Server(''), now: a.clockNow);
+    await b.load(seed);
+    expect(b.careCount, 1);
+    expect(b.name, 'Priya');
+  });
+
+  test('counts only reminders that really fired, and only with permission', () async {
+    var t = DateTime(2026, 6, 10, 10);
+    final a = await person('husband', 'Rahul', now: () => t, relay: FakeRelay());
+    await a.reschedule();
+    t = DateTime(2026, 6, 12, 10);
+    await a.set('stats', true);
+    await a.reschedule();
+    await a.reschedule();
+    final sent = a.map('stats').entries.where((e) => e.key.startsWith('nudge_sent')).fold<int>(0, (n, e) => n + (e.value as int));
+    expect(sent, 2); // 10 and 11 June at 7 pm
+  });
+
+  test('patterns count periods, not days', () {
+    final i = insights([Period(d(5, 29), d(6, 2)), Period(d(5, 1), d(5, 5))], {d(4, 29): ['mood'], d(4, 30): ['mood'], d(5, 27): ['mood', 'cramps'], d(5, 29): ['cramps'], d(5, 15): ['headache']});
+    expect([i.cycles, i.before, i.during], [2, {'mood': 2, 'cramps': 1}, {'cramps': 1}]);
+  });
+  test('which reminders fall today', () {
+    final day = d(6, 28); // monthly reminders after the 28th come on the 28th
+    Map r(String rep, {int? on, List<int> w = const []}) => {'type': 'medicine', 'rep': rep, 'day': on ?? day, 'wds': w, 'on': true};
+    expect([dueOn(r('daily'), day), dueOn(r('weekly', w: [weekdayOf(day)]), day), dueOn(r('weekly', w: [weekdayOf(day + 1)]), day), dueOn(r('once', on: day - 1), day), dueOn(r('monthly', on: d(5, 31)), day), dueOn({...r('daily'), 'on': false}, day)], [true, true, false, false, true, false]);
+  });
+  test('week label matches ISO', () {
+    expect(isoWeek(d(1, 1, 2027)), '2026-W53');
+    expect(isoWeek(d(12, 25)), '2026-W52');
+  });
+}

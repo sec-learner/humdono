@@ -1,0 +1,3019 @@
+{
+ "version": 0,
+ "config": {
+  "premiumOpen": true,
+  "priceMonth": 99,
+  "priceYear": 499,
+  "minBuild": 1,
+  "announcement": {
+   "on": false,
+   "text": {
+    "hg": "",
+    "hi": ""
+   }
+  }
+ },
+ "task": [
+  {
+   "id": "h-chai",
+   "mode": "husband",
+   "when": [
+    "any",
+    "phase:period",
+    "need:chai"
+   ],
+   "minutes": 5,
+   "title": {
+    "hg": "Bina pooche chai ya coffee bana do",
+    "hi": "बिना पूछे चाय या कॉफ़ी बना दो"
+   },
+   "why": {
+    "hg": "Jo cheez maangni na pade, wo zyada yaad rehti hai.",
+    "hi": "जो चीज़ माँगनी न पड़े, वो ज़्यादा याद रहती है।"
+   }
+  },
+  {
+   "id": "h-rest",
+   "mode": "husband",
+   "when": [
+    "phase:period",
+    "phase:slow",
+    "need:rest"
+   ],
+   "minutes": 30,
+   "title": {
+    "hg": "Aadhe ghante ghar tum sambhalo, unhe letne do",
+    "hi": "आधे घंटे घर तुम सँभालो, उन्हें लेटने दो"
+   },
+   "why": {
+    "hg": "Aaram tab milta hai jab koi aur sach me kaam le le.",
+    "hi": "आराम तब मिलता है जब कोई और सच में काम ले ले।"
+   }
+  },
+  {
+   "id": "h-heat",
+   "mode": "husband",
+   "when": [
+    "phase:period"
+   ],
+   "minutes": 5,
+   "title": {
+    "hg": "Garam paani ki bottle bhar kar de do",
+    "hi": "गरम पानी की बोतल भर कर दे दो"
+   },
+   "why": {
+    "hg": "Halki garmi se kai logon ko cramps me aaram milta hai.",
+    "hi": "हल्की गर्मी से कई लोगों को ऐंठन में आराम मिलता है।"
+   }
+  },
+  {
+   "id": "h-kit",
+   "mode": "husband",
+   "when": [
+    "phase:slow"
+   ],
+   "minutes": 10,
+   "title": {
+    "hg": "Dekh lo ki pad aur zaroori cheezein ghar par hain",
+    "hi": "देख लो कि पैड और ज़रूरी चीज़ें घर पर हैं"
+   },
+   "why": {
+    "hg": "Pehle se tayyari ho to aakhri waqt ki bhaag-daud nahi hoti.",
+    "hi": "पहले से तैयारी हो तो आख़िरी वक़्त की भाग-दौड़ नहीं होती।"
+   }
+  },
+  {
+   "id": "h-dinner",
+   "mode": "husband",
+   "when": [
+    "any",
+    "phase:slow",
+    "phase:period"
+   ],
+   "minutes": 30,
+   "title": {
+    "hg": "Aaj raat ke khane ka poora zimma lo, sochne se bartan tak",
+    "hi": "आज रात के खाने का पूरा ज़िम्मा लो, सोचने से बर्तन तक"
+   },
+   "why": {
+    "hg": "Sirf haath bantana nahi, sochne ka bojh bhi kam karna hai.",
+    "hi": "सिर्फ़ हाथ बँटाना नहीं, सोचने का बोझ भी कम करना है।"
+   }
+  },
+  {
+   "id": "h-listen",
+   "mode": "husband",
+   "when": [
+    "any",
+    "need:talk"
+   ],
+   "minutes": 10,
+   "title": {
+    "hg": "10 minute phone door rakh kar unki baat suno",
+    "hi": "10 मिनट फ़ोन दूर रख कर उनकी बात सुनो"
+   },
+   "why": {
+    "hg": "Hal batane se pehle sunna zyada kaam aata hai.",
+    "hi": "हल बताने से पहले सुनना ज़्यादा काम आता है।"
+   }
+  },
+  {
+   "id": "h-space",
+   "mode": "husband",
+   "when": [
+    "need:alone"
+   ],
+   "minutes": 2,
+   "title": {
+    "hg": "Unhe ek ghanta akela waqt do, bina sawaal ke",
+    "hi": "उन्हें एक घंटा अकेला वक़्त दो, बिना सवाल के"
+   },
+   "why": {
+    "hg": "Akela waqt maangna door jaana nahi hota.",
+    "hi": "अकेला वक़्त माँगना दूर जाना नहीं होता।"
+   }
+  },
+  {
+   "id": "h-praise",
+   "mode": "husband",
+   "when": [
+    "any"
+   ],
+   "minutes": 1,
+   "title": {
+    "hg": "Unki aaj ki ek cheez ki seedhi tareef karo",
+    "hi": "उनकी आज की एक चीज़ की सीधी तारीफ़ करो"
+   },
+   "why": {
+    "hg": "Khaas baat bolo: kya kiya aur tumhe kaisa laga.",
+    "hi": "ख़ास बात बोलो: क्या किया और तुम्हें कैसा लगा।"
+   }
+  },
+  {
+   "id": "h-chore",
+   "mode": "husband",
+   "when": [
+    "any"
+   ],
+   "minutes": 15,
+   "title": {
+    "hg": "Wo ek kaam nipta do jo wo roz karti hain",
+    "hi": "वो एक काम निपटा दो जो वो रोज़ करती हैं"
+   },
+   "why": {
+    "hg": "Roz ka ek kaam kam hona mehsoos hota hai.",
+    "hi": "रोज़ का एक काम कम होना महसूस होता है।"
+   }
+  },
+  {
+   "id": "h-call",
+   "mode": "husband",
+   "when": [
+    "any"
+   ],
+   "minutes": 2,
+   "title": {
+    "hg": "Din me ek chhota sa call karo, sirf haal poochne ke liye",
+    "hi": "दिन में एक छोटा सा कॉल करो, सिर्फ़ हाल पूछने के लिए"
+   },
+   "why": {
+    "hg": "Do minute bhi kaafi hain.",
+    "hi": "दो मिनट भी काफ़ी हैं।"
+   }
+  },
+  {
+   "id": "h-walk",
+   "mode": "husband",
+   "when": [
+    "any",
+    "phase:light",
+    "phase:open"
+   ],
+   "minutes": 20,
+   "title": {
+    "hg": "Khane ke baad saath me tehelne chalo",
+    "hi": "खाने के बाद साथ में टहलने चलो"
+   },
+   "why": {
+    "hg": "Saath chalte hue baat aasaan ho jaati hai.",
+    "hi": "साथ चलते हुए बात आसान हो जाती है।"
+   }
+  },
+  {
+   "id": "h-ask",
+   "mode": "husband",
+   "when": [
+    "any",
+    "phase:slow"
+   ],
+   "minutes": 1,
+   "title": {
+    "hg": "Poochho: “Aaj tumhara kaun sa ek kaam main le loon?”",
+    "hi": "पूछो: “आज तुम्हारा कौन सा एक काम मैं ले लूँ?”"
+   },
+   "why": {
+    "hg": "“Kuch help chahiye?” se behtar, kyunki jawab dena aasaan hai.",
+    "hi": "“कुछ मदद चाहिए?” से बेहतर, क्योंकि जवाब देना आसान है।"
+   }
+  },
+  {
+   "id": "h-fav",
+   "mode": "husband",
+   "when": [
+    "any",
+    "phase:open"
+   ],
+   "minutes": 10,
+   "title": {
+    "hg": "Unki pasand ki ek chhoti cheez le aao",
+    "hi": "उनकी पसंद की एक छोटी चीज़ ले आओ"
+   },
+   "why": {
+    "hg": "“What … likes / … ki pasand” wali list khol kar dekh lo.",
+    "hi": "“What … likes / … ki pasand” वाली सूची खोल कर देख लो।"
+   }
+  },
+  {
+   "id": "w-tiffin",
+   "mode": "wife",
+   "when": [
+    "any",
+    "work"
+   ],
+   "minutes": 3,
+   "title": {
+    "hg": "Tiffin ya bag me ek chhota sa note rakh do",
+    "hi": "टिफ़िन या बैग में एक छोटा सा नोट रख दो"
+   },
+   "why": {
+    "hg": "Do line kaafi hain, din bhar saath rehti hain.",
+    "hi": "दो लाइन काफ़ी हैं, दिन भर साथ रहती हैं।"
+   }
+  },
+  {
+   "id": "w-leave",
+   "mode": "wife",
+   "when": [
+    "work"
+   ],
+   "minutes": 1,
+   "title": {
+    "hg": "Nikalne se pehle poochho: phone, chaabi, paani?",
+    "hi": "निकलने से पहले पूछो: फ़ोन, चाबी, पानी?"
+   },
+   "why": {
+    "hg": "Subah ki bhaag-daud thodi halki ho jaati hai.",
+    "hi": "सुबह की भाग-दौड़ थोड़ी हल्की हो जाती है।"
+   }
+  },
+  {
+   "id": "w-arrive",
+   "mode": "wife",
+   "when": [
+    "work",
+    "day:tired"
+   ],
+   "minutes": 10,
+   "title": {
+    "hg": "Ghar aate hi 10 minute shaanti do, phir baat",
+    "hi": "घर आते ही 10 मिनट शांति दो, फिर बात"
+   },
+   "why": {
+    "hg": "Kaam se ghar ke mood me aane me thoda waqt lagta hai.",
+    "hi": "काम से घर के मूड में आने में थोड़ा वक़्त लगता है।"
+   }
+  },
+  {
+   "id": "w-listen",
+   "mode": "wife",
+   "when": [
+    "any",
+    "day:talk",
+    "day:stress"
+   ],
+   "minutes": 10,
+   "title": {
+    "hg": "Poochho “aaj sabse bhaari kya tha?” aur bas suno",
+    "hi": "पूछो “आज सबसे भारी क्या था?” और बस सुनो"
+   },
+   "why": {
+    "hg": "Kai mard dil ki baat sirf apne partner se hi karte hain.",
+    "hi": "कई मर्द दिल की बात सिर्फ़ अपने पार्टनर से ही करते हैं।"
+   }
+  },
+  {
+   "id": "w-praise",
+   "mode": "wife",
+   "when": [
+    "any"
+   ],
+   "minutes": 1,
+   "title": {
+    "hg": "Unki kisi ek mehnat ke liye seedha shukriya bolo",
+    "hi": "उनकी किसी एक मेहनत के लिए सीधा शुक्रिया बोलो"
+   },
+   "why": {
+    "hg": "Shukriya mehsoos ho to agla din bhi behtar lagta hai.",
+    "hi": "शुक्रिया महसूस हो तो अगला दिन भी बेहतर लगता है।"
+   }
+  },
+  {
+   "id": "w-water",
+   "mode": "wife",
+   "when": [
+    "any",
+    "work"
+   ],
+   "minutes": 1,
+   "title": {
+    "hg": "Unhe paani peene aur 5 minute uthne ki yaad dila do",
+    "hi": "उन्हें पानी पीने और 5 मिनट उठने की याद दिला दो"
+   },
+   "why": {
+    "hg": "Lambi shift me ye sabse pehle chhootta hai.",
+    "hi": "लंबी शिफ़्ट में ये सबसे पहले छूटता है।"
+   }
+  },
+  {
+   "id": "w-sleep",
+   "mode": "wife",
+   "when": [
+    "day:tired",
+    "day:stress"
+   ],
+   "minutes": 5,
+   "title": {
+    "hg": "Aaj unhe jaldi sone do, baaki kaam kal",
+    "hi": "आज उन्हें जल्दी सोने दो, बाक़ी काम कल"
+   },
+   "why": {
+    "hg": "Neend poori ho to kal ki baat bhi achhi hogi.",
+    "hi": "नींद पूरी हो तो कल की बात भी अच्छी होगी।"
+   }
+  },
+  {
+   "id": "w-check",
+   "mode": "wife",
+   "when": [
+    "any"
+   ],
+   "minutes": 5,
+   "title": {
+    "hg": "Dekho ki unka koi checkup to baaki nahi, saath me date rakho",
+    "hi": "देखो कि उनका कोई चेकअप तो बाक़ी नहीं, साथ में तारीख़ रखो"
+   },
+   "why": {
+    "hg": "Checkup aksar “baad me” par tal jaata hai.",
+    "hi": "चेकअप अक्सर “बाद में” पर टल जाता है।"
+   }
+  },
+  {
+   "id": "w-off",
+   "mode": "wife",
+   "when": [
+    "dayoff"
+   ],
+   "minutes": 30,
+   "title": {
+    "hg": "Chhutti par ek ghanta unki pasand ka plan rakho",
+    "hi": "छुट्टी पर एक घंटा उनकी पसंद का प्लान रखो"
+   },
+   "why": {
+    "hg": "Chhutti kaam niptane me hi na nikal jaye.",
+    "hi": "छुट्टी काम निपटाने में ही न निकल जाए।"
+   }
+  },
+  {
+   "id": "w-hug",
+   "mode": "wife",
+   "when": [
+    "any",
+    "day:stress"
+   ],
+   "minutes": 1,
+   "title": {
+    "hg": "Aaj bina wajah ek lambi jhappi",
+    "hi": "आज बिना वजह एक लंबी झप्पी"
+   },
+   "why": {
+    "hg": "Agar dono ka mann ho. Kabhi shabdon ki zaroorat nahi hoti.",
+    "hi": "अगर दोनों का मन हो। कभी शब्दों की ज़रूरत नहीं होती।"
+   }
+  },
+  {
+   "id": "w-joke",
+   "mode": "wife",
+   "when": [
+    "any"
+   ],
+   "minutes": 1,
+   "title": {
+    "hg": "Unhe koi purani mazedaar yaad ya photo bhejo",
+    "hi": "उन्हें कोई पुरानी मज़ेदार याद या फ़ोटो भेजो"
+   },
+   "why": {
+    "hg": "Purani khushi yaad karna aaj ko halka karta hai.",
+    "hi": "पुरानी ख़ुशी याद करना आज को हल्का करता है।"
+   }
+  },
+  {
+   "id": "b-nophone",
+   "mode": "both",
+   "when": [
+    "any",
+    "dayoff"
+   ],
+   "minutes": 20,
+   "title": {
+    "hg": "Aaj khane ke waqt dono phone doosre kamre me",
+    "hi": "आज खाने के वक़्त दोनों फ़ोन दूसरे कमरे में"
+   },
+   "why": {
+    "hg": "20 minute ki poori tawajjo.",
+    "hi": "20 मिनट की पूरी तवज्जो।"
+   }
+  },
+  {
+   "id": "b-plan",
+   "mode": "both",
+   "when": [
+    "dayoff"
+   ],
+   "minutes": 10,
+   "title": {
+    "hg": "Agle hafte ke kaam baanto: har kaam ka ek maalik",
+    "hi": "अगले हफ़्ते के काम बाँटो: हर काम का एक मालिक"
+   },
+   "why": {
+    "hg": "Jo le, wo poora le: yaad rakhna bhi.",
+    "hi": "जो ले, वो पूरा ले: याद रखना भी।"
+   }
+  },
+  {
+   "id": "h-preg-bag",
+   "mode": "husband",
+   "when": [
+    "preg"
+   ],
+   "minutes": 10,
+   "title": {
+    "hg": "Agle checkup ki file aur sawaal aaj taiyaar kar do",
+    "hi": "अगले चेकअप की फ़ाइल और सवाल आज तैयार कर दो"
+   },
+   "why": {
+    "hg": "Yaad rakhne ka ek bojh unke sar se utar jayega.",
+    "hi": "याद रखने का एक बोझ उनके सिर से उतर जाएगा।"
+   }
+  },
+  {
+   "id": "h-preg-lift",
+   "mode": "husband",
+   "when": [
+    "preg"
+   ],
+   "minutes": 15,
+   "title": {
+    "hg": "Aaj ka bhaari kaam tum karo: bazaar, paani, kapde",
+    "hi": "आज का भारी काम तुम करो: बाज़ार, पानी, कपड़े"
+   },
+   "why": {
+    "hg": "Poochne se pehle utha lo.",
+    "hi": "पूछने से पहले उठा लो।"
+   }
+  },
+  {
+   "id": "h-preg-ask",
+   "mode": "husband",
+   "when": [
+    "preg"
+   ],
+   "minutes": 2,
+   "title": {
+    "hg": "Poochho: “aaj tum kaisi ho?” Bachche ke baare me baad me",
+    "hi": "पूछो: “आज तुम कैसी हो?” बच्चे के बारे में बाद में"
+   },
+   "why": {
+    "hg": "Sab bachche ka poochte hain, unka koi nahi.",
+    "hi": "सब बच्चे का पूछते हैं, उनका कोई नहीं।"
+   }
+  }
+ ],
+ "nudge": [
+  {
+   "id": "d-if",
+   "trigger": "daily",
+   "mode": "both",
+   "principle": "implementation_intention",
+   "title": {
+    "hg": "Bas 10 second",
+    "hi": "बस 10 सेकंड"
+   },
+   "body": {
+    "hg": "Chai ke saath ek chhota kaam dekh lo. {partner} ke liye.",
+    "hi": "चाय के साथ एक छोटा काम देख लो। {partner} के लिए।"
+   }
+  },
+  {
+   "id": "d-small",
+   "trigger": "daily",
+   "mode": "both",
+   "principle": "tiny_step",
+   "title": {
+    "hg": "Aaj ka chhota sa kaam tayyar hai",
+    "hi": "आज का छोटा सा काम तैयार है"
+   },
+   "body": {
+    "hg": "Bada kuch nahi, ek choti si baat jo {partner} ko yaad rahegi.",
+    "hi": "बड़ा कुछ नहीं, एक छोटी सी बात जो {partner} को याद रहेगी।"
+   }
+  },
+  {
+   "id": "d-cur",
+   "trigger": "daily",
+   "mode": "both",
+   "principle": "curiosity",
+   "title": {
+    "hg": "{partner} ke liye aaj kya?",
+    "hi": "{partner} के लिए आज क्या?"
+   },
+   "body": {
+    "hg": "Aaj wala kal se alag hai. Dekho kya nikla.",
+    "hi": "आज वाला कल से अलग है। देखो क्या निकला।"
+   }
+  },
+  {
+   "id": "d-ident",
+   "trigger": "daily",
+   "mode": "husband",
+   "principle": "identity",
+   "title": {
+    "hg": "Dhyan rakhne wale aise hi hote hain",
+    "hi": "ध्यान रखने वाले ऐसे ही होते हैं"
+   },
+   "body": {
+    "hg": "Roz thoda sa. Aaj ka kaam ek tap door hai.",
+    "hi": "रोज़ थोड़ा सा। आज का काम एक टैप दूर है।"
+   }
+  },
+  {
+   "id": "d-ident-w",
+   "trigger": "daily",
+   "mode": "wife",
+   "principle": "identity",
+   "title": {
+    "hg": "Chhoti baatein tum hi yaad rakhti ho",
+    "hi": "छोटी बातें तुम ही याद रखती हो"
+   },
+   "body": {
+    "hg": "Aaj {partner} ke liye ek chhota kaam, aur apne liye bhi thoda waqt.",
+    "hi": "आज {partner} के लिए एक छोटा काम, और अपने लिए भी थोड़ा वक़्त।"
+   }
+  },
+  {
+   "id": "d-recip",
+   "trigger": "daily",
+   "mode": "both",
+   "principle": "reciprocity",
+   "title": {
+    "hg": "Ek achhi baat, ek achha din",
+    "hi": "एक अच्छी बात, एक अच्छा दिन"
+   },
+   "body": {
+    "hg": "{partner} ne haal me tumhare liye kya kiya? Ek tap me Thank you.",
+    "hi": "{partner} ने हाल में तुम्हारे लिए क्या किया? एक टैप में शुक्रिया।"
+   }
+  },
+  {
+   "id": "d-choice",
+   "trigger": "daily",
+   "mode": "both",
+   "principle": "autonomy",
+   "title": {
+    "hg": "Aaj tum chuno",
+    "hi": "आज तुम चुनो"
+   },
+   "body": {
+    "hg": "Do minute ho to ek kaam, na ho to kal. Dono theek.",
+    "hi": "दो मिनट हों तो एक काम, न हों तो कल। दोनों ठीक।"
+   }
+  },
+  {
+   "id": "d-savor",
+   "trigger": "daily",
+   "mode": "both",
+   "principle": "savoring",
+   "title": {
+    "hg": "Aaj ka ek achha pal?",
+    "hi": "आज का एक अच्छा पल?"
+   },
+   "body": {
+    "hg": "Kuch achha hua ho to {partner} ko bata do. App bhi intezaar karega.",
+    "hi": "कुछ अच्छा हुआ हो तो {partner} को बता दो। ऐप भी इंतज़ार करेगा।"
+   }
+  },
+  {
+   "id": "f-week",
+   "trigger": "fresh_start",
+   "mode": "both",
+   "principle": "fresh_start",
+   "title": {
+    "hg": "Naya hafta, nayi shuruaat",
+    "hi": "नया हफ़्ता, नई शुरुआत"
+   },
+   "body": {
+    "hg": "Is hafte {partner} ke liye bas ek kaam se shuru karo.",
+    "hi": "इस हफ़्ते {partner} के लिए बस एक काम से शुरू करो।"
+   }
+  },
+  {
+   "id": "f-month",
+   "trigger": "fresh_start",
+   "mode": "both",
+   "principle": "fresh_start",
+   "title": {
+    "hg": "Hafte ka pehla din",
+    "hi": "हफ़्ते का पहला दिन"
+   },
+   "body": {
+    "hg": "Pichhla hafta jaisa bhi gaya, aaj saaf panna hai.",
+    "hi": "पिछला हफ़्ता जैसा भी गया, आज साफ़ पन्ना है।"
+   }
+  },
+  {
+   "id": "m-1",
+   "trigger": "miss",
+   "mode": "both",
+   "principle": "self_compassion",
+   "title": {
+    "hg": "Kuch din nikal gaye, koi baat nahi",
+    "hi": "कुछ दिन निकल गए, कोई बात नहीं"
+   },
+   "body": {
+    "hg": "Zindagi busy hoti hai. Aaj ka 1 minute wala kaam dekh lo?",
+    "hi": "ज़िंदगी व्यस्त होती है। आज का 1 मिनट वाला काम देख लो?"
+   }
+  },
+  {
+   "id": "m-2",
+   "trigger": "miss",
+   "mode": "both",
+   "principle": "tiny_step",
+   "title": {
+    "hg": "Sabse aasaan wala rakha hai",
+    "hi": "सबसे आसान वाला रखा है"
+   },
+   "body": {
+    "hg": "{partner} ke liye ek line ka message. Bas itna.",
+    "hi": "{partner} के लिए एक लाइन का मैसेज। बस इतना।"
+   }
+  },
+  {
+   "id": "m-3",
+   "trigger": "miss",
+   "mode": "both",
+   "principle": "endowed_progress",
+   "title": {
+    "hg": "Tumne shuru to kar diya tha",
+    "hi": "तुमने शुरू तो कर दिया था"
+   },
+   "body": {
+    "hg": "Ab tak {count} care kaam. Agla wahin se.",
+    "hi": "अब तक {count} केयर काम। अगला वहीं से।"
+   }
+  },
+  {
+   "id": "c-1",
+   "trigger": "comeback",
+   "mode": "both",
+   "principle": "fresh_start",
+   "title": {
+    "hg": "Jab waqt mile, hum yahin hain",
+    "hi": "जब वक़्त मिले, हम यहीं हैं"
+   },
+   "body": {
+    "hg": "Sab kuch waisa hi rakha hai. Aaj se phir shuru kar sakte ho.",
+    "hi": "सब कुछ वैसा ही रखा है। आज से फिर शुरू कर सकते हो।"
+   }
+  },
+  {
+   "id": "c-2",
+   "trigger": "comeback",
+   "mode": "both",
+   "principle": "autonomy",
+   "title": {
+    "hg": "Yaad kam dilayein?",
+    "hi": "याद कम दिलाएँ?"
+   },
+   "body": {
+    "hg": "Settings me notification do din me ek baar ya band kar sakte ho.",
+    "hi": "सेटिंग्स में नोटिफ़िकेशन दो दिन में एक बार या बंद कर सकते हो।"
+   }
+  },
+  {
+   "id": "p-back",
+   "trigger": "popup_welcome",
+   "mode": "both",
+   "principle": "self_compassion",
+   "title": {
+    "hg": "Achha laga tum aaye",
+    "hi": "अच्छा लगा तुम आए"
+   },
+   "body": {
+    "hg": "Jo reh gaya usse chhodo. Aaj sirf ek chhota kaam, bas.",
+    "hi": "जो रह गया उसे छोड़ो। आज सिर्फ़ एक छोटा काम, बस।"
+   }
+  },
+  {
+   "id": "p-miss",
+   "trigger": "popup_missed",
+   "mode": "both",
+   "principle": "self_compassion",
+   "title": {
+    "hg": "Kal wala reh gaya, theek hai",
+    "hi": "कल वाला रह गया, ठीक है"
+   },
+   "body": {
+    "hg": "Aaj naya mauka hai. Aasaan wala dikhayein?",
+    "hi": "आज नया मौक़ा है। आसान वाला दिखाएँ?"
+   }
+  },
+  {
+   "id": "p-mile",
+   "trigger": "popup_milestone",
+   "mode": "both",
+   "principle": "progress",
+   "title": {
+    "hg": "{count} care kaam poore",
+    "hi": "{count} केयर काम पूरे"
+   },
+   "body": {
+    "hg": "Chhote kaam hi aadat bante hain. {partner} ko farak pata chalta hai ya nahi, aaj pooch lo.",
+    "hi": "छोटे काम ही आदत बनते हैं। {partner} को फ़र्क़ पता चलता है या नहीं, आज पूछ लो।"
+   }
+  },
+  {
+   "id": "p-week",
+   "trigger": "popup_week",
+   "mode": "both",
+   "principle": "savoring",
+   "title": {
+    "hg": "Is hafte ka hisaab",
+    "hi": "इस हफ़्ते का हिसाब"
+   },
+   "body": {
+    "hg": "Is hafte tumne {week} chhote kaam kiye. Sabse achha kaun sa laga?",
+    "hi": "इस हफ़्ते तुमने {week} छोटे काम किए। सबसे अच्छा कौन सा लगा?"
+   }
+  },
+  {
+   "id": "p-thanks",
+   "trigger": "popup_thanks",
+   "mode": "both",
+   "principle": "reciprocity",
+   "title": {
+    "hg": "{partner} ne Thank you bheja",
+    "hi": "{partner} ने शुक्रिया भेजा"
+   },
+   "body": {
+    "hg": "Tumhari ek choti si baat unhe yaad rahi.",
+    "hi": "तुम्हारी एक छोटी सी बात उन्हें याद रही।"
+   }
+  },
+  {
+   "id": "p-month",
+   "trigger": "popup_month",
+   "mode": "both",
+   "principle": "savoring",
+   "title": {
+    "hg": "Pichhla mahina kaisa raha?",
+    "hi": "पिछला महीना कैसा रहा?"
+   },
+   "body": {
+    "hg": "Tumhare chhote kaamon ka hisaab “Us / Hum dono” page par taiyaar hai.",
+    "hi": "तुम्हारे छोटे कामों का हिसाब “Us / Hum dono” पेज पर तैयार है।"
+   }
+  },
+  {
+   "id": "d-love",
+   "trigger": "daily",
+   "mode": "both",
+   "principle": "reciprocity",
+   "title": {
+    "hg": "Ek line, bas ek",
+    "hi": "एक लाइन, बस एक"
+   },
+   "body": {
+    "hg": "{partner} ko aaj ek pyari si baat bhejo. 10 second lagenge.",
+    "hi": "{partner} को आज एक प्यारी सी बात भेजो। 10 सेकंड लगेंगे।"
+   }
+  },
+  {
+   "id": "d-love2",
+   "trigger": "daily",
+   "mode": "both",
+   "principle": "savoring",
+   "title": {
+    "hg": "Aaj unki kaun si baat achhi lagi?",
+    "hi": "आज उनकी कौन सी बात अच्छी लगी?"
+   },
+   "body": {
+    "hg": "Wahi likh kar bhej do. Sochna aasaan hai, bolna reh jaata hai.",
+    "hi": "वही लिख कर भेज दो। सोचना आसान है, बोलना रह जाता है।"
+   }
+  }
+ ],
+ "lesson": [
+  {
+   "id": "l-slow",
+   "mode": "husband",
+   "premium": false,
+   "order": 1,
+   "title": {
+    "hg": "Period se pehle ke din",
+    "hi": "पीरियड से पहले के दिन"
+   },
+   "body": {
+    "hg": "Kai women ko period se kuch din pehle thakaan, sar dard, bhookh ya mood me badlaav hota hai. Sabko nahi hota, aur har mahine ek jaisa bhi nahi.\n\nKya karein: ghar ka ek poora kaam le lo, aur poochho “aaj kya halka kar doon?”\n\nKya na karein: kisi baat ko “ye to PMS hai” keh kar mat taalo. Unki baat phir bhi sahi ho sakti hai.\n\nAgar har mahine takleef itni ho ki kaam ya rishte par asar pade, to doctor se milna achha rahega.",
+    "hi": "कई महिलाओं को पीरियड से कुछ दिन पहले थकान, सिर दर्द, भूख या मूड में बदलाव होता है। सबको नहीं होता, और हर महीने एक जैसा भी नहीं।\n\nक्या करें: घर का एक पूरा काम ले लो, और पूछो “आज क्या हल्का कर दूँ?”\n\nक्या न करें: किसी बात को “ये तो PMS है” कह कर मत टालो। उनकी बात फिर भी सही हो सकती है।\n\nअगर हर महीने तकलीफ़ इतनी हो कि काम या रिश्ते पर असर पड़े, तो डॉक्टर से मिलना अच्छा रहेगा।"
+   }
+  },
+  {
+   "id": "l-period",
+   "mode": "husband",
+   "premium": false,
+   "order": 2,
+   "title": {
+    "hg": "Period ke dino me saath",
+    "hi": "पीरियड के दिनों में साथ"
+   },
+   "body": {
+    "hg": "Cramps, kamar dard aur thakaan aam hain. Garam paani ki bottle, garam khana aur kam kaam se aaram mil sakta hai.\n\nDawai apni marzi se mat do, unse ya doctor se poochho.\n\nBahut tez dard, har ghante pad badalna pade, ya chakkar aaye to doctor ko dikhao.",
+    "hi": "ऐंठन, कमर दर्द और थकान आम हैं। गरम पानी की बोतल, गरम खाना और कम काम से आराम मिल सकता है।\n\nदवाई अपनी मर्ज़ी से मत दो, उनसे या डॉक्टर से पूछो।\n\nबहुत तेज़ दर्द, हर घंटे पैड बदलना पड़े, या चक्कर आए तो डॉक्टर को दिखाओ।"
+   }
+  },
+  {
+   "id": "l-listen",
+   "mode": "both",
+   "premium": false,
+   "order": 3,
+   "title": {
+    "hg": "Sunna, hal dena nahi",
+    "hi": "सुनना, हल देना नहीं"
+   },
+   "body": {
+    "hg": "Jab partner kuch bataye to pehle poochho: “Sunu ya hal batau?”\n\nJo suna use apne shabdon me dohrao. Phone ulta rakh do. Bas itne se baat ka mahaul badal jaata hai.",
+    "hi": "जब पार्टनर कुछ बताए तो पहले पूछो: “सुनूँ या हल बताऊँ?”\n\nजो सुना उसे अपने शब्दों में दोहराओ। फ़ोन उल्टा रख दो। बस इतने से बात का माहौल बदल जाता है।"
+   }
+  },
+  {
+   "id": "l-owner",
+   "mode": "both",
+   "premium": false,
+   "order": 4,
+   "title": {
+    "hg": "Har kaam ka ek maalik",
+    "hi": "हर काम का एक मालिक"
+   },
+   "body": {
+    "hg": "“Mujhe bata dena, main kar dunga” me yaad rakhne ka bojh doosre par hi rehta hai.\n\nJo kaam lo, poora lo: yaad rakhna, planning, aur karna. “Chores / Ghar ke kaam” list me ek kaam chuno aur is hafte uske poore maalik bano.",
+    "hi": "“मुझे बता देना, मैं कर दूँगा” में याद रखने का बोझ दूसरे पर ही रहता है।\n\nजो काम लो, पूरा लो: याद रखना, प्लानिंग, और करना। “काम” सूची में एक काम चुनो और इस हफ़्ते उसके पूरे मालिक बनो।"
+   }
+  },
+  {
+   "id": "l-stress",
+   "mode": "wife",
+   "premium": false,
+   "order": 5,
+   "title": {
+    "hg": "Jab wo chup ho jayein",
+    "hi": "जब वो चुप हो जाएँ"
+   },
+   "body": {
+    "hg": "Kai mard stress me baat kam kar dete hain. Iska matlab hamesha gussa nahi hota.\n\nSeedha sawaal ki jagah saath baitho ya tehlo. Bolo: “Jab mann ho, main sun rahi hoon.”\n\nAgar udaasi, neend ya bhookh ki dikkat do hafte se zyada rahe, to doctor ya counsellor se baat karna madad karta hai.",
+    "hi": "कई मर्द तनाव में बात कम कर देते हैं। इसका मतलब हमेशा ग़ुस्सा नहीं होता।\n\nसीधे सवाल की जगह साथ बैठो या टहलो। बोलो: “जब मन हो, मैं सुन रही हूँ।”\n\nअगर उदासी, नींद या भूख की दिक़्क़त दो हफ़्ते से ज़्यादा रहे, तो डॉक्टर या काउंसलर से बात करना मदद करता है।"
+   }
+  },
+  {
+   "id": "g-job",
+   "mode": "both",
+   "premium": true,
+   "order": 10,
+   "title": {
+    "hg": "Guide: job ka stress ghar tak na aaye",
+    "hi": "गाइड: नौकरी का तनाव घर तक न आए"
+   },
+   "body": {
+    "hg": "1. Ghar pahunchne par 10 minute ka “landing time” tay karo.\n2. Phir har ek 5 minute bole, doosra sirf sune.\n3. Kaam ki baat ka ek samay rakho, sone ke kamre me nahi.\n4. Shift badle to usi din app me badal do, taaki doosre ko poochna na pade.\n5. Hafte me ek shaam bina kaam ki baat ke.",
+    "hi": "1. घर पहुँचने पर 10 मिनट का “लैंडिंग टाइम” तय करो।\n2. फिर हर एक 5 मिनट बोले, दूसरा सिर्फ़ सुने।\n3. काम की बात का एक समय रखो, सोने के कमरे में नहीं।\n4. शिफ़्ट बदले तो उसी दिन ऐप में बदल दो, ताकि दूसरे को पूछना न पड़े।\n5. हफ़्ते में एक शाम बिना काम की बात के।"
+   }
+  },
+  {
+   "id": "g-preg",
+   "mode": "both",
+   "premium": true,
+   "order": 11,
+   "title": {
+    "hg": "Guide: pregnancy me saath",
+    "hi": "गाइड: गर्भावस्था में साथ"
+   },
+   "body": {
+    "hg": "Ye doctor ki salah ki jagah nahi hai.\n\n1. Har checkup ki date reminder me dalo, aur ho sake to saath jao.\n2. Sawaalon ki list pehle se likho.\n3. Bhaari kaam aur bazaar ka zimma lo.\n4. Khane ki pasand roz badal sakti hai, bura mat maano.\n5. Khoon aana, tez pet dard, tez sar dard ya bachche ki halchal kam lage to turant doctor se sampark karo.\n\nApp me period tracking Settings se band kar sakte ho, data waisa hi rahega.",
+    "hi": "ये डॉक्टर की सलाह की जगह नहीं है।\n\n1. हर चेकअप की तारीख़ रिमाइंडर में डालो, और हो सके तो साथ जाओ।\n2. सवालों की सूची पहले से लिखो।\n3. भारी काम और बाज़ार का ज़िम्मा लो।\n4. खाने की पसंद रोज़ बदल सकती है, बुरा मत मानो।\n5. ख़ून आना, तेज़ पेट दर्द, तेज़ सिर दर्द या बच्चे की हलचल कम लगे तो तुरंत डॉक्टर से संपर्क करो।\n\nऐप में पीरियड ट्रैकिंग सेटिंग्स से बंद कर सकते हो, डेटा वैसा ही रहेगा।"
+   }
+  },
+  {
+   "id": "g-new",
+   "mode": "both",
+   "premium": true,
+   "order": 12,
+   "title": {
+    "hg": "Guide: naye maa-baap ke pehle hafte",
+    "hi": "गाइड: नए माँ-बाप के पहले हफ़्ते"
+   },
+   "body": {
+    "hg": "1. Raat ki shift baanto. Kisi ek ko lagataar 4 ghante ki neend mile.\n2. Mehmaan ka samay tay karo, aur “na” bolne ka kaam ek jan le.\n3. Roz ek baar poochho: “tum kaise ho?”, bachche ke baare me nahi.\n4. Maa ya papa ki udaasi do hafte se zyada rahe to doctor se baat karo. Khud ko ya bachche ko nuksaan pahunchane ka khayal aaye to turant madad lo.",
+    "hi": "1. रात की शिफ़्ट बाँटो। किसी एक को लगातार 4 घंटे की नींद मिले।\n2. मेहमान का समय तय करो, और “ना” बोलने का काम एक जन ले।\n3. रोज़ एक बार पूछो: “तुम कैसे हो?”, बच्चे के बारे में नहीं।\n4. माँ या पापा की उदासी दो हफ़्ते से ज़्यादा रहे तो डॉक्टर से बात करो। ख़ुद को या बच्चे को नुक़सान पहुँचाने का ख़याल आए तो तुरंत मदद लो।"
+   }
+  }
+ ],
+ "phase": [
+  {
+   "id": "period",
+   "name": {
+    "hg": "Aaram ke din",
+    "hi": "आराम के दिन"
+   },
+   "her": {
+    "hg": "Aaj apne upar kam bojh rakho. Garam cheez aur aaram kaam aa sakte hain.",
+    "hi": "आज अपने ऊपर कम बोझ रखो। गरम चीज़ और आराम काम आ सकते हैं।"
+   },
+   "him": {
+    "hg": "Aaj aaram ka din ho sakta hai. Ghar ka ek kaam poora tum le lo.",
+    "hi": "आज आराम का दिन हो सकता है। घर का एक काम पूरा तुम ले लो।"
+   }
+  },
+  {
+   "id": "light",
+   "name": {
+    "hg": "Halke din",
+    "hi": "हल्के दिन"
+   },
+   "her": {
+    "hg": "Kai logon ko in dino energy wapas aati lagti hai.",
+    "hi": "कई लोगों को इन दिनों ऊर्जा वापस आती लगती है।"
+   },
+   "him": {
+    "hg": "Saath me kuch plan karne ke liye achhe din ho sakte hain. Pehle poochh lo.",
+    "hi": "साथ में कुछ प्लान करने के लिए अच्छे दिन हो सकते हैं। पहले पूछ लो।"
+   }
+  },
+  {
+   "id": "open",
+   "name": {
+    "hg": "Khule din",
+    "hi": "खुले दिन"
+   },
+   "her": {
+    "hg": "Jo mann ho wo karo. Sharir ki sun lo.",
+    "hi": "जो मन हो वो करो। शरीर की सुन लो।"
+   },
+   "him": {
+    "hg": "Aaj saath tehelna ya baahar jaana kaisa rahega? Unse poochho.",
+    "hi": "आज साथ टहलना या बाहर जाना कैसा रहेगा? उनसे पूछो।"
+   }
+  },
+  {
+   "id": "slow",
+   "name": {
+    "hg": "Dheemi raftaar",
+    "hi": "धीमी रफ़्तार"
+   },
+   "her": {
+    "hg": "Thakaan ya mood me badlaav ho to ye aam hai. Kaam halka rakhna theek hai.",
+    "hi": "थकान या मूड में बदलाव हो तो ये आम है। काम हल्का रखना ठीक है।"
+   },
+   "him": {
+    "hg": "Thakaan ho sakti hai. Sawaal kam, saath zyada. Zaroori cheezein ghar par rakh lo.",
+    "hi": "थकान हो सकती है। सवाल कम, साथ ज़्यादा। ज़रूरी चीज़ें घर पर रख लो।"
+   }
+  }
+ ],
+ "question": [
+  {
+   "id": "q-01",
+   "text": {
+    "hg": "Aaj ka sabse achha pal kaun sa tha?",
+    "hi": "आज का सबसे अच्छा पल कौन सा था?"
+   }
+  },
+  {
+   "id": "q-02",
+   "text": {
+    "hg": "Meri kaun si choti aadat tumhe pasand hai?",
+    "hi": "मेरी कौन सी छोटी आदत तुम्हें पसंद है?"
+   }
+  },
+  {
+   "id": "q-03",
+   "text": {
+    "hg": "Bachpan ki kaun si khane ki cheez aaj bhi yaad aati hai?",
+    "hi": "बचपन की कौन सी खाने की चीज़ आज भी याद आती है?"
+   }
+  },
+  {
+   "id": "q-04",
+   "text": {
+    "hg": "Is hafte main tumhara kaun sa ek kaam halka kar doon?",
+    "hi": "इस हफ़्ते मैं तुम्हारा कौन सा एक काम हल्का कर दूँ?"
+   }
+  },
+  {
+   "id": "q-05",
+   "text": {
+    "hg": "Agar kal achanak chhutti mil jaye to kya karoge?",
+    "hi": "अगर कल अचानक छुट्टी मिल जाए तो क्या करोगे?"
+   }
+  },
+  {
+   "id": "q-06",
+   "text": {
+    "hg": "Hamari pehli mulaqat ki kaun si baat yaad hai?",
+    "hi": "हमारी पहली मुलाक़ात की कौन सी बात याद है?"
+   }
+  },
+  {
+   "id": "q-07",
+   "text": {
+    "hg": "Jab tum thake hote ho to sabse zyada kya achha lagta hai?",
+    "hi": "जब तुम थके होते हो तो सबसे ज़्यादा क्या अच्छा लगता है?"
+   }
+  },
+  {
+   "id": "q-08",
+   "text": {
+    "hg": "Kaun sa gaana hum dono ka hai?",
+    "hi": "कौन सा गाना हम दोनों का है?"
+   }
+  },
+  {
+   "id": "q-09",
+   "text": {
+    "hg": "Aajkal kis baat ki chinta sabse zyada rehti hai?",
+    "hi": "आजकल किस बात की चिंता सबसे ज़्यादा रहती है?"
+   }
+  },
+  {
+   "id": "q-10",
+   "text": {
+    "hg": "Ek jagah jahan hum saath jana chahiye?",
+    "hi": "एक जगह जहाँ हमें साथ जाना चाहिए?"
+   }
+  },
+  {
+   "id": "q-11",
+   "text": {
+    "hg": "Pichhle mahine maine kaun si baat achhi ki?",
+    "hi": "पिछले महीने मैंने कौन सी बात अच्छी की?"
+   }
+  },
+  {
+   "id": "q-12",
+   "text": {
+    "hg": "Gusse me tumhe akela waqt chahiye ya saath?",
+    "hi": "ग़ुस्से में तुम्हें अकेला वक़्त चाहिए या साथ?"
+   }
+  },
+  {
+   "id": "q-13",
+   "text": {
+    "hg": "Chai ke saath sabse best kya hai?",
+    "hi": "चाय के साथ सबसे बेस्ट क्या है?"
+   }
+  },
+  {
+   "id": "q-14",
+   "text": {
+    "hg": "Apne mummy papa se kaun si ek baat seekhi?",
+    "hi": "अपने मम्मी पापा से कौन सी एक बात सीखी?"
+   }
+  },
+  {
+   "id": "q-15",
+   "text": {
+    "hg": "Kaun si cheez hum roz saath kar sakte hain, 5 minute ki?",
+    "hi": "कौन सी चीज़ हम रोज़ साथ कर सकते हैं, 5 मिनट की?"
+   }
+  },
+  {
+   "id": "q-16",
+   "text": {
+    "hg": "Tumhe sabse zyada support kab mehsoos hota hai?",
+    "hi": "तुम्हें सबसे ज़्यादा सपोर्ट कब महसूस होता है?"
+   }
+  },
+  {
+   "id": "q-17",
+   "text": {
+    "hg": "Kaun si film hum dobara dekhein?",
+    "hi": "कौन सी फ़िल्म हम दोबारा देखें?"
+   }
+  },
+  {
+   "id": "q-18",
+   "text": {
+    "hg": "Is saal ki kaun si baat par tumhe apne upar garv hai?",
+    "hi": "इस साल की कौन सी बात पर तुम्हें अपने ऊपर गर्व है?"
+   }
+  },
+  {
+   "id": "q-19",
+   "text": {
+    "hg": "Ghar ka kaun sa kaam tumhe bilkul pasand nahi?",
+    "hi": "घर का कौन सा काम तुम्हें बिल्कुल पसंद नहीं?"
+   }
+  },
+  {
+   "id": "q-20",
+   "text": {
+    "hg": "Agar ek super power mile to kaun si?",
+    "hi": "अगर एक सुपर पावर मिले तो कौन सी?"
+   }
+  },
+  {
+   "id": "q-21",
+   "text": {
+    "hg": "Main kaun si baat zyada bola karun?",
+    "hi": "मैं कौन सी बात ज़्यादा बोला करूँ?"
+   }
+  },
+  {
+   "id": "q-22",
+   "text": {
+    "hg": "Tumhara perfect Sunday kaisa hota hai?",
+    "hi": "तुम्हारा परफ़ेक्ट संडे कैसा होता है?"
+   }
+  },
+  {
+   "id": "q-23",
+   "text": {
+    "hg": "Paanch saal baad hum kahan honge?",
+    "hi": "पाँच साल बाद हम कहाँ होंगे?"
+   }
+  },
+  {
+   "id": "q-24",
+   "text": {
+    "hg": "Kaam par tumhara sabse achha dost kaun hai?",
+    "hi": "काम पर तुम्हारा सबसे अच्छा दोस्त कौन है?"
+   }
+  },
+  {
+   "id": "q-25",
+   "text": {
+    "hg": "Kaun si cheez seekhne ka mann hai?",
+    "hi": "कौन सी चीज़ सीखने का मन है?"
+   }
+  },
+  {
+   "id": "q-26",
+   "text": {
+    "hg": "Pichhli baar kab khul kar hanse the?",
+    "hi": "पिछली बार कब खुल कर हँसे थे?"
+   }
+  },
+  {
+   "id": "q-27",
+   "text": {
+    "hg": "Hamare ghar ka ek naya niyam banana ho to kya?",
+    "hi": "हमारे घर का एक नया नियम बनाना हो तो क्या?"
+   }
+  },
+  {
+   "id": "q-28",
+   "text": {
+    "hg": "Kis baat ke liye aaj shukriya bolna hai?",
+    "hi": "किस बात के लिए आज शुक्रिया बोलना है?"
+   }
+  }
+ ],
+ "idea": [
+  {
+   "id": "i-terrace",
+   "kind": "date",
+   "cost": "free",
+   "place": "home",
+   "title": {
+    "hg": "Chhat par chai",
+    "hi": "छत पर चाय"
+   },
+   "body": {
+    "hg": "Phone neeche chhod kar 30 minute. Baarish ho to khidki ke paas.",
+    "hi": "फ़ोन नीचे छोड़ कर 30 मिनट। बारिश हो तो खिड़की के पास।"
+   }
+  },
+  {
+   "id": "i-cook",
+   "kind": "date",
+   "cost": "low",
+   "place": "home",
+   "title": {
+    "hg": "Ek nayi recipe saath me",
+    "hi": "एक नई रेसिपी साथ में"
+   },
+   "body": {
+    "hg": "Ek kaate, ek pakaye. Bigad jaye to Maggi hai hi.",
+    "hi": "एक काटे, एक पकाए। बिगड़ जाए तो मैगी है ही।"
+   }
+  },
+  {
+   "id": "i-album",
+   "kind": "date",
+   "cost": "free",
+   "place": "home",
+   "title": {
+    "hg": "Purani photos ki raat",
+    "hi": "पुरानी फ़ोटो की रात"
+   },
+   "body": {
+    "hg": "Har photo ke saath ek kahani.",
+    "hi": "हर फ़ोटो के साथ एक कहानी।"
+   }
+  },
+  {
+   "id": "i-movie",
+   "kind": "date",
+   "cost": "free",
+   "place": "home",
+   "title": {
+    "hg": "Film, magar unki pasand ki",
+    "hi": "फ़िल्म, मगर उनकी पसंद की"
+   },
+   "body": {
+    "hg": "Is baar tum chup-chaap dekhoge, agli baar tumhari baari.",
+    "hi": "इस बार तुम चुपचाप देखोगे, अगली बार तुम्हारी बारी।"
+   }
+  },
+  {
+   "id": "i-walk",
+   "kind": "date",
+   "cost": "free",
+   "place": "out",
+   "title": {
+    "hg": "Naye raaste par walk",
+    "hi": "नए रास्ते पर वॉक"
+   },
+   "body": {
+    "hg": "Ghar ke paas ki wo gali jahan kabhi nahi gaye.",
+    "hi": "घर के पास की वो गली जहाँ कभी नहीं गए।"
+   }
+  },
+  {
+   "id": "i-chaat",
+   "kind": "date",
+   "cost": "low",
+   "place": "out",
+   "title": {
+    "hg": "Chaat ka chakkar",
+    "hi": "चाट का चक्कर"
+   },
+   "body": {
+    "hg": "Teen thele, ek ek plate, phir number do.",
+    "hi": "तीन ठेले, एक एक प्लेट, फिर नंबर दो।"
+   }
+  },
+  {
+   "id": "i-sunrise",
+   "kind": "date",
+   "cost": "free",
+   "place": "out",
+   "title": {
+    "hg": "Subah ki sair aur nashta",
+    "hi": "सुबह की सैर और नाश्ता"
+   },
+   "body": {
+    "hg": "Hafte me ek din, alarm ek hi baar.",
+    "hi": "हफ़्ते में एक दिन, अलार्म एक ही बार।"
+   }
+  },
+  {
+   "id": "i-park",
+   "kind": "date",
+   "cost": "low",
+   "place": "out",
+   "title": {
+    "hg": "Park me ghar ka khana",
+    "hi": "पार्क में घर का खाना"
+   },
+   "body": {
+    "hg": "Paratha, achaar aur ek chaadar.",
+    "hi": "पराठा, अचार और एक चादर।"
+   }
+  },
+  {
+   "id": "i-dinner",
+   "kind": "date",
+   "cost": "mid",
+   "place": "out",
+   "title": {
+    "hg": "Bahar dinner, bina wajah",
+    "hi": "बाहर डिनर, बिना वजह"
+   },
+   "body": {
+    "hg": "Birthday ka intezaar kyun?",
+    "hi": "जन्मदिन का इंतज़ार क्यों?"
+   }
+  },
+  {
+   "id": "i-daytrip",
+   "kind": "date",
+   "cost": "mid",
+   "place": "out",
+   "title": {
+    "hg": "Paas ke sheher ek din",
+    "hi": "पास के शहर एक दिन"
+   },
+   "body": {
+    "hg": "Subah niklo, raat tak wapas.",
+    "hi": "सुबह निकलो, रात तक वापस।"
+   }
+  },
+  {
+   "id": "i-stay",
+   "kind": "date",
+   "cost": "high",
+   "place": "out",
+   "title": {
+    "hg": "Do din ki chhutti",
+    "hi": "दो दिन की छुट्टी"
+   },
+   "body": {
+    "hg": "Pehle dono ki shift dekh lo.",
+    "hi": "पहले दोनों की शिफ़्ट देख लो।"
+   }
+  },
+  {
+   "id": "i-games",
+   "kind": "date",
+   "cost": "free",
+   "place": "home",
+   "title": {
+    "hg": "Ludo ya taash",
+    "hi": "लूडो या ताश"
+   },
+   "body": {
+    "hg": "Haarne wala chai banaye.",
+    "hi": "हारने वाला चाय बनाए।"
+   }
+  },
+  {
+   "id": "g-letter",
+   "kind": "gift",
+   "cost": "free",
+   "place": "any",
+   "title": {
+    "hg": "Haath se likhi chitthi",
+    "hi": "हाथ से लिखी चिट्ठी"
+   },
+   "body": {
+    "hg": "Teen baatein jo tumhe unme pasand hain.",
+    "hi": "तीन बातें जो तुम्हें उनमें पसंद हैं।"
+   }
+  },
+  {
+   "id": "g-frame",
+   "kind": "gift",
+   "cost": "low",
+   "place": "any",
+   "title": {
+    "hg": "Ek photo, frame karke",
+    "hi": "एक फ़ोटो, फ़्रेम करके"
+   },
+   "body": {
+    "hg": "Wo wali jo phone me hi padi hai.",
+    "hi": "वो वाली जो फ़ोन में ही पड़ी है।"
+   }
+  },
+  {
+   "id": "g-snack",
+   "kind": "gift",
+   "cost": "low",
+   "place": "any",
+   "title": {
+    "hg": "Unki pasand ka snack dabba",
+    "hi": "उनकी पसंद का स्नैक डब्बा"
+   },
+   "body": {
+    "hg": "Paanch chhoti cheezein, ek dabba.",
+    "hi": "पाँच छोटी चीज़ें, एक डब्बा।"
+   }
+  },
+  {
+   "id": "g-off",
+   "kind": "gift",
+   "cost": "free",
+   "place": "any",
+   "title": {
+    "hg": "Ek din ki poori chhutti",
+    "hi": "एक दिन की पूरी छुट्टी"
+   },
+   "body": {
+    "hg": "Us din ghar ka har kaam tumhara.",
+    "hi": "उस दिन घर का हर काम तुम्हारा।"
+   }
+  },
+  {
+   "id": "g-book",
+   "kind": "gift",
+   "cost": "low",
+   "place": "any",
+   "title": {
+    "hg": "Kitaab ya magazine",
+    "hi": "किताब या मैगज़ीन"
+   },
+   "body": {
+    "hg": "Pehle panne par ek line likh do.",
+    "hi": "पहले पन्ने पर एक लाइन लिख दो।"
+   }
+  },
+  {
+   "id": "g-plant",
+   "kind": "gift",
+   "cost": "low",
+   "place": "any",
+   "title": {
+    "hg": "Ek chhota paudha",
+    "hi": "एक छोटा पौधा"
+   },
+   "body": {
+    "hg": "Dono baari baari paani do.",
+    "hi": "दोनों बारी बारी पानी दो।"
+   }
+  },
+  {
+   "id": "g-bottle",
+   "kind": "gift",
+   "cost": "mid",
+   "place": "any",
+   "title": {
+    "hg": "Roz ke kaam ki achhi cheez",
+    "hi": "रोज़ के काम की अच्छी चीज़"
+   },
+   "body": {
+    "hg": "Bottle, tiffin, headphone: jo purana ho gaya ho.",
+    "hi": "बोतल, टिफ़िन, हेडफ़ोन: जो पुराना हो गया हो।"
+   }
+  },
+  {
+   "id": "g-spa",
+   "kind": "gift",
+   "cost": "mid",
+   "place": "any",
+   "title": {
+    "hg": "Massage ya parlour ka waqt",
+    "hi": "मसाज या पार्लर का वक़्त"
+   },
+   "body": {
+    "hg": "Aur us waqt ghar tum sambhalo.",
+    "hi": "और उस वक़्त घर तुम सँभालो।"
+   }
+  },
+  {
+   "id": "g-class",
+   "kind": "gift",
+   "cost": "high",
+   "place": "any",
+   "title": {
+    "hg": "Kuch seekhne ki class",
+    "hi": "कुछ सीखने की क्लास"
+   },
+   "body": {
+    "hg": "Jiski baat wo kab se kar rahe hain.",
+    "hi": "जिसकी बात वो कब से कर रहे हैं।"
+   }
+  }
+ ],
+ "event": [
+  {
+   "id": "e-newyear",
+   "date": "2027-01-01",
+   "yearly": true,
+   "title": {
+    "hg": "Naya saal",
+    "hi": "नया साल"
+   },
+   "body": {
+    "hg": "Saath baith kar is saal ki ek hi khwahish likho.",
+    "hi": "साथ बैठ कर इस साल की एक ही ख़्वाहिश लिखो।"
+   }
+  },
+  {
+   "id": "e-valentine",
+   "date": "2027-02-14",
+   "yearly": true,
+   "title": {
+    "hg": "Valentine's Day",
+    "hi": "वैलेंटाइन डे"
+   },
+   "body": {
+    "hg": "Mehenga zaroori nahi, khaas zaroori hai.",
+    "hi": "महँगा ज़रूरी नहीं, ख़ास ज़रूरी है।"
+   }
+  },
+  {
+   "id": "e-women",
+   "date": "2027-03-08",
+   "yearly": true,
+   "title": {
+    "hg": "Women's Day",
+    "hi": "महिला दिवस"
+   },
+   "body": {
+    "hg": "Aaj ghar ka ek kaam hamesha ke liye apne naam kar lo.",
+    "hi": "आज घर का एक काम हमेशा के लिए अपने नाम कर लो।"
+   }
+  },
+  {
+   "id": "e-men",
+   "date": "2027-11-19",
+   "yearly": true,
+   "title": {
+    "hg": "Men's Day",
+    "hi": "पुरुष दिवस"
+   },
+   "body": {
+    "hg": "Unse poochho: “tum sach me kaise ho?”",
+    "hi": "उनसे पूछो: “तुम सच में कैसे हो?”"
+   }
+  }
+ ],
+ "love": [
+  {
+   "id": "pyar-01",
+   "mood": "pyar",
+   "text": {
+    "hg": "Tum ho, to ghar ghar lagta hai.",
+    "hi": "तुम हो, तो घर घर लगता है।"
+   }
+  },
+  {
+   "id": "pyar-02",
+   "mood": "pyar",
+   "text": {
+    "hg": "Bheed me bhi nazar tumhi ko dhoondhti hai.",
+    "hi": "भीड़ में भी नज़र तुम्हीं को ढूँढती है।"
+   }
+  },
+  {
+   "id": "pyar-03",
+   "mood": "pyar",
+   "text": {
+    "hg": "Mere har plan me ek kursi tumhari hoti hai.",
+    "hi": "मेरे हर प्लान में एक कुर्सी तुम्हारी होती है।"
+   }
+  },
+  {
+   "id": "pyar-04",
+   "mood": "pyar",
+   "text": {
+    "hg": "Pyar bada shabd hai. Mere liye uska chhota naam tum ho.",
+    "hi": "प्यार बड़ा शब्द है। मेरे लिए उसका छोटा नाम तुम हो।"
+   }
+  },
+  {
+   "id": "pyar-05",
+   "mood": "pyar",
+   "text": {
+    "hg": "Dobara chunna ho, to phir tum.",
+    "hi": "दोबारा चुनना हो, तो फिर तुम।"
+   }
+  },
+  {
+   "id": "pyar-06",
+   "mood": "pyar",
+   "text": {
+    "hg": "Tumhare saath chup rehna bhi achha lagta hai.",
+    "hi": "तुम्हारे साथ चुप रहना भी अच्छा लगता है।"
+   }
+  },
+  {
+   "id": "yaad-01",
+   "mood": "yaad",
+   "text": {
+    "hg": "Bas yunhi. Tumhari yaad aa gayi.",
+    "hi": "बस यूँ ही। तुम्हारी याद आ गई।"
+   }
+  },
+  {
+   "id": "yaad-02",
+   "mood": "yaad",
+   "text": {
+    "hg": "Kaam chal raha hai, dhyan tum par hai.",
+    "hi": "काम चल रहा है, ध्यान तुम पर है।"
+   }
+  },
+  {
+   "id": "yaad-03",
+   "mood": "yaad",
+   "text": {
+    "hg": "Aaj ek gaana suna aur tum yaad aa gaye.",
+    "hi": "आज एक गाना सुना और तुम याद आ गए।"
+   }
+  },
+  {
+   "id": "yaad-04",
+   "mood": "yaad",
+   "text": {
+    "hg": "Doori kilometre me hai, dil me nahi.",
+    "hi": "दूरी किलोमीटर में है, दिल में नहीं।"
+   }
+  },
+  {
+   "id": "yaad-05",
+   "mood": "yaad",
+   "text": {
+    "hg": "Jaldi milo. Do baatein hain, aur ek hug.",
+    "hi": "जल्दी मिलो। दो बातें हैं, और एक हग।"
+   }
+  },
+  {
+   "id": "tareef-01",
+   "mood": "tareef",
+   "text": {
+    "hg": "Tumhari hansi aaj bhi meri sabse pasandida awaaz hai.",
+    "hi": "तुम्हारी हँसी आज भी मेरी सबसे पसंदीदा आवाज़ है।"
+   }
+  },
+  {
+   "id": "tareef-02",
+   "mood": "tareef",
+   "text": {
+    "hg": "Tum jis tarah sabka khayal rakhte ho, wo sabke bas ki baat nahi.",
+    "hi": "तुम जिस तरह सबका ख़याल रखते हो, वो सबके बस की बात नहीं।"
+   }
+  },
+  {
+   "id": "tareef-03",
+   "mood": "tareef",
+   "text": {
+    "hg": "Aaj tumhe dekh kar laga, meri kismat achhi hai.",
+    "hi": "आज तुम्हें देख कर लगा, मेरी क़िस्मत अच्छी है।"
+   }
+  },
+  {
+   "id": "tareef-04",
+   "mood": "tareef",
+   "text": {
+    "hg": "Mushkil din me bhi tumhari himmat dekhne layak hoti hai.",
+    "hi": "मुश्किल दिन में भी तुम्हारी हिम्मत देखने लायक़ होती है।"
+   }
+  },
+  {
+   "id": "tareef-05",
+   "mood": "tareef",
+   "text": {
+    "hg": "Tumse baat karke cheezein aasaan ho jaati hain.",
+    "hi": "तुमसे बात करके चीज़ें आसान हो जाती हैं।"
+   }
+  },
+  {
+   "id": "shukriya-01",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Jo tum roz karte ho aur main bolna bhool jaun, uske liye shukriya.",
+    "hi": "जो तुम रोज़ करते हो और मैं बोलना भूल जाऊँ, उसके लिए शुक्रिया।"
+   }
+  },
+  {
+   "id": "shukriya-02",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Meri baat poori sunne ke liye shukriya.",
+    "hi": "मेरी बात पूरी सुनने के लिए शुक्रिया।"
+   }
+  },
+  {
+   "id": "shukriya-03",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Is ghar ko sambhalne ke liye shukriya. Koi kahe na kahe, kaam dikhta hai.",
+    "hi": "इस घर को सँभालने के लिए शुक्रिया। कोई कहे न कहे, काम दिखता है।"
+   }
+  },
+  {
+   "id": "shukriya-04",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Mere mushkil dino me saath rehne ke liye shukriya.",
+    "hi": "मेरे मुश्किल दिनों में साथ रहने के लिए शुक्रिया।"
+   }
+  },
+  {
+   "id": "sorry-01",
+   "mood": "sorry",
+   "text": {
+    "hg": "Sorry. Baat sahi thi ya galat, mera lehja galat tha.",
+    "hi": "सॉरी। बात सही थी या ग़लत, मेरा लहजा ग़लत था।"
+   }
+  },
+  {
+   "id": "sorry-02",
+   "mood": "sorry",
+   "text": {
+    "hg": "Mujhe jeetna nahi hai. Mujhe tumhare saath theek hona hai.",
+    "hi": "मुझे जीतना नहीं है। मुझे तुम्हारे साथ ठीक होना है।"
+   }
+  },
+  {
+   "id": "sorry-03",
+   "mood": "sorry",
+   "text": {
+    "hg": "Galti meri thi. Jab mann ho, baat karein?",
+    "hi": "ग़लती मेरी थी। जब मन हो, बात करें?"
+   }
+  },
+  {
+   "id": "sorry-04",
+   "mood": "sorry",
+   "text": {
+    "hg": "Waqt chahiye to lo. Main yahin hoon.",
+    "hi": "वक़्त चाहिए तो लो। मैं यहीं हूँ।"
+   }
+  },
+  {
+   "id": "himmat-01",
+   "mood": "himmat",
+   "text": {
+    "hg": "Aaj ka din bhaari hai, par tum akele nahi ho.",
+    "hi": "आज का दिन भारी है, पर तुम अकेले नहीं हो।"
+   }
+  },
+  {
+   "id": "himmat-02",
+   "mood": "himmat",
+   "text": {
+    "hg": "Sab ek saath theek karna zaroori nahi. Bas agla kadam.",
+    "hi": "सब एक साथ ठीक करना ज़रूरी नहीं। बस अगला क़दम।"
+   }
+  },
+  {
+   "id": "himmat-03",
+   "mood": "himmat",
+   "text": {
+    "hg": "Jo bhi ho, shaam ko hum saath baithenge.",
+    "hi": "जो भी हो, शाम को हम साथ बैठेंगे।"
+   }
+  },
+  {
+   "id": "himmat-04",
+   "mood": "himmat",
+   "text": {
+    "hg": "Mujhe tum par poora bharosa hai.",
+    "hi": "मुझे तुम पर पूरा भरोसा है।"
+   }
+  },
+  {
+   "id": "subah-01",
+   "mood": "subah",
+   "text": {
+    "hg": "Good morning. Aaj ka pehla khayal tum.",
+    "hi": "गुड मॉर्निंग। आज का पहला ख़याल तुम।"
+   }
+  },
+  {
+   "id": "subah-02",
+   "mood": "subah",
+   "text": {
+    "hg": "Uth gaye? Chai pee lena, aur ek muskaan meri taraf se.",
+    "hi": "उठ गए? चाय पी लेना, और एक मुस्कान मेरी तरफ़ से।"
+   }
+  },
+  {
+   "id": "subah-03",
+   "mood": "subah",
+   "text": {
+    "hg": "Aaj ka din tumhare naam. Aaram se shuru karna.",
+    "hi": "आज का दिन तुम्हारे नाम। आराम से शुरू करना।"
+   }
+  },
+  {
+   "id": "raat-01",
+   "mood": "raat",
+   "text": {
+    "hg": "Good night. Aaj ka sabse achha hissa tum the.",
+    "hi": "गुड नाइट। आज का सबसे अच्छा हिस्सा तुम थे।"
+   }
+  },
+  {
+   "id": "raat-02",
+   "mood": "raat",
+   "text": {
+    "hg": "Phone rakho, aankhein band karo. Kal phir milte hain.",
+    "hi": "फ़ोन रखो, आँखें बंद करो। कल फिर मिलते हैं।"
+   }
+  },
+  {
+   "id": "raat-03",
+   "mood": "raat",
+   "text": {
+    "hg": "Jo aaj reh gaya, kal dekh lenge. So jao.",
+    "hi": "जो आज रह गया, कल देख लेंगे। सो जाओ।"
+   }
+  },
+  {
+   "id": "masti-01",
+   "mood": "masti",
+   "text": {
+    "hg": "Tumhare bina chai bhi thodi jalti rehti hai.",
+    "hi": "तुम्हारे बिना चाय भी थोड़ी जलती रहती है।"
+   }
+  },
+  {
+   "id": "masti-02",
+   "mood": "masti",
+   "text": {
+    "hg": "Suna hai aaj hug free mil rahe hain. Sirf tumhare liye.",
+    "hi": "सुना है आज हग फ़्री मिल रहे हैं। सिर्फ़ तुम्हारे लिए।"
+   }
+  },
+  {
+   "id": "masti-03",
+   "mood": "masti",
+   "text": {
+    "hg": "Aakhri samosa tumhara. Isse bada pyar kya hoga?",
+    "hi": "आख़िरी समोसा तुम्हारा। इससे बड़ा प्यार क्या होगा?"
+   }
+  },
+  {
+   "id": "masti-04",
+   "mood": "masti",
+   "text": {
+    "hg": "TV ka remote aaj tumhara. Haan, sach me.",
+    "hi": "टीवी का रिमोट आज तुम्हारा। हाँ, सच में।"
+   }
+  },
+  {
+   "id": "coupon-01",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek raat bartan mere zimme, tum aaram",
+    "hi": "एक रात बर्तन मेरे ज़िम्मे, तुम आराम"
+   }
+  },
+  {
+   "id": "coupon-02",
+   "mood": "coupon",
+   "text": {
+    "hg": "10 minute sar ki maalish",
+    "hi": "10 मिनट सिर की मालिश"
+   }
+  },
+  {
+   "id": "coupon-03",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek film, sirf tumhari pasand ki",
+    "hi": "एक फ़िल्म, सिर्फ़ तुम्हारी पसंद की"
+   }
+  },
+  {
+   "id": "coupon-04",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek jhagda abhi khatam, hug ke saath",
+    "hi": "एक झगड़ा अभी ख़त्म, हग के साथ"
+   }
+  },
+  {
+   "id": "coupon-05",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek subah der tak sona, ghar mere zimme",
+    "hi": "एक सुबह देर तक सोना, घर मेरे ज़िम्मे"
+   }
+  },
+  {
+   "id": "coupon-06",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek date, plan mera",
+    "hi": "एक डेट, प्लान मेरा"
+   }
+  },
+  {
+   "id": "coupon-07",
+   "mood": "coupon",
+   "text": {
+    "hg": "30 minute, bina phone, sirf tumhari baat",
+    "hi": "30 मिनट, बिना फ़ोन, सिर्फ़ तुम्हारी बात"
+   }
+  },
+  {
+   "id": "coupon-08",
+   "mood": "coupon",
+   "text": {
+    "hg": "Tumhari pasand ka khana, mere haath ka",
+    "hi": "तुम्हारी पसंद का खाना, मेरे हाथ का"
+   }
+  },
+  {
+   "id": "raasta-01",
+   "mood": "raasta",
+   "text": {
+    "hg": "Aaj jaldi aa jao, saath me chai peete hain.",
+    "hi": "आज जल्दी आ जाओ, साथ में चाय पीते हैं।"
+   }
+  },
+  {
+   "id": "raasta-02",
+   "mood": "raasta",
+   "text": {
+    "hg": "Chai chadha di hai, bas tum aa jao.",
+    "hi": "चाय चढ़ा दी है, बस तुम आ जाओ।"
+   }
+  },
+  {
+   "id": "raasta-03",
+   "mood": "raasta",
+   "text": {
+    "hg": "Sambhal kar aana. Jaldi nahi hai, tum zaroori ho.",
+    "hi": "सँभल कर आना। जल्दी नहीं है, तुम ज़रूरी हो।"
+   }
+  },
+  {
+   "id": "raasta-04",
+   "mood": "raasta",
+   "text": {
+    "hg": "Aaj khana tumhari pasand ka hai. Aa kar dekhna.",
+    "hi": "आज खाना तुम्हारी पसंद का है। आ कर देखना।"
+   }
+  },
+  {
+   "id": "raasta-05",
+   "mood": "raasta",
+   "text": {
+    "hg": "Aaj aate hi pehle 5 minute sirf hum dono ke.",
+    "hi": "आज आते ही पहले 5 मिनट सिर्फ़ हम दोनों के।"
+   }
+  },
+  {
+   "id": "raasta-06",
+   "mood": "raasta",
+   "text": {
+    "hg": "Kuch laana hai? Raaste me hoon.",
+    "hi": "कुछ लाना है? रास्ते में हूँ।"
+   }
+  },
+  {
+   "id": "raasta-07",
+   "mood": "raasta",
+   "text": {
+    "hg": "Pahunch kar ek message kar dena.",
+    "hi": "पहुँच कर एक मैसेज कर देना।"
+   }
+  },
+  {
+   "id": "fikar-01",
+   "mood": "fikar",
+   "text": {
+    "hg": "Khana kha liya?",
+    "hi": "खाना खा लिया?"
+   }
+  },
+  {
+   "id": "fikar-02",
+   "mood": "fikar",
+   "text": {
+    "hg": "Thoda paani pi lo. Abhi.",
+    "hi": "थोड़ा पानी पी लो। अभी।"
+   }
+  },
+  {
+   "id": "fikar-03",
+   "mood": "fikar",
+   "text": {
+    "hg": "Aaj ka din kaisa ja raha hai?",
+    "hi": "आज का दिन कैसा जा रहा है?"
+   }
+  },
+  {
+   "id": "fikar-04",
+   "mood": "fikar",
+   "text": {
+    "hg": "Aaj khana mat banao, kuch bahar se mangwa lete hain.",
+    "hi": "आज खाना मत बनाओ, कुछ बाहर से मँगवा लेते हैं।"
+   }
+  },
+  {
+   "id": "fikar-05",
+   "mood": "fikar",
+   "text": {
+    "hg": "Thak gaye ho to bas baith jao, baaki main dekh loon.",
+    "hi": "थक गए हो तो बस बैठ जाओ, बाक़ी मैं देख लूँ।"
+   }
+  },
+  {
+   "id": "fikar-06",
+   "mood": "fikar",
+   "text": {
+    "hg": "Bahar thand hai, kuch garam pehen lena.",
+    "hi": "बाहर ठंड है, कुछ गरम पहन लेना।"
+   }
+  }
+ ],
+ "wish": [
+  {
+   "id": "w-paneer",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Paneer butter masala",
+    "hi": "पनीर बटर मसाला"
+   },
+   "emoji": "🍛",
+   "photo": "paneer"
+  },
+  {
+   "id": "w-biryani",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Biryani",
+    "hi": "बिरयानी"
+   },
+   "emoji": "🍚",
+   "photo": "biryani"
+  },
+  {
+   "id": "w-dal",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Dal tadka aur chawal",
+    "hi": "दाल तड़का और चावल"
+   },
+   "emoji": "🍲",
+   "photo": "dal"
+  },
+  {
+   "id": "w-rajma",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Rajma chawal",
+    "hi": "राजमा चावल"
+   },
+   "emoji": "🍛",
+   "photo": "rajma"
+  },
+  {
+   "id": "w-chole",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Chole bhature",
+    "hi": "छोले भटूरे"
+   },
+   "emoji": "🍛",
+   "photo": "chole"
+  },
+  {
+   "id": "w-kadhi",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Kadhi pakora",
+    "hi": "कढ़ी पकौड़ा"
+   },
+   "emoji": "🍲",
+   "photo": "kadhi"
+  },
+  {
+   "id": "w-palak",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Palak paneer",
+    "hi": "पालक पनीर"
+   },
+   "emoji": "🍛",
+   "photo": "palak"
+  },
+  {
+   "id": "w-bhindi",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Bhindi aur roti",
+    "hi": "भिंडी और रोटी"
+   },
+   "emoji": "🍛",
+   "photo": "bhindi"
+  },
+  {
+   "id": "w-khichdi",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Khichdi",
+    "hi": "खिचड़ी"
+   },
+   "emoji": "🍲",
+   "photo": "khichdi"
+  },
+  {
+   "id": "w-butterchicken",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Butter chicken",
+    "hi": "बटर चिकन"
+   },
+   "emoji": "🍗",
+   "photo": "butterchicken"
+  },
+  {
+   "id": "w-egg",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Anda curry",
+    "hi": "अंडा करी"
+   },
+   "emoji": "🍳",
+   "photo": "egg"
+  },
+  {
+   "id": "w-fish",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Fish curry",
+    "hi": "फ़िश करी"
+   },
+   "emoji": "🐟",
+   "photo": "fish"
+  },
+  {
+   "id": "w-thali",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Ghar ki thali",
+    "hi": "घर की थाली"
+   },
+   "emoji": "🍛",
+   "photo": "thali"
+  },
+  {
+   "id": "w-paratha",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Aloo paratha",
+    "hi": "आलू पराठा"
+   },
+   "emoji": "🍳",
+   "photo": "paratha"
+  },
+  {
+   "id": "w-poha",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Poha",
+    "hi": "पोहा"
+   },
+   "emoji": "🍚",
+   "photo": "poha"
+  },
+  {
+   "id": "w-dosa",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Masala dosa",
+    "hi": "मसाला डोसा"
+   },
+   "emoji": "🍴",
+   "photo": "dosa"
+  },
+  {
+   "id": "w-idli",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Idli sambar",
+    "hi": "इडली सांभर"
+   },
+   "emoji": "🍚",
+   "photo": "idli"
+  },
+  {
+   "id": "w-puri",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Puri sabzi",
+    "hi": "पूरी सब्ज़ी"
+   },
+   "emoji": "🍴",
+   "photo": "puri"
+  },
+  {
+   "id": "w-pavbhaji",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Pav bhaji",
+    "hi": "पाव भाजी"
+   },
+   "emoji": "🍞",
+   "photo": "pavbhaji"
+  },
+  {
+   "id": "w-pakora",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Garam pakode",
+    "hi": "गरम पकौड़े"
+   },
+   "emoji": "🍴",
+   "photo": "pakora"
+  },
+  {
+   "id": "w-chowmein",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Chowmein",
+    "hi": "चाउमीन"
+   },
+   "emoji": "🍜",
+   "photo": "chowmein"
+  },
+  {
+   "id": "w-pasta",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Pasta",
+    "hi": "पास्ता"
+   },
+   "emoji": "🍝",
+   "photo": "pasta"
+  },
+  {
+   "id": "w-chai",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Garam chai",
+    "hi": "गरम चाय"
+   },
+   "emoji": "☕",
+   "photo": "chai"
+  },
+  {
+   "id": "w-halwa",
+   "type": "cook",
+   "group": "meetha",
+   "name": {
+    "hg": "Gajar ka halwa",
+    "hi": "गाजर का हलवा"
+   },
+   "emoji": "🍮",
+   "photo": "halwa"
+  },
+  {
+   "id": "w-kheer",
+   "type": "cook",
+   "group": "meetha",
+   "name": {
+    "hg": "Kheer",
+    "hi": "खीर"
+   },
+   "emoji": "🍮",
+   "photo": "kheer"
+  },
+  {
+   "id": "w-chocolate",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Chocolate",
+    "hi": "चॉकलेट"
+   },
+   "emoji": "🍫",
+   "photo": "chocolate"
+  },
+  {
+   "id": "w-icecream",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Ice cream",
+    "hi": "आइसक्रीम"
+   },
+   "emoji": "🍦",
+   "photo": "icecream"
+  },
+  {
+   "id": "w-cake",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Cake",
+    "hi": "केक"
+   },
+   "emoji": "🍰",
+   "photo": "none"
+  },
+  {
+   "id": "w-gulabjamun",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Gulab jamun",
+    "hi": "गुलाब जामुन"
+   },
+   "emoji": "🍮",
+   "photo": "gulabjamun"
+  },
+  {
+   "id": "w-jalebi",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Jalebi",
+    "hi": "जलेबी"
+   },
+   "emoji": "🍩",
+   "photo": "jalebi"
+  },
+  {
+   "id": "w-rasmalai",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Rasmalai",
+    "hi": "रसमलाई"
+   },
+   "emoji": "🍮",
+   "photo": "rasmalai"
+  },
+  {
+   "id": "w-samosa",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Samose",
+    "hi": "समोसे"
+   },
+   "emoji": "🍴",
+   "photo": "samosa"
+  },
+  {
+   "id": "w-golgappa",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Golgappe",
+    "hi": "गोलगप्पे"
+   },
+   "emoji": "🍴",
+   "photo": "golgappa"
+  },
+  {
+   "id": "w-momos",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Momos",
+    "hi": "मोमोज़"
+   },
+   "emoji": "🍴",
+   "photo": "momos"
+  },
+  {
+   "id": "w-pizza",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Pizza",
+    "hi": "पिज़्ज़ा"
+   },
+   "emoji": "🍕",
+   "photo": "pizza"
+  },
+  {
+   "id": "w-chips",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Chips aur cold drink",
+    "hi": "चिप्स और कोल्ड ड्रिंक"
+   },
+   "emoji": "🍟",
+   "photo": "chips"
+  },
+  {
+   "id": "w-rose",
+   "type": "bring",
+   "group": "pyar",
+   "name": {
+    "hg": "Phool",
+    "hi": "फूल"
+   },
+   "emoji": "🌹",
+   "photo": "rose"
+  },
+  {
+   "id": "w-gajra",
+   "type": "bring",
+   "group": "pyar",
+   "name": {
+    "hg": "Gajra",
+    "hi": "गजरा"
+   },
+   "emoji": "🌼",
+   "photo": "gajra"
+  },
+  {
+   "id": "w-self",
+   "type": "bring",
+   "group": "pyar",
+   "name": {
+    "hg": "Bas tum jaldi aa jao",
+    "hi": "बस तुम जल्दी आ जाओ"
+   },
+   "emoji": "❤️",
+   "photo": "none"
+  },
+  {
+   "id": "w-milk",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Doodh",
+    "hi": "दूध"
+   },
+   "emoji": "🥛",
+   "photo": "none"
+  },
+  {
+   "id": "w-bread",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Bread aur ande",
+    "hi": "ब्रेड और अंडे"
+   },
+   "emoji": "🍞",
+   "photo": "none"
+  },
+  {
+   "id": "w-fruits",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Phal",
+    "hi": "फल"
+   },
+   "emoji": "🍎",
+   "photo": "fruits"
+  },
+  {
+   "id": "w-veg",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Sabzi",
+    "hi": "सब्ज़ी"
+   },
+   "emoji": "🍅",
+   "photo": "none"
+  },
+  {
+   "id": "w-care",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Mera pad ya care pack",
+    "hi": "मेरा पैड या केयर पैक"
+   },
+   "emoji": "🎀",
+   "photo": "none"
+  },
+  {
+   "id": "w-medicine",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Dawai",
+    "hi": "दवाई"
+   },
+   "emoji": "💊",
+   "photo": "none"
+  }
+ ],
+ "shayari": [
+  {
+   "id": "ghalib-1",
+   "mood": "pyar",
+   "text": {
+    "hg": "Ishq par zor nahin hai ye wo aatish 'Ghalib'\nKi lagaye na lage aur bujhaye na bane",
+    "hi": "इश्क़ पर ज़ोर नहीं है ये वो आतिश 'ग़ालिब'\nकि लगाए न लगे और बुझाए न बने"
+   },
+   "meaning": {
+    "hg": "Pyar aisi aag hai jo na lagane se lagti hai, na bujhane se bujhti hai.",
+    "hi": "प्यार ऐसी आग है जो न लगाने से लगती है, न बुझाने से बुझती है।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-2",
+   "mood": "tareef",
+   "text": {
+    "hg": "Un ke dekhe se jo aa jaati hai munh par raunaq\nWo samajhte hain ki beemar ka haal achha hai",
+    "hi": "उन के देखे से जो आ जाती है मुँह पर रौनक़\nवो समझते हैं कि बीमार का हाल अच्छा है"
+   },
+   "meaning": {
+    "hg": "Tumhe dekhte hi chehra khil jaata hai, chahe tabiyat kaisi bhi ho.",
+    "hi": "तुम्हें देखते ही चेहरा खिल जाता है, चाहे तबीअत कैसी भी हो।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-3",
+   "mood": "tareef",
+   "text": {
+    "hg": "Wo aaye ghar mein hamare khuda ki qudrat hai\nKabhi hum un ko kabhi apne ghar ko dekhte hain",
+    "hi": "वो आए घर में हमारे ख़ुदा की क़ुदरत है\nकभी हम उन को कभी अपने घर को देखते हैं"
+   },
+   "meaning": {
+    "hg": "Tumhara ghar aana itna khaas hai ki yakeen hi nahi hota.",
+    "hi": "तुम्हारा घर आना इतना ख़ास है कि यक़ीन ही नहीं होता।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-4",
+   "mood": "pyar",
+   "text": {
+    "hg": "Jaan tum par nisaar karta hoon\nMain nahin jaanta dua kya hai",
+    "hi": "जान तुम पर निसार करता हूँ\nमैं नहीं जानता दुआ क्या है"
+   },
+   "meaning": {
+    "hg": "Mujhe dua ke shabd nahi aate, meri jaan hi tumhare naam hai.",
+    "hi": "मुझे दुआ के शब्द नहीं आते, मेरी जान ही तुम्हारे नाम है।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-5",
+   "mood": "yaad",
+   "text": {
+    "hg": "Khat likhenge garche matlab kuchh na ho\nHum to aashiq hain tumhare naam ke",
+    "hi": "ख़त लिखेंगे गरचे मतलब कुछ न हो\nहम तो आशिक़ हैं तुम्हारे नाम के"
+   },
+   "meaning": {
+    "hg": "Kaam ho ya na ho, message to jayega. Tumhara naam likhna hi achha lagta hai.",
+    "hi": "काम हो या न हो, मैसेज तो जाएगा। तुम्हारा नाम लिखना ही अच्छा लगता है।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-6",
+   "mood": "pyar",
+   "text": {
+    "hg": "Ishq se tabiyat ne zeest ka maza paaya\nDard ki dawa paayi dard-e-be-dawa paaya",
+    "hi": "इश्क़ से तबीअत ने ज़ीस्त का मज़ा पाया\nदर्द की दवा पाई दर्द-ए-बे-दवा पाया"
+   },
+   "meaning": {
+    "hg": "Zindagi ka asli maza pyar se hi mila.",
+    "hi": "ज़िंदगी का असली मज़ा प्यार से ही मिला।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "mir-1",
+   "mood": "tareef",
+   "text": {
+    "hg": "Naazuki us ke lab ki kya kahiye\nPankhudi ik gulaab ki si hai",
+    "hi": "नाज़ुकी उस के लब की क्या कहिए\nपंखुड़ी इक गुलाब की सी है"
+   },
+   "meaning": {
+    "hg": "Tumhare honth gulaab ki pankhudi jaise hain.",
+    "hi": "तुम्हारे होंठ गुलाब की पंखुड़ी जैसे हैं।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "mir-2",
+   "mood": "pyar",
+   "text": {
+    "hg": "Ishq hi ishq hai jahaan dekho\nSaare aalam mein bhar raha hai ishq",
+    "hi": "इश्क़ ही इश्क़ है जहाँ देखो\nसारे आलम में भर रहा है इश्क़"
+   },
+   "meaning": {
+    "hg": "Jidhar dekho, pyar hi pyar dikhta hai.",
+    "hi": "जिधर देखो, प्यार ही प्यार दिखता है।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "mir-3",
+   "mood": "yaad",
+   "text": {
+    "hg": "Patta patta boota boota haal hamara jaane hai\nJaane na jaane gul hi na jaane baagh to saara jaane hai",
+    "hi": "पत्ता पत्ता बूटा बूटा हाल हमारा जाने है\nजाने न जाने गुल ही न जाने बाग़ तो सारा जाने है"
+   },
+   "meaning": {
+    "hg": "Mere dil ka haal sab jaante hain. Bas tum pooch lo.",
+    "hi": "मेरे दिल का हाल सब जानते हैं। बस तुम पूछ लो।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "dagh-1",
+   "mood": "pyar",
+   "text": {
+    "hg": "Is liye dil ko laga rakkha hai\nIs mein mehboob raha karte hain",
+    "hi": "इस लिए दिल को लगा रक्खा है\nइस में महबूब रहा करते हैं"
+   },
+   "meaning": {
+    "hg": "Apne dil ka khayal rakhna padta hai, kyunki usme tum rehte ho.",
+    "hi": "अपने दिल का ख़याल रखना पड़ता है, क्योंकि उसमें तुम रहते हो।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "dagh-2",
+   "mood": "tareef",
+   "text": {
+    "hg": "Kehte hain jis ko hoor wo insaan tumhin to ho\nJaati hai jis pe jaan miri jaan tumhin to ho",
+    "hi": "कहते हैं जिस को हूर वो इंसाँ तुम्हीं तो हो\nजाती है जिस पे जान मिरी जाँ तुम्हीं तो हो"
+   },
+   "meaning": {
+    "hg": "Log jise pari kehte hain, wo tum hi ho.",
+    "hi": "लोग जिसे परी कहते हैं, वो तुम ही हो।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "dagh-3",
+   "mood": "tareef",
+   "text": {
+    "hg": "Tum nahin jaante ab tak ye tumhare andaaz\nWo mire dil mein samaaye hain ki jee jaanta hai",
+    "hi": "तुम नहीं जानते अब तक ये तुम्हारे अंदाज़\nवो मिरे दिल में समाए हैं कि जी जानता है"
+   },
+   "meaning": {
+    "hg": "Tumhe pata hi nahi ki tumhari adayein mere dil me kitni gehri basi hain.",
+    "hi": "तुम्हें पता ही नहीं कि तुम्हारी अदाएँ मेरे दिल में कितनी गहरी बसी हैं।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "wali-1",
+   "mood": "yaad",
+   "text": {
+    "hg": "Yaad karna har ghadi us yaar ka\nHai wazeefa mujh dil-e-beemar ka",
+    "hi": "याद करना हर घड़ी उस यार का\nहै वज़ीफ़ा मुझ दिल-ए-बीमार का"
+   },
+   "meaning": {
+    "hg": "Har pal tumhe yaad karna hi mere dil ka roz ka kaam hai.",
+    "hi": "हर पल तुम्हें याद करना ही मेरे दिल का रोज़ का काम है।"
+   },
+   "poet": {
+    "hg": "Wali Mohammad Wali",
+    "hi": "वली मोहम्मद वली"
+   },
+   "died": 1707,
+   "source": {
+    "hg": "Wali ki ghazal",
+    "hi": "वली की ग़ज़ल"
+   }
+  },
+  {
+   "id": "hali-1",
+   "mood": "pyar",
+   "text": {
+    "hg": "Tum ko hazaar sharm sahi mujh ko laakh zabt\nUlfat wo raaz hai ki chhupaya na jayega",
+    "hi": "तुम को हज़ार शर्म सही मुझ को लाख ज़ब्त\nउल्फ़त वो राज़ है कि छुपाया न जाएगा"
+   },
+   "meaning": {
+    "hg": "Tum sharmao, main chup rahun, pyar phir bhi dikh hi jaata hai.",
+    "hi": "तुम शरमाओ, मैं चुप रहूँ, प्यार फिर भी दिख ही जाता है।"
+   },
+   "poet": {
+    "hg": "Altaf Hussain Hali",
+    "hi": "अल्ताफ़ हुसैन हाली"
+   },
+   "died": 1914,
+   "source": {
+    "hg": "Hali ki ghazal",
+    "hi": "हाली की ग़ज़ल"
+   }
+  },
+  {
+   "id": "akbar-1",
+   "mood": "yaad",
+   "text": {
+    "hg": "Khaatir se tiri yaad ko talne nahin dete\nSach hai ki hameen dil ko sambhalne nahin dete",
+    "hi": "ख़ातिर से तिरी याद को टलने नहीं देते\nसच है कि हमीं दिल को सँभलने नहीं देते"
+   },
+   "meaning": {
+    "hg": "Tumhari yaad jaati nahi, aur sach kahun to dil use jaane bhi nahi deta.",
+    "hi": "तुम्हारी याद जाती नहीं, और सच कहूँ तो दिल उसे जाने भी नहीं देता।"
+   },
+   "poet": {
+    "hg": "Akbar Allahabadi",
+    "hi": "अकबर इलाहाबादी"
+   },
+   "died": 1921,
+   "source": {
+    "hg": "Akbar ki ghazal",
+    "hi": "अकबर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "zafar-1",
+   "mood": "yaad",
+   "text": {
+    "hg": "Dil ko dil se raah hai to jis tarah se hum tujhe\nYaad karte hain kare yunhi hamein bhi yaad tu",
+    "hi": "दिल को दिल से राह है तो जिस तरह से हम तुझे\nयाद करते हैं करे यूँ ही हमें भी याद तू"
+   },
+   "meaning": {
+    "hg": "Dil se dil juda hai, to jaise main yaad karun, tum bhi karna.",
+    "hi": "दिल से दिल जुड़ा है, तो जैसे मैं याद करूँ, तुम भी करना।"
+   },
+   "poet": {
+    "hg": "Bahadur Shah Zafar",
+    "hi": "बहादुर शाह ज़फ़र"
+   },
+   "died": 1862,
+   "source": {
+    "hg": "Zafar ki ghazal",
+    "hi": "ज़फ़र की ग़ज़ल"
+   }
+  },
+  {
+   "id": "zafar-2",
+   "mood": "pyar",
+   "text": {
+    "hg": "Hum apna ishq chamkaayein tum apna husn chamkaao\nKi hairaan dekh kar aalam hamein bhi ho tumhein bhi ho",
+    "hi": "हम अपना इश्क़ चमकाएँ तुम अपना हुस्न चमकाओ\nकि हैराँ देख कर आलम हमें भी हो तुम्हें भी हो"
+   },
+   "meaning": {
+    "hg": "Mera pyar aur tumhari khoobsurati, duniya dono ko dekhti reh jaye.",
+    "hi": "मेरा प्यार और तुम्हारी ख़ूबसूरती, दुनिया दोनों को देखती रह जाए।"
+   },
+   "poet": {
+    "hg": "Bahadur Shah Zafar",
+    "hi": "बहादुर शाह ज़फ़र"
+   },
+   "died": 1862,
+   "source": {
+    "hg": "Zafar ki ghazal",
+    "hi": "ज़फ़र की ग़ज़ल"
+   }
+  },
+  {
+   "id": "zafar-3",
+   "mood": "sorry",
+   "text": {
+    "hg": "Ho mulaqaat to safaai se\nAur safaai nahin to phir kya hai",
+    "hi": "हो मुलाक़ात तो सफ़ाई से\nऔर सफ़ाई नहीं तो फिर क्या है"
+   },
+   "meaning": {
+    "hg": "Milein to dil saaf karke milein.",
+    "hi": "मिलें तो दिल साफ़ करके मिलें।"
+   },
+   "poet": {
+    "hg": "Bahadur Shah Zafar",
+    "hi": "बहादुर शाह ज़फ़र"
+   },
+   "died": 1862,
+   "source": {
+    "hg": "Zafar ki ghazal",
+    "hi": "ज़फ़र की ग़ज़ल"
+   }
+  },
+  {
+   "id": "rahim-1",
+   "mood": "sorry",
+   "text": {
+    "hg": "Roothe sujan manaiye, jo roothe sau baar\nRahiman phiri phiri poiye, toote mukta haar",
+    "hi": "रूठे सुजन मनाइए, जो रूठे सौ बार।\nरहिमन फिरि फिरि पोइए, टूटे मुक्ता हार॥"
+   },
+   "meaning": {
+    "hg": "Apne sau baar roothein to sau baar manao. Moti ka haar toote to phir pirote hain.",
+    "hi": "अपने सौ बार रूठें तो सौ बार मनाओ। मोती का हार टूटे तो फिर पिरोते हैं।"
+   },
+   "poet": {
+    "hg": "Rahim",
+    "hi": "रहीम"
+   },
+   "died": 1627,
+   "source": {
+    "hg": "Rahim ke dohe",
+    "hi": "रहीम के दोहे"
+   }
+  },
+  {
+   "id": "rahim-2",
+   "mood": "sorry",
+   "text": {
+    "hg": "Rahiman dhaaga prem ka, mat toro chatkaay\nToote pe phir na jure, jure gaanth pari jaay",
+    "hi": "रहिमन धागा प्रेम का, मत तोरो चटकाय।\nटूटे पे फिर न जुरे, जुरे गाँठ परी जाय॥"
+   },
+   "meaning": {
+    "hg": "Pyar ka dhaaga jhatke se mat todo. Judta hai to gaanth reh jaati hai.",
+    "hi": "प्यार का धागा झटके से मत तोड़ो। जुड़ता है तो गाँठ रह जाती है।"
+   },
+   "poet": {
+    "hg": "Rahim",
+    "hi": "रहीम"
+   },
+   "died": 1627,
+   "source": {
+    "hg": "Rahim ke dohe",
+    "hi": "रहीम के दोहे"
+   }
+  },
+  {
+   "id": "kabir-1",
+   "mood": "pyar",
+   "text": {
+    "hg": "Pothi padhi padhi jag mua, pandit bhaya na koy\nDhaai aakhar prem ka, padhe so pandit hoy",
+    "hi": "पोथी पढ़ि पढ़ि जग मुआ, पंडित भया न कोय।\nढाई आखर प्रेम का, पढ़े सो पंडित होय॥"
+   },
+   "meaning": {
+    "hg": "Kitaabein padh kar koi gyaani nahi hua. Jisne pyar samjha, usne sab samjha.",
+    "hi": "किताबें पढ़ कर कोई ज्ञानी नहीं हुआ। जिसने प्यार समझा, उसने सब समझा।"
+   },
+   "poet": {
+    "hg": "Kabir",
+    "hi": "कबीर"
+   },
+   "died": 1518,
+   "source": {
+    "hg": "Kabir ke dohe",
+    "hi": "कबीर के दोहे"
+   }
+  },
+  {
+   "id": "kabir-2",
+   "mood": "pyar",
+   "text": {
+    "hg": "Prem na baadi oopjai, prem na haat bikaay\nRaja parja jo ruchai, sheesh dey le jaay",
+    "hi": "प्रेम न बाड़ी ऊपजै, प्रेम न हाट बिकाय।\nराजा परजा जो रुचै, शीश देय ले जाय॥"
+   },
+   "meaning": {
+    "hg": "Pyar na khet me ugta hai, na bazaar me bikta hai. Ghamand chhod kar hi milta hai.",
+    "hi": "प्यार न खेत में उगता है, न बाज़ार में बिकता है। घमंड छोड़ कर ही मिलता है।"
+   },
+   "poet": {
+    "hg": "Kabir",
+    "hi": "कबीर"
+   },
+   "died": 1518,
+   "source": {
+    "hg": "Kabir ke dohe",
+    "hi": "कबीर के दोहे"
+   }
+  }
+ ],
+ "page": [
+  {
+   "id": "privacy",
+   "title": {
+    "hg": "Privacy policy",
+    "hi": "प्राइवेसी पॉलिसी"
+   },
+   "body": {
+    "hg": "Ye ek draft hai. Launch se pehle vakeel se jaanch karwayein aur apna naam aur sampark yahan likhein.\n\nAapka data phone par\nPeriod, symptoms, notes, reminders aur pasand aapke phone par encrypted database me rehte hain. Account ya phone number nahi maanga jaata.\n\nPartner sharing\nPartner ko sirf wahi dikhta hai jo aap on karte hain. Update aapke phone par lock hota hai aur partner ke phone par khulta hai. Notes kabhi share nahi hote.\n\nServer par kya aata hai\nAuto-sync on ho to phone har kuch der me server se poochhta hai ki naya update aaya ya nahi. Locked message pahunchne tak, ya zyada se zyada 7 din, server par rehta hai. Hum use padh nahi sakte. Cloud backup on ho to locked file server par rehti hai jab tak aap delete na karein. Server jodne walon ka IP address request ke dauraan dekhta hai aur rate limit ke liye thodi der memory me rakhta hai. Raaste me Cloudflare bhi hai, wo bhi IP address dekhta hai, message ke andar ka kuch nahi.\n\nAnonymous ginti\nSirf aapki permission se: app khulne aur notification ki ginti, bina kisi pehchaan ke. Health data isme nahi hota.\n\nFeedback\nJo aap feedback me likhte hain wo hume dikhta hai. Usme niji jaankari na likhein.\n\nDelete\nSettings > Delete all data (Sab data mitao) se phone ka data mit jaata hai. Cloud backup usi screen par alag button se mit jaata hai.\n\nUmar\nApp sirf 18 saal ya usse upar ke logon ke liye hai.\n\nYe medical device nahi hai\nApp kisi bimaari ka ilaaj ya pehchaan nahi karta aur pregnancy rokne ka tareeka nahi hai.",
+    "hi": "यह एक ड्राफ़्ट है। लॉन्च से पहले वकील से जाँच करवाएँ और अपना नाम और संपर्क यहाँ लिखें।\n\nआपका डेटा फ़ोन पर\nपीरियड, लक्षण, नोट्स, रिमाइंडर और पसंद आपके फ़ोन पर एन्क्रिप्टेड डेटाबेस में रहते हैं। खाता या फ़ोन नंबर नहीं माँगा जाता।\n\nपार्टनर शेयरिंग\nपार्टनर को सिर्फ़ वही दिखता है जो आप चालू करते हैं। अपडेट आपके फ़ोन पर लॉक होता है और पार्टनर के फ़ोन पर खुलता है। नोट्स कभी शेयर नहीं होते।\n\nसर्वर पर क्या आता है\nऑटो-सिंक चालू हो तो फ़ोन हर कुछ देर में सर्वर से पूछता है कि नया अपडेट आया या नहीं। लॉक किया मैसेज पहुँचने तक, या ज़्यादा से ज़्यादा 7 दिन, सर्वर पर रहता है। हम उसे पढ़ नहीं सकते। क्लाउड बैकअप चालू हो तो लॉक की हुई फ़ाइल सर्वर पर रहती है जब तक आप डिलीट न करें। सर्वर जुड़ने वालों का IP address रिक्वेस्ट के दौरान देखता है और रेट लिमिट के लिए थोड़ी देर मेमोरी में रखता है। रास्ते में Cloudflare भी है, वह भी IP address देखता है, मैसेज के अंदर का कुछ नहीं।\n\nगुमनाम गिनती\nसिर्फ़ आपकी अनुमति से: ऐप खुलने और नोटिफ़िकेशन की गिनती, बिना किसी पहचान के। हेल्थ डेटा इसमें नहीं होता।\n\nफ़ीडबैक\nजो आप फ़ीडबैक में लिखते हैं वो हमें दिखता है। उसमें निजी जानकारी न लिखें।\n\nडिलीट\nSettings > Delete all data (Sab data mitao) से फ़ोन का डेटा मिट जाता है। क्लाउड बैकअप उसी स्क्रीन पर अलग बटन से मिट जाता है।\n\nउम्र\nऐप सिर्फ़ 18 साल या उससे ऊपर के लोगों के लिए है।\n\nयह मेडिकल डिवाइस नहीं है\nऐप किसी बीमारी का इलाज या पहचान नहीं करता और गर्भावस्था रोकने का तरीक़ा नहीं है।"
+   }
+  },
+  {
+   "id": "terms",
+   "title": {
+    "hg": "Niyam",
+    "hi": "नियम"
+   },
+   "body": {
+    "hg": "Ye ek draft hai. Launch se pehle vakeel se jaanch karwayein.\n\nApp care aur yaad dilane me madad ke liye hai, doctor ki salah ki jagah nahi. Period ki tareekh ek andaza hai, pakki nahi.\n\nPartner ki marzi ke bina unki jaankari dekhne ke liye app ka istemal mat karo.\n\nPassword aur recovery code dono kho jayein to locked backup koi nahi khol sakta, hum bhi nahi.",
+    "hi": "यह एक ड्राफ़्ट है। लॉन्च से पहले वकील से जाँच करवाएँ।\n\nऐप केयर और याद दिलाने में मदद के लिए है, डॉक्टर की सलाह की जगह नहीं। पीरियड की तारीख़ एक अंदाज़ा है, पक्की नहीं।\n\nपार्टनर की मर्ज़ी के बिना उनकी जानकारी देखने के लिए ऐप का इस्तेमाल मत करो।\n\nपासवर्ड और रिकवरी कोड दोनों खो जाएँ तो लॉक किया बैकअप कोई नहीं खोल सकता, हम भी नहीं।"
+   }
+  },
+  {
+   "id": "delete-data",
+   "title": {
+    "hg": "Data kaise mitayein",
+    "hi": "डेटा कैसे मिटाएँ"
+   },
+   "body": {
+    "hg": "Phone ka data: Settings > Delete all data (Sab data mitao).\n\nCloud backup: Settings > Backup > Delete cloud backup (Cloud backup mitao). Phone kho gaya ho to naye phone par backup restore karke wahin se mitayein.\n\nHamare paas aapka naam ya account nahi hota, isliye hum khud aapka data dhoondh nahi sakte.",
+    "hi": "फ़ोन का डेटा: Settings > Delete all data (Sab data mitao)।\n\nक्लाउड बैकअप: सेटिंग्स > बैकअप > क्लाउड बैकअप मिटाओ। फ़ोन खो गया हो तो नए फ़ोन पर बैकअप रिस्टोर करके वहीं से मिटाएँ।\n\nहमारे पास आपका नाम या खाता नहीं होता, इसलिए हम ख़ुद आपका डेटा ढूँढ नहीं सकते।"
+   }
+  }
+ ]
+}

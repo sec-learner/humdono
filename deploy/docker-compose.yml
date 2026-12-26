@@ -1,0 +1,61 @@
+# Humdono ka apna alag stack. Naam, network, volume sab "humdono" se shuru hote
+# hain, isliye server ke baaki projects se kuch takrata nahi.
+name: humdono
+
+x-common: &common
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  app:
+    <<: *common
+    build: ../server
+    image: humdono-server:local
+    init: true
+    read_only: true
+    tmpfs: [/tmp]
+    depends_on: { mongo: { condition: service_healthy } }
+    environment:
+      MONGO_URL: mongodb://humdono_app:${MONGO_APP_PASSWORD:?}@mongo:27017/humdono
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      TRUST_PROXY: "1"
+    # Sirf server ke andar se khulta hai. Bahar ka raasta Nginx hai.
+    ports: ["127.0.0.1:${HUMDONO_PORT:?}:8080"]
+    networks: [web, data]
+    mem_limit: 384m
+    cpus: 1
+
+  mongo:
+    <<: *common
+    image: mongo:8.0
+    user: mongodb
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: humdono_root
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?}
+    volumes:
+      - mongo-data:/data/db
+      - mongo-config:/data/configdb
+      - ./mongo-init.js:/docker-entrypoint-initdb.d/init.js:ro
+    # Koi port bahar nahi khulta, aur is network se internet bhi nahi.
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok || quit(1)"]
+      interval: 15s
+      timeout: 10s
+      start_period: 40s
+      retries: 5
+    mem_limit: 1g
+    cpus: 1
+
+networks:
+  web:
+  data: { internal: true }
+
+volumes:
+  mongo-data:
+  mongo-config:

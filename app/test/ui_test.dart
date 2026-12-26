@@ -1,0 +1,282 @@
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:humdono/app_state.dart';
+import 'package:humdono/core/dates.dart';
+import 'package:humdono/core/store.dart';
+import 'package:humdono/services/notify.dart';
+import 'package:humdono/services/server.dart';
+import 'package:humdono/ui/backup_page.dart';
+import 'package:humdono/ui/calendar_page.dart';
+import 'package:humdono/ui/day_page.dart';
+import 'package:humdono/ui/home.dart';
+import 'package:humdono/ui/ideas_page.dart';
+import 'package:humdono/ui/info_page.dart';
+import 'package:humdono/ui/kit.dart';
+import 'package:humdono/ui/love_page.dart';
+import 'package:humdono/ui/month_page.dart';
+import 'package:humdono/ui/wish_page.dart';
+import 'package:humdono/ui/pregnancy_page.dart';
+import 'package:humdono/ui/question.dart';
+import 'package:humdono/ui/lock.dart';
+import 'package:humdono/ui/onboarding.dart';
+import 'package:humdono/ui/pair_page.dart';
+import 'package:humdono/ui/premium_page.dart';
+import 'package:humdono/ui/reminders_page.dart';
+import 'package:humdono/ui/report.dart';
+import 'package:humdono/ui/settings_page.dart';
+import 'package:humdono/ui/us_page.dart';
+import 'package:humdono/core/crypto.dart';
+import 'package:material_ui/material_ui.dart';
+
+final seed = File('assets/content.json').readAsStringSync();
+
+Future<AppState> make({String? mode, String lang = 'hg'}) async {
+  final a = AppState(store: MemoryStore(), notify: Notify(), server: Server(''), now: () => DateTime(2026, 6, 10, 10));
+  await a.load(seed);
+  await a.put({'settings': {'lang': lang, 'script': lang == 'hg' ? 'hg' : 'hi'}});
+  if (mode != null) await a.put({'profile': {'name': 'Rahul', 'partner': 'Priyadarshini', 'mode': mode, 'married': true}});
+  return a;
+}
+
+Future<void> show(WidgetTester t, AppState a, Widget w, {Size size = const Size(390, 800), double scale = 1, Brightness b = Brightness.light}) async {
+  t.view.physicalSize = size;
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(AppScope(app: a, child: MaterialApp(theme: themeOf(b), builder: (c, ch) => MediaQuery(data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)), child: LockGate(child: ch!)), home: w)));
+  await t.pumpAndSettle();
+}
+
+/// Lets the debounced save timer finish so the test can end cleanly.
+Future<void> done(WidgetTester t, AppState a) async {
+  await t.pumpWidget(const SizedBox());
+  a.dispose();
+}
+
+void main() {
+  setUpAll(() async {
+    for (final (f, files) in [('Mukta', ['Mukta-Regular', 'Mukta-SemiBold', 'Mukta-Bold']), ('Baloo', ['Baloo2'])]) {
+      final l = FontLoader(f);
+      for (final x in files) {
+        l.addFont(Future.value(ByteData.sublistView(File('assets/fonts/$x.ttf').readAsBytesSync())));
+      }
+      await l.load();
+    }
+  });
+
+  testWidgets('onboarding: a woman gets the cycle tab', (t) async {
+    final a = await make();
+    await show(t, a, Builder(builder: (c) => c.app.onboarded ? const Home() : const Onboarding()));
+    await t.tap(find.text('Shuru karo'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Mahila'));
+    await t.tap(find.text('Shaadi-shuda'));
+    await t.enterText(find.byType(TextField).at(1), 'Rahul');
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.text('Aage'));
+    await t.tap(find.text('Aage'));
+    await t.pumpAndSettle();
+    expect(find.text('Aap kaun ho?'), findsOneWidget, reason: 'must not pass without the 18+ tick');
+    await t.tap(find.byType(Checkbox));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Aage'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Aage'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Aaj ka kaam dikhao'));
+    await t.pumpAndSettle();
+    expect(find.text('Aaj main Rahul ke liye kya karun?'), findsOneWidget);
+    await t.tap(find.text('Cycle'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Period aaj shuru hua'));
+    await t.pumpAndSettle();
+    expect(a.periods.single.start, dayOf(DateTime(2026, 6, 10)));
+    expect(find.text('Period aaj khatam hua'), findsOneWidget);
+    await done(t, a);
+  });
+
+  testWidgets('husband: finish today, undo, and see a kind popup after days away', (t) async {
+    final a = await make(mode: 'husband');
+    await a.put({'ui': {'open': a.today - 6, 'first': a.today - 20}, 'care': {'${a.today - 6}': {'id': 'h-chai', 'done': true}}});
+    await show(t, a, const Home());
+    expect(find.text('Achha laga tum aaye'), findsOneWidget);
+    await t.tap(find.text('Aasaan wala dikhao'));
+    await t.pumpAndSettle();
+    expect(a.task.minutes, lessThanOrEqualTo(2));
+    await t.tap(find.text('Ho gaya'));
+    await t.pumpAndSettle();
+    expect(a.careCount, 2);
+    await t.tap(find.text('Galti se dabaya'));
+    await t.pumpAndSettle();
+    expect(a.careCount, 1);
+    expect(find.text('Mera din'), findsOneWidget);
+    expect(find.text('Cycle'), findsNothing);
+    await done(t, a);
+  });
+
+  testWidgets('wrong PIN keeps the app shut, right PIN opens it', (t) async {
+    final a = await make(mode: 'wife');
+    await t.runAsync(() async => a.put({'lock': {'salt': 's', 'hash': await hashPin('1234', 's')}}));
+    await show(t, a, const Text('ANDAR'));
+    Future<void> pin(String p) async {
+      for (final k in p.split('')) {
+        await t.tap(find.text(k));
+        await t.pump();
+      }
+      for (var i = 0; i < 20; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+        await t.pump(const Duration(milliseconds: 40));
+      }
+    }
+    expect(find.text('ANDAR'), findsNothing);
+    await pin('9999');
+    expect(find.text('PIN galat hai'), findsOneWidget);
+    await pin('1234');
+    expect(find.text('ANDAR'), findsOneWidget);
+    await done(t, a);
+  });
+
+  testWidgets('a new install is English with Hindi content, and Settings changes each', (t) async {
+    final a = AppState(store: MemoryStore(), notify: Notify(), server: Server(''), now: () => DateTime(2026, 6, 10, 10));
+    await a.load(seed);
+    await show(t, a, const Onboarding());
+    expect(find.text('One small thing every day, for each other.'), findsOneWidget);
+    await a.put({'profile': {'name': 'Rahul', 'partner': 'Priya', 'mode': 'husband', 'married': true}});
+    await show(t, a, const Home());
+    expect(find.text('What can I do for Priya today?'), findsOneWidget);
+    expect(find.text(a.task.title.hi), findsOneWidget);
+    await show(t, a, const SettingsPage());
+    await t.tap(find.text('Hinglish').first);
+    await t.pumpAndSettle();
+    expect(find.text('App ki bhasha'), findsOneWidget);
+    expect(a.hindi, true, reason: 'content script is a separate choice');
+    await t.tap(find.text('Hinglish').last);
+    await t.pumpAndSettle();
+    expect(a.hindi, false);
+    await done(t, a);
+  });
+
+  testWidgets('asking for a dish: pick, choose who cooks, send', (t) async {
+    final a = await make(mode: 'husband');
+    await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}});
+    await show(t, a, const WishPage('cook'));
+    expect(find.text('Aage'), findsNothing);
+    await t.tap(find.text('Saath banayein'));
+    await t.ensureVisible(find.text('Biryani'));
+    await t.tap(find.text('Biryani'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Aage'));
+    await t.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Aaj ye saath me banayein? Biryani'), findsOneWidget);
+    await done(t, a);
+  });
+
+  testWidgets('love: envelope hides the words until opened, then a reaction is saved', (t) async {
+    final a = await make(mode: 'wife');
+    await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'love': [{'id': 'l', 'd': a.today, 'at': 1, 'k': 'note', 'x': 'RAAZ', 'out': false}]});
+    await show(t, a, Scaffold(body: ListView(children: const [LoveArrived()])));
+    expect(find.text('RAAZ'), findsNothing);
+    await t.tap(find.text('Kholo'));
+    await t.pumpAndSettle();
+    expect(find.text('RAAZ'), findsOneWidget);
+    await t.tap(find.text('🤗'));
+    await t.pumpAndSettle();
+    expect(a.list('love').single['r'], 'hug');
+    expect(a.newLove, isEmpty);
+    await done(t, a);
+  });
+
+  testWidgets('question: partner answer opens after mine; calendar adds a past day', (t) async {
+    final a = await make(mode: 'wife');
+    await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'panswers': {'${a.today}': {'q': a.question!.id, 't': 'x', 'x': 'RAAZ'}}});
+    await show(t, a, Scaffold(body: ListView(children: const [QuestionCard()])));
+    expect(find.textContaining('RAAZ'), findsNothing);
+    await t.tap(find.text('Jawab likho'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'chai');
+    await t.tap(find.text('Jawab do'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('RAAZ'), findsOneWidget);
+    await show(t, a, const CalendarPage());
+    await t.tap(find.text('5'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Period is din shuru hua'));
+    await t.pumpAndSettle();
+    expect(a.periods.single.start, dayOf(DateTime.utc(2026, 6, 5)));
+    await done(t, a);
+  });
+
+  testWidgets('doctor report is a PDF', (t) async {
+    final a = await make(mode: 'wife');
+    await a.put({'periods': [for (final x in [95, 66, 38, 9]) {'s': a.today - x, 'e': a.today - x + 4}], 'd:${a.today}': {'sym': ['cramps'], 'note': 'raaz'}});
+    final pdf = await t.runAsync(() => buildReport(a));
+    expect(String.fromCharCodes(pdf!.take(4)), '%PDF');
+    if (Platform.environment['OUT'] case final o?) File('$o/report.pdf').writeAsBytesSync(pdf);
+    await done(t, a);
+  });
+
+  // Any overflow or exception fails these. 320 wide with large text is the
+  // hardest case a cheap phone will give us.
+  for (final mode in ['wife', 'husband']) {
+    for (final (lang, scale, b) in [('hg', 1.0, Brightness.light), ('en', 1.4, Brightness.dark)]) {
+      testWidgets('every screen fits: $mode $lang x$scale', (t) async {
+        final a = await make(mode: mode, lang: lang);
+        final d = a.today;
+        await a.put({
+          'periods': [{'s': d - 59, 'e': d - 55}, {'s': d - 26, 'e': d - 22}],
+          'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'share': {'phase': true},
+          'peer': {'n': 'Priyadarshini', 'phases': [[d, 'slow']], 'range': [d + 2, d + 5], 'need': {'d': d, 'v': 'chai'}, 'day': {'d': d, 'v': ['tired', 'talk']}, 'sym': {'d': d, 'v': ['cramps', 'mood']}, 'work': {'days': [1, 2, 3, 4, 5], 'start': 600, 'end': 1140, 'leave': 540, 'off': []}, 'care': [d]},
+          'reminders': [{'id': 'a', 'type': 'medicine', 'title': 'BP ki dawai subah khane ke baad', 't': 540, 'rep': 'weekly', 'wds': [1, 2, 3, 4, 5, 6, 7], 'day': d, 'on': true, 'stock': 3}, {'id': 'b', 'type': 'birthday', 'title': 'Mummy ji ka birthday', 't': 540, 'day': d + 3, 'on': true}],
+          'chores': [{'id': 'c', 'title': 'Doodh', 'mine': true, 'at': 1}, {'id': 'e', 'title': 'Bijli ka bill', 'mine': false, 'at': 1}],
+          'shop': [{'id': 's', 'title': 'Atta aur doodh aur bachche ki dawai', 'got': true, 'at': 1}],
+          'answers': {'$d': {'q': a.question!.id, 't': 'Aaj ka sabse achha pal?', 'x': 'Shaam ki chai chhat par'}}, 'panswers': {'$d': {'q': a.question!.id, 't': 'Aaj?', 'x': 'Tumhari hansi'}},
+          'days': {'${d - 26}': {'sym': ['cramps', 'mood'], 'flow': 'heavy'}, '${d - 28}': {'sym': ['mood']}},
+          'love': [
+            {'id': 'l1', 'd': d, 'at': 1, 'k': 'note', 'x': 'Tum ho, to ghar ghar lagta hai, aur bheed me bhi nazar tumhi ko dhoondhti hai', 'out': false},
+            {'id': 'l2', 'd': d, 'at': 2, 'k': 'coupon', 'x': '30 minute, bina phone, sirf tumhari baat', 'out': false, 'seen': d},
+            {'id': 'l3', 'd': d, 'at': 3, 'k': 'letter', 'x': 'x' * 40, 'op': d + 5, 'out': false}, {'id': 'l4', 'd': d, 'at': 4, 'k': 'letter', 'x': 'Main yahin hoon. ' * 30, 'w': 'angry', 'out': false},
+            {'id': 'b1', 'd': d, 'at': 6, 'k': 'bring', 'x': 'Aate waqt ye le aana: Chocolate, Gajra, Garam samose', 'i': ['w-chocolate', 'w-gajra', 'w-samosa', 'w-new'], 'out': false, 'seen': d},
+            {'id': 'k1', 'd': d, 'at': 7, 'k': 'cook', 'x': 'Aaj ye khane ka mann hai: Biryani', 'i': ['w-biryani'], 'out': true, 'r': 'yes'},
+            {'id': 'y1', 'd': d, 'at': 8, 'k': 'way', 'x': 'Raaste me hoon, lagbhag 7:10 pm tak ghar. Kuch laana hai?', 'eta': 1150, 'out': false, 'seen': d},
+            {'id': 's1', 'd': d, 'at': 9, 'k': 'sticker', 'x': 'Pyar wali jhappi', 's': 'hug', 'out': false, 'seen': d},
+            {'id': 'l5', 'd': d, 'at': 5, 'k': 'coupon', 'x': 'Ek date', 'out': true, 'r': 'hug', 'u': d},
+          ],
+          'info': {'blood': 'B+'}, 'gifts': [{'id': 'g', 'x': 'Haath ki ghadi', 'p': 125000, 'got': false}],
+          'thanks': [{'id': 'x', 'd': d, 'x': 'chai ke liye', 'out': false}], 'likes': [{'id': 'l', 'x': 'adrak wali chai', 'like': true}],
+          'work': {'days': [1, 2], 'start': 600, 'end': 1140, 'leave': 540, 'before': 15, 'off': [d + 9], 'remind': true},
+        });
+        final size = scale > 1 ? const Size(320, 640) : const Size(390, 800);
+        final screens = <Widget>[
+          const Home(), const DayPage().scaffold, const RemindersPage().scaffold, const UsPage().scaffold, const ReminderEditor(), const PartnerWorkPage(), const LikesPage(),
+          const SharePage(), const PairPage(), const PremiumPage(), const BackupPage(), const RestorePage(), const RecoveryPage('ABCDEFGHJKLMNPQRSTUV'), const SettingsPage(), const ReportPage(),
+          const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const Onboarding(),
+          const IdeasPage(), const MonthPage(), const BreathPage(), const InfoPage(), const AnswersPage(), const CalendarPage(), const InsightsPage(), DaySheet(d - 26).scaffold,
+          const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const LoveBoxPage(), const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,
+          const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(),
+          const SendSheet(text: 'x', kind: 'sticker', extra: {'s': 'way'}).scaffold,
+          SendSheet(text: a.content.shayari.first.text.get(a.hindi), kind: 'poem', by: 'Ghalib').scaffold, const SendSheet(kind: 'coupon').scaffold,
+        ];
+        for (final s in screens) {
+          await show(t, a, s, size: size, scale: scale, b: b);
+          for (final sc in find.byType(ListView).evaluate().toList()) {
+            await t.drag(find.byWidget(sc.widget), const Offset(0, -1500), warnIfMissed: false);
+            await t.pumpAndSettle();
+          }
+          expect(t.takeException(), null, reason: '$s');
+          await t.pumpWidget(const SizedBox());
+        }
+        if (mode == 'wife') {
+          await a.put({'preg': {'due': d + 120, 'ask': [{'id': 'q', 'x': 'Kya main bus me safar kar sakti hoon?', 'ok': false}]}});
+          await show(t, a, const PregnancyPage().scaffold, size: size, scale: scale, b: b);
+          expect(t.takeException(), null);
+          expect(find.textContaining(lang == 'hg' ? 'Hafta 22' : 'Week 22'), findsOneWidget);
+        }
+        await done(t, a);
+      });
+    }
+  }
+}
+
+extension on Widget {
+  Widget get scaffold => Scaffold(body: SafeArea(child: this is ThankSheet || this is ChoreSheet || this is PinSheet || this is DaySheet || this is LoveSheet || this is SendSheet ? SingleChildScrollView(child: this) : this));
+}

@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Profile builds only: lets the background check reach a local test server. -->
+    <application android:usesCleartextTraffic="true"/>
+</manifest>

@@ -1,0 +1,4 @@
+body{margin:0;font:17px/1.6 "Mukta","Noto Sans Devanagari",system-ui,sans-serif;color:#1f2547;background:#f4f5fb}
+main{max-width:640px;margin:0 auto;padding:32px 16px 64px}h1{font-size:30px;line-height:1.2}a{color:#27306b;margin-right:16px}
+hr{border:0;border-top:1px solid #d5d8ea;margin:40px 0}.btn{display:inline-block;background:#27306b;color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none}
+@media(prefers-color-scheme:dark){body{background:#12152a;color:#e9ebfa}a{color:#b9c1ff}.btn{background:#b9c1ff;color:#12152a}hr{border-color:#333a66}}

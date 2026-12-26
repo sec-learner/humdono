@@ -1,0 +1,401 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+import '../app_state.dart';
+import '../core/content.dart';
+import '../core/dates.dart';
+import 'home.dart' show sendUpdate, ThankSheet;
+import 'kit.dart';
+import 'labels.dart';
+import 'wish_page.dart';
+
+/// Delivers what was just added: by auto-sync, by a locked link, or not yet.
+Future<void> deliver(BuildContext context) async {
+  final a = context.appNow, m = ScaffoldMessenger.of(context);
+  void say(String s) => m
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(s)));
+  if (a.server.on && a.setting('autoSync', false) && a.paired) {
+    await a.syncNow();
+    say(a.syncError == null ? a.tr('${a.partner} ko bhej diya.', 'Sent to ${a.partner}.') : a.tr('Internet milte hi chala jayega.', 'It will go as soon as you are online.'));
+  } else {
+    await sendUpdate(a);
+  }
+}
+
+String _poet(AppState a, Shayari s) => '${s.poet.get(a.hindi)}, ${s.source.get(a.hindi)}';
+
+/// The quick way in, on "Aaj" and "Hum dono".
+class LoveCard extends StatelessWidget {
+  const LoveCard({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app;
+    return Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(a.tr('Pyar jatao', 'Show some love'), style: context.text.titleMedium),
+      Text(a.sentLoveToday ? a.tr('Aaj aapne kuch bheja hai. Achha laga hoga.', 'You sent something today. That felt good for both of you.') : a.tr('Ek line bhi bahut hoti hai.', 'Even one line means a lot.'), style: context.text.bodySmall),
+      const SizedBox(height: 12),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        ActionChip(avatar: Icon(Icons.favorite, color: context.pal.her), label: Text(a.tr('Yaad aa rahe ho', 'Missing you')), onPressed: () async {
+          // What the partner reads is content, so Hindi.
+          final x = a.hindi ? 'तुम्हारी याद आ रही है' : 'Tumhari yaad aa rahi hai';
+          if (!a.paired) {
+            await SharePlus.instance.share(ShareParams(text: '$x ❤️'));
+            return;
+          }
+          await a.sendLove('touch', x);
+          if (context.mounted) await deliver(context);
+        }),
+        ActionChip(avatar: const Icon(Icons.edit_outlined), label: Text(a.tr('Message', 'Message')), onPressed: () => context.go(const LovePage())),
+        ActionChip(avatar: const Icon(Icons.gif_box_outlined), label: Text(a.tr('GIF', 'GIF')), onPressed: () => context.go(const StickerPage())),
+        ActionChip(avatar: const Icon(Icons.auto_stories_outlined), label: Text(a.tr('Shayari', 'Shayari')), onPressed: () => context.go(const ShayariPage())),
+      ]),
+    ]));
+  }
+}
+
+/// A closed envelope. What is inside shows only after the tap.
+class LoveArrived extends StatelessWidget {
+  const LoveArrived({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, n = a.newLove;
+    if (n.isEmpty) return const SizedBox.shrink();
+    return Panel(color: context.pal.soft, child: Row(children: [
+      Icon(Icons.mail, size: 34, color: a.wife ? context.pal.him : context.pal.her),
+      const SizedBox(width: 14),
+      Expanded(child: Text(n.length == 1 ? a.tr('${a.partner} ne kuch bheja hai', '${a.partner} sent you something') : a.tr('${a.partner} ne ${n.length} cheezein bheji hain', '${a.partner} sent you ${n.length} things'), style: context.text.titleMedium)),
+      const SizedBox(width: 8),
+      FilledButton(onPressed: () => openLove(context, n.first), child: Text(a.tr('Kholo', 'Open'))),
+    ]));
+  }
+}
+
+Future<void> openLove(BuildContext context, J x) async {
+  final a = context.appNow;
+  if (x['out'] == false && x['seen'] == null) await a.editLove(x['id'], {'seen': a.today});
+  if (context.mounted) await context.sheet(LoveSheet(x['id']));
+}
+
+class LoveSheet extends StatelessWidget {
+  final String id;
+  const LoveSheet(this.id, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, x = a.list('love').where((x) => x['id'] == id).firstOrNull;
+    if (x == null) return const SizedBox.shrink();
+    final mine = x['out'] == true, coupon = x['k'] == 'coupon', answers = replies[x['k']];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      TweenAnimationBuilder<double>(
+        tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1 : 0, end: 1), duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic,
+        builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 24 * (1 - v)), child: child)),
+        child: LoveArt(sticker: x['s'], wishes: List<String>.from(x['i'] ?? const []), text: x['x'], by: x['by'], from: mine ? a.name : a.partner, label: coupon ? a.tr('Love coupon', 'Love coupon') : x['w'] != null ? say(a, openWhen)[x['w']] : null),
+      ),
+      const SizedBox(height: 14),
+      if (!mine && answers != null) ...[
+        Chips<String>(options: say(a, answers), selected: {?x['r']}, onTap: (k) async {
+          await a.reactLove(id, k);
+          if (context.mounted) await deliver(context);
+        }),
+        const SizedBox(height: 12),
+      ] else if (!mine) ...[
+        Wrap(spacing: 8, children: [
+          for (final r in reactions.entries)
+            ChoiceChip(label: Text(r.value, style: const TextStyle(fontSize: 22)), showCheckmark: false, selected: x['r'] == r.key, onSelected: (_) async {
+              await a.reactLove(id, r.key);
+              if (a.server.on && a.setting('autoSync', false)) a.syncNow().ignore();
+            }),
+        ]),
+        const SizedBox(height: 12),
+      ] else if (x['r'] != null)
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${a.partner}: ${answers == null ? reactions[x['r']] ?? '' : say(a, answers)[x['r']] ?? ''}', style: context.text.titleMedium)),
+      if (mine && const {'yes', 'got'}.contains(x['r'])) Padding(padding: const EdgeInsets.only(bottom: 12), child: Doing(a.tr('Thank you bolo', 'Say thank you'), () => context.open(const ThankSheet()))),
+      if (coupon && x['u'] != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(a.tr('${shortDate(x['u'])} ko istemal hua', 'Used on ${shortDate(x['u'])}'))),
+      if (coupon && !mine && x['u'] == null)
+        Doing(a.tr('Coupon istemal karo', 'Use this coupon'), () async {
+          await a.useCoupon(id);
+          if (context.mounted) await deliver(context);
+        })
+      else if (!mine && x['k'] == 'way' && x['x'] != null)
+        Doing(a.tr('Kuch mangwana hai?', 'Need anything?'), () async {
+          Navigator.pop(context);
+          context.go(const WishPage('bring')).ignore();
+        })
+      else if (!mine && answers == null)
+        Doing(a.tr('Jawab me kuch bhejo', 'Send something back'), () async {
+          Navigator.pop(context);
+          context.go(const LovePage()).ignore();
+        }),
+      Center(child: TextButton(onPressed: () async {
+        if (!await context.sure(a.tr('Ise hata dein?', 'Remove this?'), a.tr('Sirf aapke phone se hatega.', 'It is removed only from your phone.'), a.tr('Hatao', 'Remove'))) return;
+        if (context.mounted) Navigator.pop(context);
+        await a.dropLove(id);
+      }, child: Text(a.tr('Hatao', 'Remove')))),
+    ]);
+  }
+}
+
+/// The message as a small card, on screen and as a shared picture.
+class LoveArt extends StatelessWidget {
+  final String text;
+  final String? by, from, label, sticker;
+  final List<String> wishes;
+  const LoveArt({super.key, required this.text, this.sticker, this.wishes = const [], this.by, this.from, this.label});
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal, long = text.length > 140, a = context.app;
+    if (sticker != null) {
+      return Center(child: ClipRRect(borderRadius: BorderRadius.circular(18), child: StickerArt(sticker!, text: text, size: 240)));
+    }
+    // An id the partner's newer app knows and this one does not is skipped.
+    final pics = [for (final i in wishes) ...a.content.wishes.where((w) => w.id == i)].take(3).toList();
+    return Container(
+      width: double.infinity, padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(color: p.neel, borderRadius: BorderRadius.circular(18)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (pics.isEmpty) const Mark(size: 30) else Row(children: [for (final w in pics) Expanded(child: Padding(padding: const EdgeInsets.only(right: 6), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: AspectRatio(aspectRatio: pics.length == 1 ? 1.7 : 1, child: WishPic(w)))))]),
+        const SizedBox(height: 16),
+        if (label != null) Text(label!, style: TextStyle(color: p.haldi, fontFamily: 'Mukta', fontWeight: FontWeight.w600)),
+        Text(text, style: TextStyle(color: p.onNeel, fontFamily: 'Baloo', fontVariations: const [FontVariation('wght', 600)], fontSize: long ? 18 : 23, height: 1.45)),
+        if (by != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(by!, style: TextStyle(color: p.onNeel.withValues(alpha: .8), fontFamily: 'Mukta'))),
+        if ((from ?? '').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text(from!, style: TextStyle(color: p.haldi, fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 17))),
+        if (pics.any((w) => PhotoCredit.of(w.photo) != null)) Padding(padding: const EdgeInsets.only(top: 10), child: Text('Photo: ${{for (final w in pics) ?PhotoCredit.of(w.photo)?.short}.join('; ')}', style: TextStyle(color: p.onNeel.withValues(alpha: .6), fontSize: 9))),
+      ]),
+    );
+  }
+}
+
+/// Last look before sending. Editing is invited: own words count most.
+class SendSheet extends StatefulWidget {
+  final String text, kind;
+  final String? by, hint;
+  final J extra;
+  const SendSheet({super.key, this.text = '', this.kind = 'note', this.by, this.hint, this.extra = const {}});
+  @override
+  State<SendSheet> createState() => _SendSheetState();
+}
+
+class _SendSheetState extends State<SendSheet> {
+  late final c = TextEditingController(text: widget.text);
+  final art = GlobalKey();
+  @override
+  void initState() {
+    super.initState();
+    c.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  Future<Uint8List> _picture() async {
+    final b = art.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final i = await b.toImage(pixelRatio: 3);
+    return (await i.toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, sticker = widget.extra['s'] as String?, poem = widget.kind == 'poem' || sticker != null, x = c.text.trim();
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      RepaintBoundary(key: art, child: LoveArt(sticker: sticker, wishes: List<String>.from(widget.extra['i'] ?? const []), text: x.isEmpty ? '…' : x, by: widget.by, from: a.name, label: widget.kind == 'coupon' ? a.tr('Love coupon', 'Love coupon') : null)),
+      const SizedBox(height: 14),
+      if (!poem) TextField(controller: c, autofocus: widget.text.isEmpty, maxLength: 200, minLines: 1, maxLines: 5, decoration: InputDecoration(labelText: a.tr('Apne shabdon me badal lo', 'Make it your own'), hintText: widget.hint)),
+      if (x.isNotEmpty) ...[
+        if (a.paired)
+          Doing(a.tr('${a.partner} ko app me bhejo', 'Send to ${a.partner} in the app'), () async {
+            final page = Navigator.of(context), root = page.context;
+            await a.sendLove(widget.kind, x, by: widget.by, extra: widget.extra);
+            page.pop();
+            if (root.mounted) await deliver(root);
+          }),
+        const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () async {
+            final (data, ext) = sticker == null ? (await _picture(), 'png') : ((await rootBundle.load(StickerArt.file(sticker, a.hindi))).buffer.asUint8List(), 'gif');
+            await SharePlus.instance.share(ShareParams(files: [XFile.fromData(data, mimeType: 'image/$ext', name: 'humdono.$ext')], fileNameOverrides: ['humdono.$ext']));
+          },
+          icon: const Icon(Icons.image_outlined), label: Text(sticker == null ? a.tr('Card ki photo bhejo', 'Send as a picture card') : a.tr('GIF bhejo (WhatsApp)', 'Send the GIF (WhatsApp)')),
+        ),
+        TextButton.icon(
+          onPressed: () => SharePlus.instance.share(ShareParams(text: widget.by == null ? x : '$x\n\n${widget.by}')),
+          icon: const Icon(Icons.share_outlined), label: Text(a.tr('Likha hua bhejo (WhatsApp, SMS)', 'Send as text (WhatsApp, SMS)')),
+        ),
+      ],
+    ]);
+  }
+}
+
+class LovePage extends StatefulWidget {
+  const LovePage({super.key});
+  @override
+  State<LovePage> createState() => _LovePageState();
+}
+
+class _LovePageState extends State<LovePage> {
+  String? mood;
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, m = mood ?? (DateTime.now().hour < 11 ? 'subah' : DateTime.now().hour >= 21 ? 'raat' : 'pyar');
+    final lines = a.content.love.where((l) => l.mood == m).toList();
+    final letters = a.list('love').where((x) => x['out'] == false && x['k'] == 'letter').length;
+    return SubPage(a.tr('Pyar jatao', 'Show some love'), [
+      Doing(a.tr('Apne shabd likho', 'Write your own words'), () => context.open(SendSheet(hint: a.tr('Mujhe tumhari ye baat pasand hai…', 'One thing I love about you is…')))),
+      const SizedBox(height: 14),
+      Rows([
+        ListTile(leading: const Icon(Icons.gif_box_outlined), title: Text(a.tr('GIF stickers', 'GIF stickers')), subtitle: Text(a.tr('Bina likhe bhi baat ho jaati hai', 'Say it without typing')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const StickerPage())),
+        ListTile(leading: const Icon(Icons.auto_stories_outlined), title: Text(a.tr('Shayari', 'Shayari')), subtitle: Text(a.tr('Ghalib, Mir, Dagh, Kabir, Rahim', 'Ghalib, Mir, Dagh, Kabir, Rahim')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const ShayariPage())),
+        ListTile(leading: const Icon(Icons.confirmation_number_outlined), title: Text(a.tr('Love coupon', 'Love coupon')), subtitle: Text(a.tr('Bolo nahi, karke dikhao', 'Don\'t just say it, do it')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const CouponPage())),
+        ListTile(leading: const Icon(Icons.mail_lock_outlined), title: Text(a.tr('Chitthi jo baad me khule', 'Letters to open later')), subtitle: letters == 0 ? null : Text(a.tr('$letters aapke liye rakhi hain', '$letters waiting for you')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const LettersPage())),
+        ListTile(leading: const Icon(Icons.inventory_2_outlined), title: Text(a.tr('Pyar ka dabba', 'Our love box')), subtitle: Text(a.tr('Ab tak ke saare message', 'Every message so far')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const LoveBoxPage())),
+      ]),
+      Heading(a.tr('Kya kehna hai?', 'What do you want to say?')),
+      Chips<String>(options: say(a, moods), selected: {m}, onTap: (k) => setState(() => mood = k)),
+      const SizedBox(height: 14),
+      if (lines.isNotEmpty) Rows([for (final l in lines) ListTile(title: Text(l.text.get(a.hindi)), trailing: const Icon(Icons.send_outlined, size: 20), onTap: () => context.sheet(SendSheet(text: l.text.get(a.hindi))))]),
+    ]);
+  }
+}
+
+class ShayariPage extends StatefulWidget {
+  const ShayariPage({super.key});
+  @override
+  State<ShayariPage> createState() => _ShayariPageState();
+}
+
+class _ShayariPageState extends State<ShayariPage> {
+  String? mood;
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, have = {for (final s in a.content.shayari) s.mood};
+    final all = a.content.shayari.where((s) => mood == null || s.mood == mood).toList();
+    if (all.isNotEmpty) {
+      final k = a.today % all.length; // a different one on top each day
+      all.addAll(all.sublist(0, k));
+      all.removeRange(0, k);
+    }
+    return SubPage(a.tr('Shayari', 'Shayari'), [
+      Chips<String>(options: {for (final e in say(a, moods).entries) if (have.contains(e.key)) e.key: e.value}, selected: {?mood}, onTap: (k) => setState(() => mood = mood == k ? null : k)),
+      const SizedBox(height: 14),
+      for (final s in all)
+        Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(s.text.get(a.hindi), style: context.text.titleMedium?.copyWith(height: 1.5)),
+          const SizedBox(height: 8),
+          Text(s.meaning.get(a.hindi)),
+          Row(children: [
+            Expanded(child: Text(_poet(a, s), style: context.text.bodySmall)),
+            TextButton.icon(onPressed: () => context.sheet(SendSheet(text: s.text.get(a.hindi), kind: 'poem', by: _poet(a, s))), icon: const Icon(Icons.send_outlined, size: 20), label: Text(a.tr('Bhejo', 'Send'))),
+          ]),
+        ])),
+      Text(a.tr('Ye shayari purane shayaron ki hai, jin par ab copyright nahi hai.', 'These verses are by poets of the past and are no longer under copyright.'), style: context.text.bodySmall),
+    ]);
+  }
+}
+
+class CouponPage extends StatelessWidget {
+  const CouponPage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, mine = a.list('love').where((x) => x['k'] == 'coupon' && x['out'] == false && x['u'] == null).toList();
+    return SubPage(a.tr('Love coupon', 'Love coupon'), [
+      if (mine.isNotEmpty) ...[
+        Heading(a.tr('Aapke paas', 'Yours to use')),
+        Rows([for (final x in mine) ListTile(leading: Icon(Icons.confirmation_number, color: context.pal.haldi), title: Text(x['x']), trailing: const Icon(Icons.chevron_right), onTap: () => openLove(context, x))]),
+      ],
+      Heading(a.tr('${a.partner} ko do', 'Give ${a.partner} one'), sub: a.tr('Wahi do jo sach me kar sako', 'Only give what you will really do')),
+      Rows([
+        for (final l in a.content.love.where((l) => l.mood == 'coupon')) ListTile(title: Text(l.text.get(a.hindi)), trailing: const Icon(Icons.send_outlined, size: 20), onTap: () => context.sheet(SendSheet(text: l.text.get(a.hindi), kind: 'coupon'))),
+        ListTile(leading: const Icon(Icons.add), title: Text(a.tr('Apna coupon likho', 'Write your own coupon')), onTap: () => context.sheet(const SendSheet(kind: 'coupon'))),
+      ]),
+    ]);
+  }
+}
+
+class LettersPage extends StatefulWidget {
+  const LettersPage({super.key});
+  @override
+  State<LettersPage> createState() => _LettersPageState();
+}
+
+class _LettersPageState extends State<LettersPage> {
+  final c = TextEditingController();
+  String? mood = 'sad';
+  int? day;
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, all = a.list('love').where((x) => x['k'] == 'letter').toList(), got = all.where((x) => x['out'] == false).toList(), sent = all.where((x) => x['out'] == true).toList();
+    String label(J x) => x['op'] != null ? a.tr('${shortDate(x['op'])} ko khulegi', 'Opens on ${shortDate(x['op'])}') : say(a, openWhen)[x['w']] ?? '';
+    return SubPage(a.tr('Chitthiyan', 'Letters'), [
+      if (got.isNotEmpty) ...[
+        Heading(a.tr('Aapke liye', 'For you')),
+        Rows([
+          for (final x in got)
+            ListTile(leading: Icon(a.sealed(x) ? Icons.lock_outline : x['seen'] == null ? Icons.mail : Icons.drafts_outlined), title: Text(a.sealed(x) || x['w'] != null ? label(x) : a.tr('Ab khul sakti hai', 'Ready to open')), enabled: !a.sealed(x), onTap: () => openLove(context, x)),
+        ]),
+      ],
+      Heading(a.tr('Nayi chitthi', 'New letter')),
+      Chips<String>(options: {...say(a, openWhen), 'day': day == null ? a.tr('Kisi khaas din', 'On a special day') : shortDate(day!)}, selected: {mood ?? 'day'}, onTap: (k) async {
+        if (k != 'day') {
+          return setState(() {
+            mood = k;
+            day = null;
+          });
+        }
+        final t = dateOf(a.today), d = DateTime(t.year, t.month, t.day + 1);
+        final x = await showDatePicker(context: context, initialDate: d, firstDate: d, lastDate: DateTime(t.year + 1, t.month, t.day));
+        if (x != null && mounted) {
+          setState(() {
+            mood = null;
+            day = dayOf(x);
+          });
+        }
+      }),
+      const SizedBox(height: 14),
+      TextField(controller: c, maxLength: 600, minLines: 4, maxLines: 10, decoration: InputDecoration(hintText: a.tr('Jo us waqt unhe sunna achha lagega…', 'Something they would love to hear at that moment…'))),
+      if (a.paired)
+        Doing(a.tr('Band karke bhejo', 'Seal and send'), () async {
+          if (c.text.trim().isEmpty) return;
+          await a.sendLove('letter', c.text.trim(), when: mood, open: day);
+          c.clear();
+          if (context.mounted) await deliver(context);
+        })
+      else
+        Text(a.tr('Chitthi bhejne ke liye pehle partner se judo.', 'Connect with your partner first to send a letter.')),
+      if (sent.isNotEmpty) ...[
+        Heading(a.tr('Aapne likhi', 'Written by you')),
+        Rows([for (final x in sent) ListTile(title: Text(label(x)), subtitle: Text(x['x'], maxLines: 1, overflow: TextOverflow.ellipsis), onTap: () => openLove(context, x))]),
+      ],
+    ]);
+  }
+}
+
+class LoveBoxPage extends StatelessWidget {
+  const LoveBoxPage({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, l = a.list('love').reversed.where((x) => x['out'] == true || x['seen'] != null).toList();
+    return SubPage(a.tr('Pyar ka dabba', 'Our love box'), [
+      if (l.isEmpty) Text(a.tr('Jo bhejoge aur jo milega, sab yahan jama hota rahega. Kisi bhaari din ise khol kar padhna.', 'Everything you send and receive is kept here. Come back to it on a hard day.')),
+      if (l.isNotEmpty)
+        Rows([
+          for (final x in l)
+            ListTile(
+              leading: Icon(Icons.favorite, color: (x['out'] == true) == a.wife ? context.pal.her : context.pal.him),
+              title: Text(x['x'], maxLines: 3, overflow: TextOverflow.ellipsis), trailing: x['r'] == null ? null : Text(reactions[x['r']] ?? '', style: const TextStyle(fontSize: 20)),
+              subtitle: Text('${x['out'] == true ? a.tr('Aapne bheja', 'You sent') : a.partner}, ${shortDate(x['d'])}'), onTap: () => openLove(context, x),
+            ),
+        ]),
+    ]);
+  }
+}

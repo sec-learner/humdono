@@ -1,0 +1,242 @@
+import 'package:material_ui/material_ui.dart';
+import '../app_state.dart';
+
+/// Her is gulaal, him is teal, together is haldi. The same person has the
+/// same colour on every screen of both phones.
+class Pal extends ThemeExtension<Pal> {
+  final Color bg, card, ink, mut, line, neel, onNeel, her, him, haldi, soft, bad;
+  const Pal(this.bg, this.card, this.ink, this.mut, this.line, this.neel, this.onNeel, this.her, this.him, this.haldi, this.soft, this.bad);
+  static const light = Pal(Color(0xFFF4F5FB), Color(0xFFFFFFFF), Color(0xFF1F2547), Color(0xFF5C6389), Color(0xFFDDE0EF), Color(0xFF27306B), Color(0xFFFFFFFF), Color(0xFFB9345A), Color(0xFF0B7271), Color(0xFFE5A11B), Color(0xFFE9EBF8), Color(0xFFB3261E));
+  static const dark = Pal(Color(0xFF12152A), Color(0xFF1B1F3B), Color(0xFFE9EBFA), Color(0xFFA4ABD3), Color(0xFF333A66), Color(0xFF2F3A85), Color(0xFFFFFFFF), Color(0xFFFF8FAB), Color(0xFF5CC9C5), Color(0xFFF2BB4B), Color(0xFF272D55), Color(0xFFFFB4AB));
+  Pal tint(Color neel, Color soft) => Pal(bg, card, ink, mut, line, neel, onNeel, her, him, haldi, soft, bad);
+  @override
+  Pal copyWith() => this;
+  @override
+  Pal lerp(Pal? other, double t) => t < .5 ? this : other ?? this;
+}
+
+/// Only the shared colour changes. Her, him and together stay the same.
+const tones = {
+  'neel': (Color(0xFF27306B), Color(0xFF2F3A85), Color(0xFFE9EBF8), Color(0xFFB9C1FF)),
+  'jamun': (Color(0xFF56245F), Color(0xFF6B2F76), Color(0xFFF3E8F5), Color(0xFFE9B8F2)),
+  'mehndi': (Color(0xFF35502B), Color(0xFF456838), Color(0xFFE9F0E4), Color(0xFFBFDDAF)),
+};
+
+ThemeData themeOf(Brightness b, [String tone = 'neel']) {
+  final light = b == Brightness.light, base0 = light ? Pal.light : Pal.dark, t = tones[tone] ?? tones['neel']!;
+  final p = tone == 'neel' ? base0 : base0.tint(light ? t.$1 : t.$2, light ? t.$3 : base0.soft);
+  final accent = b == Brightness.light ? p.neel : t.$4;
+  final cs = ColorScheme.fromSeed(seedColor: const Color(0xFF27306B), brightness: b).copyWith(primary: accent, onPrimary: b == Brightness.light ? Colors.white : p.bg, surface: p.bg, onSurface: p.ink, error: p.bad, outline: p.line);
+  final base = ThemeData(colorScheme: cs, scaffoldBackgroundColor: p.bg, fontFamily: 'Mukta', extensions: [p]);
+  TextStyle h(double s) => TextStyle(fontFamily: 'Baloo', fontVariations: const [FontVariation('wght', 700)], fontWeight: FontWeight.w700, fontSize: s, height: 1.2, color: p.ink);
+  return base.copyWith(
+    textTheme: base.textTheme.copyWith(headlineMedium: h(28), titleLarge: h(22), titleMedium: h(18), bodyLarge: TextStyle(fontFamily: 'Mukta', fontSize: 17, height: 1.45, color: p.ink), bodyMedium: TextStyle(fontFamily: 'Mukta', fontSize: 16, height: 1.45, color: p.ink), bodySmall: TextStyle(fontFamily: 'Mukta', fontSize: 14, height: 1.4, color: p.mut)),
+    appBarTheme: AppBarTheme(backgroundColor: p.bg, foregroundColor: p.ink, elevation: 0, scrolledUnderElevation: 0, titleTextStyle: h(22)),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(minimumSize: const Size(64, 50), textStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 17, fontWeight: FontWeight.w700), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)))),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(minimumSize: const Size(64, 50), side: BorderSide(color: p.line), textStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 17, fontWeight: FontWeight.w600), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)))),
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(minimumSize: const Size(48, 48), textStyle: const TextStyle(fontFamily: 'Mukta', fontSize: 16, fontWeight: FontWeight.w600))),
+    inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: p.card, border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: p.line)), enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: p.line))),
+    chipTheme: ChipThemeData(backgroundColor: p.card, selectedColor: p.soft, side: BorderSide(color: p.line), labelStyle: TextStyle(fontFamily: 'Mukta', fontSize: 16, color: p.ink), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+    dividerTheme: DividerThemeData(color: p.line, space: 1, thickness: 1),
+    navigationBarTheme: NavigationBarThemeData(backgroundColor: p.card, indicatorColor: p.soft, labelTextStyle: WidgetStatePropertyAll(TextStyle(fontFamily: 'Mukta', fontSize: 13, fontWeight: FontWeight.w600, color: p.ink))),
+    listTileTheme: ListTileThemeData(titleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 17, color: p.ink), subtitleTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 14, color: p.mut)),
+    snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: p.ink, contentTextStyle: TextStyle(fontFamily: 'Mukta', fontSize: 16, color: p.bg)),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: p.bg, showDragHandle: true),
+    dialogTheme: DialogThemeData(backgroundColor: p.card),
+  );
+}
+
+class AppScope extends InheritedNotifier<AppState> {
+  const AppScope({super.key, required AppState app, required super.child}) : super(notifier: app);
+}
+
+extension Ctx on BuildContext {
+  /// Rebuilds the caller whenever anything in the app changes.
+  AppState get app => dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+  AppState get appNow => getInheritedWidgetOfExactType<AppScope>()!.notifier!;
+  Pal get pal => Theme.of(this).extension<Pal>()!;
+  TextTheme get text => Theme.of(this).textTheme;
+  Future<T?> go<T>(Widget page) => Navigator.of(this).push<T>(MaterialPageRoute(builder: (_) => page));
+  void say(String m) => ScaffoldMessenger.of(this)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(m)));
+  /// Opens a sheet without keeping the button that opened it busy.
+  Future<void> open(Widget child) async => sheet<void>(child).ignore();
+  Future<T?> sheet<T>(Widget child) => showModalBottomSheet<T>(
+      context: this, isScrollControlled: true, useSafeArea: true,
+      builder: (c) => Padding(padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(c).bottom), child: SingleChildScrollView(child: child)));
+  Future<bool> sure(String title, String body, String yes, {bool danger = false}) async =>
+      await showDialog<bool>(
+          context: this,
+          builder: (c) => AlertDialog(title: Text(title), content: Text(body), actions: [
+                TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.appNow.tr('Rehne do', 'Cancel'))),
+                FilledButton(style: danger ? FilledButton.styleFrom(backgroundColor: c.pal.bad, foregroundColor: c.pal.card) : null, onPressed: () => Navigator.pop(c, true), child: Text(yes)),
+              ])) ??
+      false;
+}
+
+/// A page that scrolls and never grows wider than a phone.
+class Body extends StatelessWidget {
+  final List<Widget> children;
+  const Body(this.children, {super.key});
+  @override
+  Widget build(BuildContext context) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 40), children: children),
+        ),
+      );
+}
+
+class SubPage extends StatelessWidget {
+  final String title;
+  final List<Widget> children;
+  const SubPage(this.title, this.children, {super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: Text(title)), body: SafeArea(child: Body(children)));
+}
+
+class Panel extends StatelessWidget {
+  final Widget child;
+  final Color? color;
+  final EdgeInsets padding;
+  const Panel({super.key, required this.child, this.color, this.padding = const EdgeInsets.all(18)});
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 14), clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: color ?? context.pal.card, borderRadius: BorderRadius.circular(18), border: color == null ? Border.all(color: context.pal.line) : null),
+        child: Material(type: MaterialType.transparency, child: Padding(padding: padding, child: SizedBox(width: double.infinity, child: child))),
+      );
+}
+
+class Rows extends StatelessWidget {
+  final List<Widget> children;
+  const Rows(this.children, {super.key});
+  @override
+  Widget build(BuildContext context) => Panel(padding: EdgeInsets.zero, child: Column(children: [
+        for (var i = 0; i < children.length; i++) ...[if (i > 0) const Divider(), children[i]],
+      ]));
+}
+
+class Heading extends StatelessWidget {
+  final String text;
+  final String? sub;
+  final Widget? action;
+  const Heading(this.text, {super.key, this.sub, this.action});
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 12, 2, 8),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(text, style: context.text.titleMedium), if (sub != null) Text(sub!, style: context.text.bodySmall)])),
+          ?action,
+        ]),
+      );
+}
+
+/// Chips for picking one or many of a few labelled choices.
+class Chips<T> extends StatelessWidget {
+  final Map<T, String> options;
+  final Set<T> selected;
+  final void Function(T) onTap;
+  const Chips({super.key, required this.options, required this.selected, required this.onTap});
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final e in options.entries)
+          FilterChip(label: Text(e.value), selected: selected.contains(e.key), onSelected: (_) => onTap(e.key), checkmarkColor: context.pal.ink),
+      ]);
+}
+
+class TimeRow extends StatelessWidget {
+  final String label;
+  final int minutes;
+  final void Function(int) onChanged;
+  const TimeRow({super.key, required this.label, required this.minutes, required this.onChanged});
+  @override
+  Widget build(BuildContext context) => ListTile(
+        title: Text(label),
+        trailing: Text('${minutes ~/ 60 % 12 == 0 ? 12 : minutes ~/ 60 % 12}:${(minutes % 60).toString().padLeft(2, '0')} ${minutes < 720 ? 'am' : 'pm'}', style: context.text.titleMedium),
+        onTap: () async {
+          final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60));
+          if (t != null) onChanged(t.hour * 60 + t.minute);
+        },
+      );
+}
+
+/// A button that shows progress and turns failures into words.
+class Doing extends StatefulWidget {
+  final String label;
+  final Future<void> Function()? onTap;
+  final bool quiet;
+  const Doing(this.label, this.onTap, {super.key, this.quiet = false});
+  @override
+  State<Doing> createState() => _DoingState();
+}
+
+class _DoingState extends State<Doing> {
+  bool busy = false;
+  @override
+  Widget build(BuildContext context) {
+    final f = widget.onTap == null || busy
+        ? null
+        : () async {
+            setState(() => busy = true);
+            try {
+              await widget.onTap!();
+            } finally {
+              if (mounted) setState(() => busy = false);
+            }
+          };
+    final child = busy ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5)) : Text(widget.label, textAlign: TextAlign.center);
+    return SizedBox(width: double.infinity, child: widget.quiet ? OutlinedButton(onPressed: f, child: child) : FilledButton(onPressed: f, child: child));
+  }
+}
+
+/// A day as two halves: mine on the left, partner's on the right.
+class HalfDot extends StatelessWidget {
+  final bool left, right, today;
+  final Color leftColor, rightColor;
+  const HalfDot({super.key, required this.left, required this.right, required this.today, required this.leftColor, required this.rightColor});
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: const Size(34, 34), painter: _Half(left ? leftColor : null, right ? rightColor : null, context.pal.soft, context.pal.card, today ? context.pal.haldi : null));
+}
+
+class _Half extends CustomPainter {
+  final Color? l, r, ring;
+  final Color empty, gap;
+  _Half(this.l, this.r, this.empty, this.gap, this.ring);
+  @override
+  void paint(Canvas c, Size s) {
+    final o = s.center(Offset.zero), rect = Rect.fromCircle(center: o, radius: 13);
+    c.drawArc(rect, 1.5708, 3.1416, true, Paint()..color = l ?? empty);
+    c.drawArc(rect, -1.5708, 3.1416, true, Paint()..color = r ?? empty);
+    c.drawLine(Offset(o.dx, 3), Offset(o.dx, s.height - 3), Paint()..color = gap..strokeWidth = 2);
+    if (ring != null) c.drawCircle(o, 16, Paint()..color = ring!..style = PaintingStyle.stroke..strokeWidth = 2);
+  }
+
+  @override
+  bool shouldRepaint(_Half o) => o.l != l || o.r != r || o.ring != ring || o.empty != empty;
+}
+
+class Mark extends StatelessWidget {
+  final double size;
+  const Mark({super.key, this.size = 72});
+  @override
+  Widget build(BuildContext context) => CustomPaint(size: Size(size * 1.55, size), painter: _Mark(context.pal));
+}
+
+class _Mark extends CustomPainter {
+  final Pal p;
+  _Mark(this.p);
+  @override
+  void paint(Canvas c, Size s) {
+    final r = s.height / 2;
+    final a = Path()..addOval(Rect.fromCircle(center: Offset(r, r), radius: r));
+    final b = Path()..addOval(Rect.fromCircle(center: Offset(s.width - r, r), radius: r));
+    c.drawPath(a, Paint()..color = p.her);
+    c.drawPath(b, Paint()..color = p.him);
+    c.drawPath(Path.combine(PathOperation.intersect, a, b), Paint()..color = p.haldi);
+  }
+
+  @override
+  bool shouldRepaint(_Mark o) => o.p != p;
+}

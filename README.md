@@ -1,0 +1,82 @@
+# Humdono
+
+Roz ek chhota kaam, ek dusre ke liye. Wife mode aur husband mode wala care app, saath me admin panel aur CMS.
+
+"Humdono" abhi ka kaam-chalau naam hai. Final karne se pehle Play Store aur trademark check karo.
+
+| Folder | Kya hai |
+|---|---|
+| `app/` | Flutter app (Android) |
+| `server/` | API + admin panel + privacy pages. Node 24 + MongoDB |
+| `deploy/` | Docker stack, Nginx, SSL, backup. Shuruaat `deploy/README.md` se |
+| `docs/LAUNCH.md` | Hosting, signing aur Play Store ke kadam |
+
+## Server chalana
+
+Live server ke liye `deploy/README.md` dekho. Apne computer par:
+
+```bash
+docker run -d --name humdono-dev-mongo -p 127.0.0.1:27017:27017 mongo:8.0
+```
+
+```bash
+cd server && npm ci && ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='12+ akshar' INSECURE_COOKIE=1 npm start
+```
+
+Phir `http://localhost:8080/admin` kholo. `INSECURE_COOKIE=1` sirf apne computer par, live server par kabhi nahi.
+
+## App banana
+
+```bash
+cd app
+flutter build apk --release --dart-define=SERVER_URL=https://humdono.equzex.in
+```
+
+`SERVER_URL` khaali ho to app poora offline chalta hai, aur cloud backup, auto-sync, feedback aur ginti chhup jaate hain.
+
+## Test
+
+```bash
+cd server && npm test   # MongoDB chahiye: MONGO_URL, default mongodb://127.0.0.1:27017. Apna alag test database banata aur mitata hai
+```
+
+```bash
+cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 flutter test test/live_test.dart
+```
+
+## Kaise kaam karta hai
+
+- **Phone ka data:** SQLCipher database, chaabi Android Keystore me.
+- **Partner sync:** QR me 32 byte ka secret hota hai. Usse har disha ki alag AES-256-GCM key aur mailbox ka naam banta hai (HKDF). Update WhatsApp link se ya relay se jaata hai. Server ko sirf locked bytes dikhte hain.
+- **Kya share hota hai:** `AppState.snapshot()` hi akela raasta hai. Sab kuch shuru me off. Notes isme hain hi nahi.
+- **Backup:** random key, jo password (Argon2id) aur recovery code dono se alag alag lock hoti hai.
+- **Notification:** `core/nudges.dart`. App khulte hi agle 30 din ka plan phone par ban jaata hai: din 1, 2, 3, 5, 8, 14, 30. Jawab na mile to yaad kam hoti hai, phir ruk jaati hai.
+- **Content:** admin me badlo → Publish → phone agli baar khulne par le leta hai. `server/seed/content.json` aur `app/assets/content.json` ek jaise rehne chahiye (test isko jaanchta hai).
+- **Ginti:** permission ke baad, sirf total. Kisi insaan ki ID ya IP save nahi hoti.
+
+## Partner ka update, app band ho tab bhi
+
+`PeekJob.kt` Android ke JobScheduler se lagbhag har 30 minute me relay se sirf itna poochhta hai ki kuch aaya hai ya nahi (`?peek=1`). Uske paas mailbox ka pata hota hai, key nahi, isliye wo update padh nahi sakta. Firebase ya Google push ka istemal nahi hai. Kuch phone ka battery saver ise rok sakta hai.
+
+## Content ke naye hisse
+
+`question` (roz ka sawaal), `idea` (date aur gift), `event` (tyohaar). Diwali jaise din ki date har saal badalti hai: admin panel me “har saal” off rakh kar sahi date daalo.
+
+`love` (pyar ke message aur coupon) aur `shayari`. Shayari me shayar ke dehant ka saal zaroori hai: 60 saal poore na hue hon to server save nahi karta. Text hamesha kisi chhapi kitaab se milao.
+
+## Bhasha
+
+- App ke button, menu aur hint: English (default) ya Hinglish. Code me har line `a.tr('hinglish', 'english')` hai. User ise Settings > Profile me badalta hai.
+- Content (roz ka kaam, sawaal, shayari, message, lessons): hamesha Hindi. Default lipi Devanagari hai, user Roman (Hinglish) chun sakta hai. Isliye admin panel me har content ke do box hain.
+
+## Pyar ke message
+
+Message partner tak usi locked update me jaata hai jisme baaki jaankari jaati hai. Partner ka phone le le to dobara nahi bheja jaata. “Dekh liya” kabhi nahi dikhaya jaata, sirf wo reaction jo partner khud de.
+
+## Ghar aur khana
+
+- `wish`: “Aaj kya khayein?” (`cook`) aur “Ye le aana” (`bring`) ki list, admin me “Khana aur farmaish”. Photo app ke andar hoti hai (`app/assets/dish/`), partner ko sirf item ka id jaata hai, photo nahi. Nayi photo ke liye app update chahiye, tab tak emoji dikhta hai.
+- Photo ka naam, photographer aur licence `app/assets/dish/credits.json` me hai. Ye Settings > Photo credits me aur bheje gaye card par dikhta hai. CC licence ki ye shart hai, ise mat hatao.
+- GIF stickers (`app/assets/gif/`) hamare banaye hue hain, emoji Noto Color Emoji (OFL) ke hain. Kisi GIF website se kuch nahi aata, isliye internet ya API key nahi lagti.
+- “Ghar aa rahe hain” me location kabhi nahi jaati, sirf user ka chuna hua waqt.
+- App khuli ho to har 60 second me partner ka naya message dekha jaata hai. App band ho to Android lagbhag 30 minute me ek baar dekhne deta hai. Turant chahiye to WhatsApp ka button hai.
