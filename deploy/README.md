@@ -38,7 +38,7 @@ Passwords `deploy/.env` me bante hain. Admin ka pehla password wahin se dekho au
 sudo ./deploy/humdono.sh web
 ```
 
-Certificate na mile to Cloudflare me is ek record ko thodi der "DNS only" (grey) karo, dobara chalao, phir orange. Aage certificate khud renew hota hai. Pehle se `*.equzex.in` ya Cloudflare Origin certificate ho to `.env` me `SSL_CERT` aur `SSL_KEY` likh do, Certbot ki zaroorat nahi.
+Certificate na mile to Cloudflare me is ek record ko thodi der "DNS only" (grey) karo, dobara chalao, phir orange. Aage certificate khud renew hota hai. Server par pehle se `*.equzex.in` ka Let's Encrypt certificate ho to script wahi use karti hai. Cloudflare Origin certificate ho to `.env` me `SSL_CERT` aur `SSL_KEY` likh do.
 
 ## 5. Roz ka backup
 

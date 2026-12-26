@@ -13,5 +13,5 @@ h "Docker networks";  docker network ls --format '{{.Name}} ({{.Driver}})'
 h "Humdono naam pehle se?"; { docker ps -a --format '{{.Names}}'; docker volume ls -q; docker network ls --format '{{.Name}}'; } | grep -i humdono || echo "nahi, saaf hai"
 h "Khule port";   $SUDO ss -ltnp 2>/dev/null | awk '{print $4, $6}' | sort -u
 h "Nginx (host)"; command -v nginx >/dev/null && { nginx -v 2>&1; systemctl is-active nginx; $SUDO nginx -t 2>&1; ls /etc/nginx/sites-enabled /etc/nginx/conf.d 2>/dev/null; $SUDO nginx -T 2>/dev/null | grep -E '^\s*(server_name|listen|proxy_pass|ssl_certificate |set_real_ip_from|real_ip_header|include)' | sort | uniq -c; } || echo "host par nginx nahi (Docker me ho sakta hai, upar list dekho)"
-h "Certbot";      command -v certbot >/dev/null && { certbot --version; $SUDO certbot certificates 2>/dev/null | grep -E 'Name|Domains|Expiry'; systemctl list-timers --no-pager 2>/dev/null | grep -i certbot; } || echo "certbot nahi mila"
+h "Certbot";      command -v certbot >/dev/null && { certbot --version; $SUDO certbot certificates 2>/dev/null | grep -E 'Name|Domains|Identifiers|Expiry'; systemctl list-timers --no-pager 2>/dev/null | grep -i certbot; } || echo "certbot nahi mila"
 h "Domain";       echo "$D -> $(getent ahostsv4 "$D" | awk '{print $1}' | sort -u | tr '\n' ' ')"

@@ -53,10 +53,19 @@ web() {
   command -v nginx >/dev/null || die "host par nginx nahi hai. deploy/README.md me 'Nginx Docker me ho' dekho."
   nginx -t 2>/dev/null || die "nginx ki maujooda config me pehle se galti hai (nginx -t). Pehle wo theek karo."
   CONF=/etc/nginx/conf.d/$DOMAIN.conf
-  nginx -T 2>/dev/null | grep -qF "configuration file $CONF:" || [ ! -e "$CONF" ] || die "$CONF hai par nginx use nahi padhta"
+  local all; all=$(nginx -T 2>/dev/null)
+  grep -qF "configuration file $CONF:" <<<"$all" || [ ! -e "$CONF" ] || die "$CONF hai par nginx use nahi padhta"
   [ ! -e "$CONF" ] || head -1 "$CONF" | grep -q humdono-managed || die "$CONF kisi aur ne banaya hai, use nahi chhedunga"
-  nginx -T 2>/dev/null | awk -v me="$CONF:" '/^# configuration file /{f=$4} f!=me && /server_name/' | grep -qwF "$DOMAIN" && die "$DOMAIN kisi aur nginx file me pehle se hai"
+  local names; names=$(awk -v me="$CONF:" '/^# configuration file /{f=$4} f!=me && /server_name/' <<<"$all")
+  grep -qwF "$DOMAIN" <<<"$names" && die "$DOMAIN kisi aur nginx file me pehle se hai"
   mkdir -p /var/www/humdono
+  if [ -z "$SSL_CERT" ]; then # pehle se koi certificate is domain par chalta hai (jaise *.equzex.in)?
+    local c
+    for c in /etc/letsencrypt/live/*/fullchain.pem; do
+      [ -r "$c" ] && openssl x509 -in "$c" -noout -checkend 86400 >/dev/null || continue
+      case "$(openssl x509 -in "$c" -noout -checkhost "$DOMAIN")" in *"does match"*) SSL_CERT=$c SSL_KEY=${c%fullchain.pem}privkey.pem; echo "Maujooda certificate: $c"; break ;; esac
+    done
+  fi
   if [ -z "$SSL_CERT" ]; then
     SSL_CERT=/etc/letsencrypt/live/$DOMAIN/fullchain.pem SSL_KEY=/etc/letsencrypt/live/$DOMAIN/privkey.pem
     if [ ! -f "$SSL_CERT" ]; then
