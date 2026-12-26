@@ -53,7 +53,10 @@ class _HumdonoAppState extends State<HumdonoApp> {
         // A link that starts the app can arrive before the first screen exists.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           final c = nav.currentContext;
-          if (c != null && c.mounted && c.appNow.onboarded) handleLink(c, u.toString());
+          if (c == null || !c.mounted) return;
+          // Somebody new often arrives by their partner's link. Keep it until
+          // the app is set up; the home screen picks it up from there.
+          c.appNow.onboarded ? handleLink(c, u.toString()) : c.appNow.put({'link': {'x': u.toString()}});
         });
         WidgetsBinding.instance.ensureVisualUpdate();
       });

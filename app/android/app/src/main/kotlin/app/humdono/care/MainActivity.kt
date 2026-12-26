@@ -1,5 +1,10 @@
 package app.humdono.care
 
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -15,12 +20,27 @@ class MainActivity : FlutterFragmentActivity() {
             result.success(null)
         }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "humdono/watch").setMethodCallHandler { call, result ->
-            PeekJob.set(applicationContext, call.arguments as Map<*, *>?)
-            result.success(null)
+            when (call.method) {
+                "set" -> { PeekJob.set(applicationContext, call.arguments as Map<*, *>?); result.success(null) }
+                "batteryFree" -> result.success(batteryFree())
+                "connected" -> result.success(LineService.connected)
+                "askBattery" -> { askBattery(); result.success(null) }
+                else -> result.notImplemented()
+            }
         }
     }
 
-    override fun onStart() { super.onStart(); visible = true }
+    private fun batteryFree() = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+
+    @SuppressLint("BatteryLife")
+    private fun askBattery() {
+        val ask = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+        // Some phones leave the direct question out; the list is always there.
+        try { startActivity(ask) } catch (_: Exception) { try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (_: Exception) {} }
+    }
+
+    override fun onStart() { super.onStart(); visible = true; News.clear(this) }
+    override fun onResume() { super.onResume(); LineService.sync(applicationContext) } // the phone may have stopped it
     override fun onStop() { visible = false; super.onStop() }
 
     companion object { @Volatile var visible = false }

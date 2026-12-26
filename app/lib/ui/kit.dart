@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 
@@ -100,11 +101,12 @@ class Panel extends StatelessWidget {
   final Widget child;
   final Color? color;
   final EdgeInsets padding;
-  const Panel({super.key, required this.child, this.color, this.padding = const EdgeInsets.all(18)});
+  final Gradient? light;
+  const Panel({super.key, required this.child, this.color, this.light, this.padding = const EdgeInsets.all(18)});
   @override
   Widget build(BuildContext context) => Container(
         margin: const EdgeInsets.only(bottom: 14), clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: color ?? context.pal.card, borderRadius: BorderRadius.circular(18), border: color == null ? Border.all(color: context.pal.line) : null),
+        decoration: BoxDecoration(color: color ?? context.pal.card, gradient: light, boxShadow: softShadow(context), borderRadius: BorderRadius.circular(18), border: color == null ? Border.all(color: context.pal.line) : null),
         child: Material(type: MaterialType.transparency, child: Padding(padding: padding, child: SizedBox(width: double.infinity, child: child))),
       );
 }
@@ -239,4 +241,84 @@ class _Mark extends CustomPainter {
 
   @override
   bool shouldRepaint(_Mark o) => o.p != p;
+}
+
+/// A soft shadow in the ink colour. Dark screens have nothing to cast it on.
+List<BoxShadow> softShadow(BuildContext context) => Theme.of(context).brightness == Brightness.dark
+    ? const []
+    : const [BoxShadow(color: Color(0x0F1F2547), blurRadius: 18, offset: Offset(0, 6)), BoxShadow(color: Color(0x0A1F2547), blurRadius: 3, offset: Offset(0, 1))];
+
+/// The main card follows the light outside: teal in the morning, warm in the
+/// evening, plain at noon and at night. White text stays readable on all.
+LinearGradient dayLight(Color base, int hour) {
+  final glow = switch (hour) {
+    >= 5 && < 11 => Pal.light.him,
+    >= 16 && < 21 => Pal.light.her,
+    _ => base,
+  };
+  return LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, stops: const [.35, 1], colors: [base, Color.lerp(base, glow, .45)!]);
+}
+
+/// A short shower of petals in the couple's three colours, for the few moments
+/// worth it. Not shown to people who asked their phone for less motion.
+void petals(BuildContext context) {
+  if (MediaQuery.disableAnimationsOf(context)) return;
+  final o = Overlay.maybeOf(context, rootOverlay: true);
+  if (o == null) return;
+  final p = context.pal;
+  late final OverlayEntry e;
+  e = OverlayEntry(builder: (_) => Positioned.fill(child: IgnorePointer(child: ExcludeSemantics(child: Petals([p.her, p.him, p.haldi], onEnd: () => e.remove())))));
+  o.insert(e);
+}
+
+class Petals extends StatefulWidget {
+  final List<Color> colors;
+  final VoidCallback onEnd;
+  const Petals(this.colors, {super.key, required this.onEnd});
+  @override
+  State<Petals> createState() => _PetalsState();
+}
+
+class _PetalsState extends State<Petals> with SingleTickerProviderStateMixin {
+  late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) widget.onEnd();
+    })
+    ..forward();
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => RepaintBoundary(child: CustomPaint(painter: _PetalPainter(c, widget.colors), size: Size.infinite));
+}
+
+class _PetalPainter extends CustomPainter {
+  final Animation<double> t;
+  final List<Color> colors;
+  _PetalPainter(this.t, this.colors) : super(repaint: t);
+  static final _all = () {
+    final r = Random(7);
+    return [for (var i = 0; i < 36; i++) (x: r.nextDouble(), late: r.nextDouble() * .3, sway: r.nextDouble() * 2 - 1, size: 7 + r.nextDouble() * 7, spin: r.nextDouble() * 6 - 3, far: .55 + r.nextDouble() * .45)];
+  }();
+  @override
+  void paint(Canvas canvas, Size s) {
+    final paint = Paint();
+    for (var i = 0; i < _all.length; i++) {
+      final q = _all[i], v = ((t.value - q.late) / (1 - q.late)).clamp(0.0, 1.0);
+      if (v == 0 || v == 1) continue;
+      paint.color = colors[i % colors.length].withValues(alpha: v < .7 ? .9 : .9 * (1 - v) / .3);
+      canvas
+        ..save()
+        ..translate(q.x * s.width + sin(v * 5 + i) * 18 * q.sway, -20 + v * s.height * q.far)
+        ..rotate(q.spin * v + i)
+        ..drawOval(Rect.fromCenter(center: Offset.zero, width: q.size * 1.5, height: q.size), paint)
+        ..restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PetalPainter old) => false;
 }

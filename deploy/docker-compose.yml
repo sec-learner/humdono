@@ -22,6 +22,9 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:?}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
       TRUST_PROXY: "1"
+      # SHA-256 of the key that signs the app, so that our links open in it
+      # directly. This is the test key; add the Play key later, comma separated.
+      ANDROID_CERT: ${ANDROID_CERT:-54:31:6B:DE:4F:14:7E:A7:CB:F4:D1:FE:2D:FB:E8:C8:0B:BC:35:99:B7:4F:02:7D:36:11:6F:77:74:79:3E:EF}
     # Reachable only from this machine. Nginx is the way in.
     ports: ["127.0.0.1:${HUMDONO_PORT:?}:8080"]
     networks: [web, data]

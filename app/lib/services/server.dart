@@ -48,6 +48,22 @@ class Server {
   Future<void> push(String box, List<int> data, {bool quiet = false}) => _go('POST', '/relay/$box${quiet ? '?quiet=1' : ''}', body: data);
   Future<List<(int, Uint8List)>> pull(String box) async =>
       [for (final m in jsonDecode((await _go('GET', '/relay/$box')).body)['messages']) (m['id'] as int, base64.decode(m['body']))];
+
+  /// One line whenever something lands in the mailbox. Ends when the
+  /// connection does; the caller decides when to try again.
+  Stream<String> live(String box) async* {
+    final http.StreamedResponse r;
+    try {
+      r = await client.send(http.Request('GET', Uri.parse('$base/api/v1/relay/$box/live'))).timeout(const Duration(seconds: 20));
+    } catch (_) {
+      throw ServerError(0, 'offline');
+    }
+    if (r.statusCode != 200) throw ServerError(r.statusCode, '');
+    // The server says something at least every 40 seconds. Silence means the
+    // connection is dead, even if the phone has not noticed.
+    yield* r.stream.transform(utf8.decoder).transform(const LineSplitter()).timeout(const Duration(seconds: 95));
+  }
+
   Future<void> ack(String box, int upto) => _go('DELETE', '/relay/$box/$upto');
 
   Future<void> putBackup(String id, String write, List<int> data) => _go('PUT', '/backup/$id', body: data, headers: {'x-write-token': write});

@@ -25,7 +25,7 @@ class _OnboardingState extends State<Onboarding> {
 
   Future<void> _finish() async {
     final a = context.appNow;
-    if (every > 0) await a.notify.ask();
+    if (every > 0 || a.map('link').isNotEmpty) await a.notify.ask();
     await a.put({
       'settings': {...a.map('settings'), 'periodOn': periodOn, 'usualLen': length, 'nudgeEvery': every, 'nudgeAt': at},
       if (wife! && periodOn && last != null) 'periods': [{'s': last}],
@@ -46,6 +46,7 @@ class _OnboardingState extends State<Onboarding> {
         Text(a.tr('Aapka data aapke phone par rehta hai. Account ya phone number nahi chahiye.', 'Your data stays on your phone. No account or phone number needed.'), style: context.text.bodyLarge),
         const SizedBox(height: 24),
         Chips<String>(options: const {'en': 'English', 'hg': 'Hinglish'}, selected: {a.en ? 'en' : 'hg'}, onTap: (k) => a.set('lang', k)),
+        if (a.map('link').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 18), child: Text(a.tr('Aapke partner ka nyota mil gaya. Do minute me jud jaoge.', 'Your partner\'s invitation is here. You will be connected in two minutes.'), style: context.text.titleMedium)),
         const SizedBox(height: 24),
         Doing(a.tr('Shuru karo', 'Start'), () async => setState(() => step = 1)),
         Center(child: TextButton(onPressed: () => context.go(const RestorePage()), child: Text(a.tr('Mere paas purana backup hai', 'I have an old backup')))),

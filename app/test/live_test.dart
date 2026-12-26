@@ -22,7 +22,31 @@ void main() {
     await w.refreshContent();
     expect(w.content.version, greaterThan(0));
     await w.refreshContent(); // 304 path
-    await h.openLink(await w.pairingLink());
+    // The real way in: a link, and then the open line on both phones.
+    w.listen(true);
+    h.listen(true);
+    final link = await w.inviteLink();
+    await h.acceptInvite(AppState.inviteIn(link)!);
+    Future<void> until(bool Function() f, String what) async {
+      final end = DateTime.now().add(const Duration(seconds: 8));
+      while (!f()) {
+        if (DateTime.now().isAfter(end)) fail('waited too long: $what');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    await until(() => w.paired && w.online && h.online, 'the link connects both');
+    final began = DateTime.now();
+    await h.sendLove('touch', 'live');
+    await h.syncNow();
+    await until(() => w.newLove.isNotEmpty, 'the message arrives by itself');
+    // ignore: avoid_print
+    print('arrived after ${DateTime.now().difference(began).inMilliseconds} ms');
+    await until(() => h.list('love').single['ok'] == true, 'and the sender sees that it did');
+    await w.put({'love': null});
+    await h.put({'love': null});
+    w.listen(false);
+    h.listen(false);
     await w.share('need', true);
     await w.logDay(w.today, {'need': 'alone'});
     await w.syncNow();

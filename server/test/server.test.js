@@ -9,7 +9,7 @@ import { validate, publishProblems, KINDS } from '../src/schema.js';
 // Needs a MongoDB to talk to; uses its own throwaway database there.
 const db = await openDb(process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27017', `humdono_test_${randomBytes(4).toString('hex')}`);
 for (const r of ['owner', 'editor', 'viewer']) await addUser(db, `${r}@t`, 'correct horse 1', r);
-const srv = await createApp(db, { trustProxy: true, secureCookie: false });
+const srv = await createApp(db, { trustProxy: true, secureCookie: false, androidCert: 'AA:BB', pingMs: 300 });
 await new Promise((r) => srv.listen(0, r));
 test.after(async () => { srv.closeAllConnections(); srv.close(); await db.mongo.dropDatabase(); await db.close(); });
 const base = `http://127.0.0.1:${srv.address().port}`;
@@ -83,8 +83,8 @@ test('relay delivers, forgets, and never stores the mailbox name', async () => {
   assert.equal((await db.relay.findOne()).box, sha(box));
   await call('DELETE', `/api/v1/relay/${box}/${got[0].id}`);
   assert.equal(await db.relay.countDocuments(), 0);
-  for (let i = 0; i < 25; i++) await call('POST', `/api/v1/relay/${box}`, { raw: msg });
-  assert.equal((await call('GET', `/api/v1/relay/${box}`)).j.messages.length, 20);
+  for (let i = 0; i < 65; i++) await call('POST', `/api/v1/relay/${box}`, { raw: msg });
+  assert.equal((await call('GET', `/api/v1/relay/${box}`)).j.messages.length, 60);
   assert.equal((await call('POST', `/api/v1/relay/${box}`, { raw: randomBytes(70000) })).s, 413);
 });
 test('backup can only be changed by the phone that made it', async () => {
@@ -179,4 +179,29 @@ test('database operators in a request are not obeyed', async () => {
   assert.equal((await call('POST', '/api/v1/premium/redeem', { body: { code: { $gt: '' } } })).s, 400);
   assert.equal((await call('POST', '/admin/api/users', { cookie: owner, body: { email: 'q@t', role: ['owner'], password: 'correct horse 1' } })).s, 400);
   assert.equal((await call('POST', '/api/v1/stats', { body: { events: [{ e: 'open', k: ['all'], n: 1 }] } })).j.saved, 0);
+});
+
+test('live connection: says at once that something came, and only a number', async () => {
+  const b = hex(), stop = new AbortController();
+  const r = await fetch(`${base}/api/v1/relay/${b}/live`, { signal: stop.signal }); assert.equal(r.status, 200); assert.equal(r.headers.get('x-accel-buffering'), 'no');
+  let got = ''; const read = (async () => { try { for await (const p of r.body) got += Buffer.from(p).toString(); } catch {} })();
+  const until = async (re) => { for (let i = 0; i < 60 && !re.test(got); i++) await new Promise((f) => setTimeout(f, 50)); assert.match(got, re); };
+  await until(/^0\n/);
+  await call('POST', `/api/v1/relay/${hex()}`, { raw: randomBytes(60) }); // someone else's
+  await call('POST', `/api/v1/relay/${b}?quiet=1`, { raw: randomBytes(60) }); await until(/^0\n+~\d+\n/);
+  await call('POST', `/api/v1/relay/${b}`, { raw: randomBytes(60) }); await until(/^0\n+~\d+\n+\d+\n/);
+  await until(/\n\n/); // the keep-alive line
+  assert.equal((await call('GET', '/api/v1/relay/zz/live')).s, 400);
+  stop.abort(); await read;
+  // A reconnecting phone hears what it missed.
+  const s2 = new AbortController(), r2 = await fetch(`${base}/api/v1/relay/${b}/live`, { signal: s2.signal }); const first = await r2.body.getReader().read(); assert.match(Buffer.from(first.value).toString(), /^[1-9]\d*\n$/); s2.abort();
+});
+test('chatting is not cut off, but one mailbox cannot be flooded', async () => {
+  const b = hex(), h = { 'x-forwarded-for': '7.7.7.7' };
+  for (let i = 0; i < 200; i += 20) for (const r of await Promise.all(Array.from({ length: 20 }, () => call('POST', `/api/v1/relay/${b}`, { raw: randomBytes(60), headers: h })))) assert.equal(r.s, 201);
+  assert.equal((await call('GET', `/api/v1/relay/${b}`)).j.messages.length, 60);
+});
+test('invitation page and app link file', async () => {
+  const p = await call('GET', '/j'); assert.equal(p.s, 200); assert.match(p.j, /open\.js/);
+  assert.deepEqual((await call('GET', '/.well-known/assetlinks.json')).j[0].target, { namespace: 'android_app', package_name: 'app.humdono.care', sha256_cert_fingerprints: ['AA:BB'] });
 });

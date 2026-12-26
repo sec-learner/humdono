@@ -27,13 +27,17 @@ class FakeRelay {
   final boxes = <String, List<(int, List<int>)>>{};
   int n = 0;
   final quiet = <bool>[];
+  Future<void> Function()? onPush;
+  bool down = false;
   late final client = MockClient((r) async {
     final s = r.url.pathSegments;
+    if (down) throw http.ClientException('no internet');
     if (s[2] != 'relay') return http.Response('{}', 304);
     final b = boxes.putIfAbsent(s[3], () => []);
     if (r.method == 'POST') {
       b.add((++n, r.bodyBytes));
       quiet.add(r.url.queryParameters.containsKey('quiet'));
+      await onPush?.call();
     }
     if (r.method == 'DELETE') b.removeWhere((m) => m.$1 <= int.parse(s[4]));
     return http.Response(jsonEncode({'messages': [for (final m in b) {'id': m.$1, 'body': base64.encode(m.$2)}]}), 200);
@@ -403,6 +407,198 @@ void main() {
       await expectLater(c.restore(utf8.encode('{}'), 'x'), throwsFormatException);
       expect(c.name, 'Y');
     }, timeout: const Timeout(Duration(minutes: 3)));
+  });
+
+  group('connecting by link', () {
+    late FakeRelay relay;
+    Future<AppState> p(String mode, String name, {DateTime Function()? now}) => person(mode, name, relay: relay, now: now);
+    String secret(String link) => AppState.inviteIn('Priya is inviting you. Tap this link:\n$link')!;
+    Matcher bad(String c) => throwsA(isA<LinkProblem>().having((e) => e.code, 'code', c));
+    setUp(() => relay = FakeRelay());
+
+    test('one tap connects two far apart phones, and messages flow at once', () async {
+      final w = await p('wife', 'Priya'), h = await p('husband', 'Rahul');
+      final link = await w.inviteLink();
+      expect(link, startsWith('http://x/j#'));
+      expect(await w.inviteLink(), link);
+      expect(await w.checkInvite(), false);
+      expect((await h.readInvite(secret(link)))['n'], 'Priya');
+      expect(h.paired, false, reason: 'looking changes nothing');
+      await h.acceptInvite(secret(link));
+      expect(await w.checkInvite(), true);
+      expect([w.auto, h.auto, w.inviting], [true, true, false]);
+      expect(w.map('pair')['s'], h.map('pair')['s']);
+      expect(w.map('pair')['code'], matches(r'^\d{4} \d{4}$'));
+      expect(w.map('pair')['code'], h.map('pair')['code']);
+      expect([w.peer['n'], h.peer['n']], ['Rahul', 'Priya']);
+      await h.sendLove('note', 'pahunch gaya');
+      await h.syncNow();
+      await w.syncNow();
+      expect(w.newLove.single['x'], 'pahunch gaya');
+      expect(relay.boxes.values.expand((b) => b).any((m) => utf8.decode(m.$2, allowMalformed: true).contains('pahunch')), false);
+    });
+
+    test('the link works once, and finding it later opens nothing', () async {
+      final w = await p('wife', 'Priya'), h = await p('husband', 'Rahul'), x = await p('husband', 'Ajnabi');
+      final link = await w.inviteLink();
+      await expectLater(w.readInvite(secret(link)), bad('self'));
+      await h.acceptInvite(secret(link));
+      await expectLater(x.acceptInvite(secret(link)), bad('used'));
+      await w.checkInvite();
+      // The secret in the link is not the key, nor does it lead to it.
+      expect(w.map('pair')['s'], isNot(contains(secret(link))));
+      final k = await PairKeys.derive(unb64u(secret(link)), 'A');
+      expect(k.sendBox, isNot((await PairKeys.derive(unb64u(w.map('pair')['s']), 'A')).sendBox));
+      await expectLater(x.readInvite('A' * 22), bad('used'));
+      expect(AppState.inviteIn('http://x/j#kam'), null);
+    });
+
+    test('both send a link: whichever is opened first wins', () async {
+      final w = await p('wife', 'Priya'), h = await p('husband', 'Rahul');
+      final a = await w.inviteLink(), b = await h.inviteLink();
+      await h.acceptInvite(secret(a));
+      await w.checkInvite();
+      await expectLater(w.acceptInvite(secret(b)), bad('used'));
+      expect(w.map('pair')['s'], h.map('pair')['s']);
+    });
+
+    test('the answer arrived but the phone never heard: trying again gives the same key', () async {
+      final w = await p('wife', 'Priya'), h = await p('husband', 'Rahul');
+      final link = await w.inviteLink();
+      relay.onPush = () async {
+        relay.onPush = null;
+        throw http.ClientException('cut off');
+      };
+      await expectLater(h.acceptInvite(secret(link)), bad('offline'));
+      expect(h.paired, false);
+      expect((await Future.wait([w.checkInvite(), w.checkInvite()])).where((x) => x).length, 1);
+      await h.acceptInvite(secret(link));
+      expect(w.map('pair')['s'], h.map('pair')['s']);
+      await h.sendLove('note', 'ek');
+      await h.syncNow();
+      await w.syncNow();
+      expect(w.newLove.length, 1);
+    });
+
+    test('no internet: says so, and works on the next try', () async {
+      final w = await p('wife', 'Priya');
+      relay.down = true;
+      await expectLater(w.inviteLink(), bad('offline'));
+      relay.down = false;
+      expect(await w.inviteLink(), contains('/j#'));
+    });
+  });
+
+  group('the chat', () {
+    late FakeRelay relay;
+    var t = DateTime(2026, 6, 10, 10);
+    Future<(AppState, AppState)> two() async {
+      relay = FakeRelay();
+      t = DateTime(2026, 6, 10, 10);
+      final w = await person('wife', 'Priya', relay: relay, now: () => t), h = await person('husband', 'Rahul', relay: relay, now: () => t);
+      await h.acceptInvite(AppState.inviteIn(await w.inviteLink())!);
+      await w.checkInvite();
+      await w.syncNow();
+      await h.syncNow();
+      return (w, h);
+    }
+
+    test('a message written while another is being sent is not left behind', () async {
+      final (w, h) = await two();
+      await w.sendLove('note', 'ek');
+      relay.onPush = () async {
+        relay.onPush = null;
+        await w.sendLove('note', 'do');
+        w.syncNow().ignore();
+      };
+      await w.syncNow();
+      expect(w.list('love').every((x) => x['up'] == true), true);
+      await h.syncNow();
+      expect([for (final x in h.list('love')) x['x']], ['ek', 'do']);
+    });
+
+    test('sent, then delivered', () async {
+      final (w, h) = await two();
+      relay.down = true;
+      await w.sendLove('note', 'ek');
+      await w.syncNow();
+      expect(w.syncError, 'offline');
+      expect(w.list('love').single['up'], null);
+      relay.down = false;
+      await w.syncNow();
+      expect([w.syncError, w.list('love').single['up'], w.list('love').single['ok']], [null, true, null]);
+      await h.syncNow();
+      await w.syncNow();
+      expect(w.list('love').single['ok'], true);
+    });
+
+    test('150 long messages written offline all arrive, in order', () async {
+      final (w, h) = await two();
+      for (var i = 0; i < 150; i++) {
+        t = t.add(const Duration(seconds: 1));
+        await w.sendLove('note', '$i ${'क' * 500}');
+      }
+      for (var i = 0; i < 6; i++) {
+        await w.syncNow();
+        await h.syncNow();
+      }
+      expect([for (final x in h.list('love')) int.parse((x['x'] as String).split(' ').first)], [for (var i = 0; i < 150; i++) i]);
+      expect(w.list('love').every((x) => x['ok'] == true), true);
+      final n = relay.quiet.length;
+      await w.syncNow();
+      await h.syncNow();
+      expect(relay.quiet.length, n, reason: 'silent again');
+    });
+
+    test('a clock set back by a day does not silence the partner', () async {
+      final (w, h) = await two();
+      await w.sendLove('note', 'ek');
+      await w.syncNow();
+      await h.syncNow();
+      t = t.subtract(const Duration(hours: 5));
+      await w.sendLove('note', 'do');
+      await w.syncNow();
+      await h.syncNow();
+      expect(h.list('love').length, 2);
+    });
+
+    test('nothing is lost as it grows: old messages move aside but stay in the chat', () async {
+      final (w, h) = await two();
+      await w.put({'love': [for (var i = 0; i < 520; i++) {'id': 'm$i', 'd': w.today, 'at': 1000 + i, 'k': 'note', 'x': '$i', 'out': i.isEven, 'ok': true, 'seen': w.today}]});
+      await w.sendLove('note', 'naya');
+      expect(w.list('love').length, 301);
+      expect(w.timeline.length, 521);
+      expect(w.timeline.first['x'], '0');
+      await w.reactLove('m1', 'heart');
+      expect(w.loveOf('m1')!['r'], 'heart');
+      await w.dropLove('m3');
+      expect(w.timeline.length, 520);
+      expect(w.monthOf(DateTime(2026, 6)).loveOut, 261);
+      final b = await w.store.readAll(), again = AppState(store: MemoryStore(b), notify: Notify(), server: Server(''), now: () => t);
+      await again.load(seed);
+      expect(again.timeline.length, 520);
+      expect(h.timeline, isEmpty);
+    });
+
+    test('replies point at their message, thanks and answers are in the same place', () async {
+      final (w, h) = await two();
+      await w.sendLove('cook', 'Biryani?');
+      await w.syncNow();
+      await h.syncNow();
+      await h.reactLove(h.newLove.single['id'], 'yes');
+      await h.sendLove('note', 'aur raita', extra: {'re': h.list('love').single['id']});
+      await h.thank('chai ke liye');
+      await h.answer('hansi');
+      await h.syncNow();
+      await w.syncNow();
+      expect(w.loveOf(w.newLove.single['re'])!['r'], 'yes');
+      expect({for (final x in w.timeline) x['k']}, {'cook', 'note', 'thanks', 'answer'});
+      expect(w.timeline.firstWhere((x) => x['k'] == 'answer')['hide'], true);
+      await w.answer('chai');
+      expect(w.timeline.where((x) => x['k'] == 'answer' && x['out'] == false).single['hide'], null);
+      await w.markSeen();
+      expect(w.newLove, isEmpty);
+    });
   });
 
   test('switching mode loses nothing, erase loses everything', () async {

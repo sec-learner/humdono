@@ -8,6 +8,7 @@ import '../core/alarms.dart';
 import '../core/dates.dart';
 import '../core/insights.dart';
 import 'backup_page.dart';
+import 'chat_page.dart';
 import 'cycle_page.dart';
 import 'day_page.dart';
 import 'kit.dart';
@@ -33,14 +34,19 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   int? openedDay;
   bool showing = false;
   Timer? poll;
+  late final AppState app = context.appNow;
+  int unread = 0;
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    // While someone is looking at the app, answers should arrive on their own.
+    app.chatAsked.addListener(_chat);
+    unread = app.newLove.length;
+    app.addListener(_news);
+    // The open line brings news at once. This is for when it is broken.
     poll = Timer.periodic(const Duration(seconds: 60), (_) {
       final a = context.appNow, s = WidgetsBinding.instance.lifecycleState;
-      if ((s == null || s == AppLifecycleState.resumed) && a.paired && a.setting('autoSync', false)) a.syncNow().ignore();
+      if ((s == null || s == AppLifecycleState.resumed) && a.auto) a.syncNow().ignore();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) => _open());
   }
@@ -48,6 +54,9 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void dispose() {
     poll?.cancel();
+    app.chatAsked.removeListener(_chat);
+    app.removeListener(_news);
+    app.listen(false);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -55,6 +64,36 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed) _open();
+    if (s == AppLifecycleState.paused) app.listen(false);
+  }
+
+  void _chat() {
+    if (mounted) setState(() => tab = 1);
+  }
+
+  /// Something came, or somebody joined, while the app is open.
+  void _news() {
+    if (app.justPaired) {
+      app.justPaired = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        context.go(const JoinedPage());
+      });
+    }
+    final n = app.newLove.length, more = n > unread;
+    unread = n;
+    if (!more || openedDay == null || app.covered.value) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || tab == 1 && ModalRoute.of(context)?.isCurrent == true) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(app.tr('${app.partner} ka naya message', 'New message from ${app.partner}')), action: SnackBarAction(label: app.tr('Kholo', 'Open'), onPressed: () {
+          if (!mounted) return;
+          Navigator.of(context).popUntil((r) => r.isFirst);
+          app.showChat();
+        })));
+    });
   }
 
   Future<void> _open() async {
@@ -62,8 +101,16 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     if (openedDay != a.today) {
       openedDay = a.today;
       await a.opened();
-    } else if (a.setting('autoSync', false)) {
-      a.syncNow().ignore();
+    } else {
+      if (a.auto) a.syncNow().ignore();
+      if (a.inviting) a.checkInvite().ignore();
+    }
+    a.listen(true);
+    // A partner's link that was tapped before the app was set up.
+    final link = a.map('link')['x'] as String?;
+    if (link != null && mounted) {
+      await a.put({'link': null});
+      if (mounted) await handleLink(context, link);
     }
     if (mounted) await _popup();
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
@@ -101,7 +148,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
           if (kind == 'popup_missed' || kind == 'popup_welcome') Center(child: TextButton(onPressed: () => Navigator.pop(c), child: Text(a.tr('Aaj nahi', 'Not today')))),
         ])));
     showing = false;
-    if (mounted) setState(() => tab = 0);
+    if (mounted && tab != 1) setState(() => tab = 0);
   }
 
   @override
@@ -113,15 +160,17 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
         if (!mounted || showing) return;
         final got = a.list('thanks').where((t) => t['out'] == false);
         await a.put({'ui': {...a.map('ui'), 'thanks': false}});
+        if (context.mounted && got.isNotEmpty) petals(context);
         if (context.mounted && got.isNotEmpty) context.say(a.tr('${a.partner}: Thank you. ${got.last['x']}', '${a.partner}: Thank you. ${got.last['x']}'));
       });
     }
     final preg = a.due != null, cycleTab = a.periodOn;
-    final pages = [const TodayTab(), preg ? const PregnancyPage() : cycleTab ? const CyclePage() : const DayPage(), const RemindersPage(), const UsPage()];
+    final pages = [const TodayTab(), const ChatPage(), preg ? const PregnancyPage() : cycleTab ? const CyclePage() : const DayPage(), const RemindersPage(), const UsPage()];
     return Scaffold(
       body: SafeArea(child: pages[tab]),
       bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (i) => setState(() => tab = i), destinations: [
         NavigationDestination(icon: const Icon(Icons.wb_sunny_outlined), selectedIcon: const Icon(Icons.wb_sunny), label: a.tr('Aaj', 'Today')),
+        NavigationDestination(icon: Badge(isLabelVisible: a.newLove.isNotEmpty, label: Text('${a.newLove.length}'), child: const Icon(Icons.chat_bubble_outline)), selectedIcon: const Icon(Icons.chat_bubble), label: a.tr('Chat', 'Chat')),
         preg
             ? NavigationDestination(icon: const Icon(Icons.child_friendly_outlined), selectedIcon: const Icon(Icons.child_friendly), label: a.tr('Hafte', 'Weeks'))
             : cycleTab
@@ -151,7 +200,7 @@ class TodayTab extends StatelessWidget {
       Text(a.tr('Aaj main ${a.partner} ke liye kya karun?', 'What can I do for ${a.partner} today?'), style: context.text.headlineMedium),
       const SizedBox(height: 14),
       Panel(
-        color: p.neel, padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+        color: p.neel, light: dayLight(p.neel, a.clockNow().hour), padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(t.title.get(a.hindi), style: context.text.headlineMedium!.copyWith(color: p.onNeel, fontSize: 26)),
           const SizedBox(height: 8),
@@ -161,11 +210,14 @@ class TodayTab extends StatelessWidget {
             if (done)
               Icon(Icons.check_circle, color: Pal.dark.haldi, size: 40)
             else
-              Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: Pal.dark.haldi, foregroundColor: Pal.light.ink), onPressed: a.finishTask, child: Text(a.tr('Ho gaya', 'Done')))),
+              Expanded(child: FilledButton(style: FilledButton.styleFrom(backgroundColor: Pal.dark.haldi, foregroundColor: Pal.light.ink), onPressed: () {
+                petals(context);
+                a.finishTask();
+              }, child: Text(a.tr('Ho gaya', 'Done')))),
             const SizedBox(width: 8),
             TextButton(style: TextButton.styleFrom(foregroundColor: p.onNeel), onPressed: done ? a.undoTask : a.otherTask, child: Text(done ? a.tr('Galti se dabaya', 'Tapped by mistake') : a.tr('Doosra dikhao', 'Show another'))),
           ]),
-          if (!done) Padding(padding: const EdgeInsets.only(top: 4), child: Text(a.tr('Lagbhag ${t.minutes} minute', 'About ${t.minutes} min'), style: context.text.bodySmall!.copyWith(color: p.onNeel.withValues(alpha: .75)))),
+          if (!done) Padding(padding: const EdgeInsets.only(top: 4), child: Text(a.tr('Lagbhag ${t.minutes} minute', 'About ${t.minutes} min'), style: context.text.bodySmall!.copyWith(color: p.onNeel.withValues(alpha: .85)))),
         ]),
       ),
       if (a.content.announcement != null) Panel(color: p.soft, child: Text(a.content.announcement!.get(a.hindi))),
@@ -183,7 +235,7 @@ class TodayTab extends StatelessWidget {
         const SizedBox(height: 8),
         Text(a.connected ? a.tr('Is hafte: baayen aap, daayen ${a.partner}', 'This week: you on the left, ${a.partner} on the right') : a.tr('Is hafte aapne ${a.weekCount} kaam kiye', 'Things you did this week: ${a.weekCount}'), style: context.text.bodySmall),
       ])),
-      if (a.updateWaiting && !(a.setting('autoSync', false) && a.syncError == null) && a.sharesAnything) const SendUpdate(),
+      if (a.updateWaiting && !a.auto && a.sharesAnything) const SendUpdate(),
       const MedsToday(),
       const QuestionCard(),
       const HomeCard(),
@@ -326,7 +378,7 @@ class _ThankSheetState extends State<ThankSheet> {
   }
 
   Future<void> _send(String text) async {
-    final a = context.appNow, auto = a.setting('autoSync', false) && a.paired;
+    final a = context.appNow, auto = a.auto;
     final m = ScaffoldMessenger.of(context);
     Navigator.pop(context);
     await a.thank(text);

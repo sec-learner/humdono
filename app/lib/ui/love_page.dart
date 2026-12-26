@@ -18,7 +18,7 @@ Future<void> deliver(BuildContext context) async {
   void say(String s) => m
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(s)));
-  if (a.server.on && a.setting('autoSync', false) && a.paired) {
+  if (a.auto) {
     await a.syncNow();
     say(a.syncError == null ? a.tr('${a.partner} ko bhej diya.', 'Sent to ${a.partner}.') : a.tr('Internet milte hi chala jayega.', 'It will go as soon as you are online.'));
   } else {
@@ -69,7 +69,7 @@ class LoveArrived extends StatelessWidget {
       const SizedBox(width: 14),
       Expanded(child: Text(n.length == 1 ? a.tr('${a.partner} ne kuch bheja hai', '${a.partner} sent you something') : a.tr('${a.partner} ne ${n.length} cheezein bheji hain', '${a.partner} sent you ${n.length} things'), style: context.text.titleMedium)),
       const SizedBox(width: 8),
-      FilledButton(onPressed: () => openLove(context, n.first), child: Text(a.tr('Kholo', 'Open'))),
+      FilledButton(onPressed: a.showChat, child: Text(a.tr('Kholo', 'Open'))),
     ]));
   }
 }
@@ -106,7 +106,7 @@ class LoveSheet extends StatelessWidget {
           for (final r in reactions.entries)
             ChoiceChip(label: Text(r.value, style: const TextStyle(fontSize: 22)), showCheckmark: false, selected: x['r'] == r.key, onSelected: (_) async {
               await a.reactLove(id, r.key);
-              if (a.server.on && a.setting('autoSync', false)) a.syncNow().ignore();
+              if (a.auto) a.syncNow().ignore();
             }),
         ]),
         const SizedBox(height: 12),
@@ -125,9 +125,9 @@ class LoveSheet extends StatelessWidget {
           context.go(const WishPage('bring')).ignore();
         })
       else if (!mine && answers == null)
-        Doing(a.tr('Jawab me kuch bhejo', 'Send something back'), () async {
-          Navigator.pop(context);
-          context.go(const LovePage()).ignore();
+        Doing(a.tr('Jawab do', 'Reply'), () async {
+          Navigator.of(context).popUntil((r) => r.isFirst);
+          a.showChat(reply: id);
         }),
       Center(child: TextButton(onPressed: () async {
         if (!await context.sure(a.tr('Ise hata dein?', 'Remove this?'), a.tr('Sirf aapke phone se hatega.', 'It is removed only from your phone.'), a.tr('Hatao', 'Remove'))) return;
@@ -209,10 +209,17 @@ class _SendSheetState extends State<SendSheet> {
       if (x.isNotEmpty) ...[
         if (a.paired)
           Doing(a.tr('${a.partner} ko app me bhejo', 'Send to ${a.partner} in the app'), () async {
-            final page = Navigator.of(context), root = page.context;
-            await a.sendLove(widget.kind, x, by: widget.by, extra: widget.extra);
-            page.pop();
-            if (root.mounted) await deliver(root);
+            final page = Navigator.of(context), root = page.context, re = a.replyTo.value;
+            a.replyTo.value = null;
+            await a.sendLove(widget.kind, x, by: widget.by, extra: {...widget.extra, 're': ?re});
+            // Back to the chat, where it can be seen going out.
+            page.popUntil((r) => r.isFirst);
+            a.showChat();
+            if (a.auto) {
+              a.syncNow().ignore();
+            } else if (root.mounted) {
+              await deliver(root);
+            }
           }),
         const SizedBox(height: 10),
         OutlinedButton.icon(
@@ -252,7 +259,6 @@ class _LovePageState extends State<LovePage> {
         ListTile(leading: const Icon(Icons.auto_stories_outlined), title: Text(a.tr('Shayari', 'Shayari')), subtitle: Text(a.tr('Ghalib, Mir, Dagh, Kabir, Rahim', 'Ghalib, Mir, Dagh, Kabir, Rahim')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const ShayariPage())),
         ListTile(leading: const Icon(Icons.confirmation_number_outlined), title: Text(a.tr('Love coupon', 'Love coupon')), subtitle: Text(a.tr('Bolo nahi, karke dikhao', 'Don\'t just say it, do it')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const CouponPage())),
         ListTile(leading: const Icon(Icons.mail_lock_outlined), title: Text(a.tr('Chitthi jo baad me khule', 'Letters to open later')), subtitle: letters == 0 ? null : Text(a.tr('$letters aapke liye rakhi hain', '$letters waiting for you')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const LettersPage())),
-        ListTile(leading: const Icon(Icons.inventory_2_outlined), title: Text(a.tr('Pyar ka dabba', 'Our love box')), subtitle: Text(a.tr('Ab tak ke saare message', 'Every message so far')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const LoveBoxPage())),
       ]),
       Heading(a.tr('Kya kehna hai?', 'What do you want to say?')),
       Chips<String>(options: say(a, moods), selected: {m}, onTap: (k) => setState(() => mood = k)),
@@ -376,26 +382,6 @@ class _LettersPageState extends State<LettersPage> {
         Heading(a.tr('Aapne likhi', 'Written by you')),
         Rows([for (final x in sent) ListTile(title: Text(label(x)), subtitle: Text(x['x'], maxLines: 1, overflow: TextOverflow.ellipsis), onTap: () => openLove(context, x))]),
       ],
-    ]);
-  }
-}
-
-class LoveBoxPage extends StatelessWidget {
-  const LoveBoxPage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final a = context.app, l = a.list('love').reversed.where((x) => x['out'] == true || x['seen'] != null).toList();
-    return SubPage(a.tr('Pyar ka dabba', 'Our love box'), [
-      if (l.isEmpty) Text(a.tr('Jo bhejoge aur jo milega, sab yahan jama hota rahega. Kisi bhaari din ise khol kar padhna.', 'Everything you send and receive is kept here. Come back to it on a hard day.')),
-      if (l.isNotEmpty)
-        Rows([
-          for (final x in l)
-            ListTile(
-              leading: Icon(Icons.favorite, color: (x['out'] == true) == a.wife ? context.pal.her : context.pal.him),
-              title: Text(x['x'], maxLines: 3, overflow: TextOverflow.ellipsis), trailing: x['r'] == null ? null : Text(reactions[x['r']] ?? '', style: const TextStyle(fontSize: 20)),
-              subtitle: Text('${x['out'] == true ? a.tr('Aapne bheja', 'You sent') : a.partner}, ${shortDate(x['d'])}'), onTap: () => openLove(context, x),
-            ),
-        ]),
     ]);
   }
 }

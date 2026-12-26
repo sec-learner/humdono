@@ -33,6 +33,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Links to this address open in the app. It must match SERVER_URL.
+        manifestPlaceholders["linkHost"] = "humdono.equzex.com"
     }
 
     signingConfigs {

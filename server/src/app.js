@@ -5,7 +5,7 @@ import { KINDS, validate, publishProblems } from './schema.js';
 import { sha, now, addUser, hashPassword, checkPassword, buildBundle, putItem, restoreItems, newTotp, totpCheck, KIND_LIST } from './db.js';
 
 const DAY = 864e5, HOUR = 36e5;
-const RELAY_TTL = 7 * DAY, RELAY_MAX = 20, RELAY_SIZE = 64 * 1024, BACKUP_SIZE = 4 * 1024 * 1024;
+const RELAY_TTL = 7 * DAY, RELAY_MAX = 60, RELAY_SIZE = 64 * 1024, BACKUP_SIZE = 4 * 1024 * 1024;
 const RANK = { viewer: 0, editor: 1, owner: 2 };
 const EVENTS = { open: /^all$/, active_week: /^\d{4}-W\d{2}\|\d{1,3}$/, nudge_sent: /^[a-z0-9-]{1,40}$/, nudge_open: /^[a-z0-9-]{1,40}$/, task_done: /^[a-z0-9-]{1,40}$/ };
 
@@ -24,7 +24,7 @@ function limiter() {
   };
 }
 
-export async function createApp(db, { trustProxy = false, secureCookie = true } = {}) {
+export async function createApp(db, { trustProxy = false, secureCookie = true, androidCert = '', pingMs = 40e3 } = {}) {
   const limit = limiter();
   const file = (n) => readFileSync(new URL(`../admin/${n}`, import.meta.url));
   const statics = {
@@ -74,23 +74,44 @@ export async function createApp(db, { trustProxy = false, secureCookie = true } 
     c.res.setHeader('content-type', 'application/json'); c.res.end(p.json);
   });
 
+  // Phones hold one quiet connection open and hear at once that something came.
+  // Only a number is sent; a "~" in front means there is no news for a person.
+  // Nginx drops a silent connection after 60 seconds, so a blank line goes first.
+  const live = new Map(); let liveCount = 0;
+  const tell = (b, line) => { for (const s of live.get(b) ?? []) s.write(line); };
+  const pinger = setInterval(() => { for (const b of live.keys()) tell(b, '\n'); }, pingMs); pinger.unref();
+
   const box = (c) => { need(/^[a-f0-9]{64}$/.test(c.p.box), 400, 'Invalid mailbox'); return sha(c.p.box); };
   on('POST', '/api/v1/relay/:box', async (c) => {
-    limit(`relay:${c.ip}`, 120, HOUR); await requirePremium(c);
+    // Mobile networks put thousands of people behind one address, so the tight
+    // limit is per mailbox and the one per address is only a backstop.
+    limit(`relay:${c.ip}`, 6000, HOUR); limit(`relaybox:${box(c)}`, 1200, HOUR); await requirePremium(c);
     // Quiet: only a "got it" from the phone, nothing a person should be told about.
     const quiet = new URL(c.req.url, 'http://x').searchParams.has('quiet') ? 1 : 0;
     const b = box(c), body = await raw(c.req, RELAY_SIZE); need(body.length > 28, 400, 'Empty message');
     // Number and message go in together: a phone deletes "everything up to N",
     // so a lower number must never turn up after a higher one.
-    await db.lock('relay', async () => db.relay.insertOne({ _id: await db.next('relay'), box: b, body, at: now(), quiet }));
+    const id = await db.lock('relay', async () => (await db.relay.insertOne({ _id: await db.next('relay'), box: b, body, at: now(), quiet })).insertedId);
+    tell(b, `${quiet ? '~' : ''}${id}\n`);
     const extra = await db.relay.find({ box: b }, { projection: { _id: 1 } }).sort({ _id: -1 }).skip(RELAY_MAX).limit(1).next();
     if (extra) await db.relay.deleteMany({ box: b, _id: { $lte: extra._id } });
     c.res.statusCode = 201; return { ok: true };
   });
+  const loud = async (b) => (await db.relay.findOne({ box: b, quiet: 0, at: { $gt: now() - RELAY_TTL } }, { sort: { _id: -1 }, projection: { _id: 1 } }))?._id ?? 0;
+  on('GET', '/api/v1/relay/:box/live', async (c) => {
+    limit(`live:${c.ip}`, 6000, HOUR); const b = box(c); limit(`livebox:${b}`, 600, HOUR);
+    need(liveCount < 5000, 503, 'Busy. Please try again.');
+    c.res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
+    const set = live.get(b) ?? new Set(); live.set(b, set); set.add(c.res); liveCount++;
+    c.res.on('close', () => { set.delete(c.res); liveCount--; if (!set.size && live.get(b) === set) live.delete(b); });
+    // A phone that changed networks leaves dead connections behind.
+    if (set.size > 4) set.values().next().value.destroy();
+    c.res.write(`${await loud(b)}\n`);
+  });
   on('GET', '/api/v1/relay/:box', async (c) => {
-    limit(`relayget:${c.ip}`, 600, HOUR);
+    limit(`relayget:${c.ip}`, 12000, HOUR); limit(`relaygetbox:${box(c)}`, 2400, HOUR);
     // A phone in the background only asks whether something is waiting.
-    if (new URL(c.req.url, 'http://x').searchParams.has('peek')) return { last: (await db.relay.findOne({ box: box(c), quiet: 0, at: { $gt: now() - RELAY_TTL } }, { sort: { _id: -1 }, projection: { _id: 1 } }))?._id ?? 0 };
+    if (new URL(c.req.url, 'http://x').searchParams.has('peek')) return { last: await loud(box(c)) };
     return { messages: (await db.relay.find({ box: box(c), at: { $gt: now() - RELAY_TTL } }).sort({ _id: 1 }).toArray()).map((r) => ({ id: r._id, body: r.body.toString('base64') })) };
   });
   // The phone confirms what it has opened and the server forgets it.
@@ -158,6 +179,10 @@ export async function createApp(db, { trustProxy = false, secureCookie = true } 
   on('GET', '/', (c) => page(c, 'Humdono', `<h1>Humdono</h1><p>One small thing every day, for each other.</p><nav><a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/delete-data">Delete data</a></nav>`));
   // The locked update sits after "#", which browsers never send to a server.
   on('GET', '/u', (c) => page(c, 'Humdono update', `<h1>An update from your partner</h1><p>It is locked. Only the Humdono app on your phone can open it.</p><p><a class="btn" id="go" href="#">Open in the app</a></p>`, '<script src="/open.js"></script>'));
+  // An invitation. The secret sits after "#", so it stays on the two phones.
+  on('GET', '/j', (c) => page(c, 'Humdono invitation', `<h1>Your partner is inviting you</h1><p>Open this in the Humdono app and you two are connected.</p><p><a class="btn" id="go" href="#">Open in Humdono</a></p><p>Nothing happened? Install Humdono first, then come back and tap this button again.</p>`, '<script src="/open.js"></script>'));
+  // Lets Android open our links straight in the app, without a browser in between.
+  if (androidCert) on('GET', '/.well-known/assetlinks.json', () => [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'app.humdono.care', sha256_cert_fingerprints: androidCert.split(',').map((x) => x.trim()) } }]);
   on('GET', '/admin', (c) => { c.res.setHeader('content-type', 'text/html; charset=utf-8'); c.res.end(adminHtml); });
 
   // ---------- admin ----------
@@ -387,7 +412,8 @@ export async function createApp(db, { trustProxy = false, secureCookie = true } 
     }
   });
   server.requestTimeout = 60e3;
-  server.on('close', () => clearInterval(timer));
+  server.on('close', () => { clearInterval(timer); clearInterval(pinger); });
+  server.endLive = () => { for (const set of live.values()) for (const s of set) s.end(); };
   return server;
 }
 

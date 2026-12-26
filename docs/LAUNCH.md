@@ -31,8 +31,10 @@ Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam ba
 - [ ] Privacy policy aur niyam vakeel se jaanch, apna naam aur sampark jodna (admin > Privacy aur niyam)
 - [ ] Lessons ko kisi doctor (gynaecologist) se padhwana
 - [ ] Xiaomi, Vivo, Oppo, Samsung par: phone restart ke baad dawai ka reminder, raat bhar ke baad reminder, lock screen par kya dikhta hai
-- [ ] Do asli phone par: QR scan, WhatsApp update link, auto-sync, unpair
-- [ ] App band karke dekho: partner ke update ki notification aadhe se ek ghante me aati hai?
+- [ ] Do asli phone par: link se judna, QR scan, chat, reply, unpair
+- [ ] App band karke, aur phone ko raat bhar chhod kar: message ki notification turant aati hai?
+- [ ] Pakki key ka SHA-256 server ke `.env` me `ANDROID_CERT` me daalo
+- [ ] Play Console me do cheezon ki wajah batani hogi: foreground service “special use” aur battery optimization ki chhoot. Google mana kare to Firebase push (FCM) lagana padega, uske liye aapka Firebase account chahiye
 - [ ] Har admin ka 2-step login on karo (Mera account)
 - [ ] Shayari ke 22 text ek baar chhapi kitaab (jaise Deewan-e-Ghalib) se milao
 - [ ] Dish photos: zyadatar CC BY-SA licence ki hain. Commercial use chalta hai, par credit dikhana zaroori hai (Settings > Photo credits aur card par). Vakeel ko `app/assets/dish/credits.json` dikhana

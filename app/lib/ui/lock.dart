@@ -32,6 +32,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     locked = on;
+    a.covered.value = locked;
     WidgetsBinding.instance.addObserver(this);
     setSecure(on).ignore();
     if (locked) WidgetsBinding.instance.addPostFrameCallback((_) => _finger());
@@ -48,6 +49,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     if (s == AppLifecycleState.paused) left = DateTime.now();
     if (s == AppLifecycleState.resumed && on && !locked && left != null && DateTime.now().difference(left!).inSeconds >= 30) {
       setState(() => locked = true);
+      a.covered.value = true;
       _finger();
     }
   }
@@ -57,7 +59,10 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     asking = true;
     try {
       final ok = await LocalAuthentication().authenticate(localizedReason: a.tr('Humdono kholne ke liye', 'To open Humdono'), biometricOnly: true, persistAcrossBackgrounding: true);
-      if (ok && mounted) setState(() => locked = false);
+      if (ok && mounted) {
+        setState(() => locked = false);
+        a.covered.value = false;
+      }
     } catch (_) {/* the PIN is always there */} finally {
       asking = false;
     }
@@ -84,6 +89,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
         wrong = !ok;
         locked = !ok;
       });
+      a.covered.value = locked;
     }
   }
 

@@ -40,6 +40,41 @@ class PairKeys {
   Future<Map<String, dynamic>> open(List<int> box) async => jsonDecode(utf8.decode(await unseal(readKey, box, 'update')));
 }
 
+/// Connecting two phones that may be far apart.
+///
+/// The link carries only a one-time secret. It names two mailboxes and locks
+/// what goes through them: each phone's name and a fresh public key. The lasting
+/// key is agreed from those keys (X25519), so somebody who finds the link later,
+/// in a chat backup for example, still cannot read a single message.
+class Invite {
+  final List<int> secret, _keyA, _keyB;
+  final String boxA, boxB;
+  Invite._(this.secret, this._keyA, this._keyB, this.boxA, this.boxB);
+  static Future<Invite> of(List<int> s) async =>
+      Invite._(s, await hkdf(s, 'invite key A'), await hkdf(s, 'invite key B'), hex(await hkdf(s, 'invite box A')), hex(await hkdf(s, 'invite box B')));
+
+  Future<Uint8List> lock(Map hello, String side) => seal(side == 'A' ? _keyA : _keyB, utf8.encode(jsonEncode(hello)), 'invite $side');
+  Future<Map<String, dynamic>> open(List<int> box, String side) async => jsonDecode(utf8.decode(await unseal(side == 'A' ? _keyA : _keyB, box, 'invite $side')));
+
+  static final _x = X25519();
+  static Future<List<int>> publicOf(List<int> private) async => (await (await _x.newKeyPairFromSeed(private)).extractPublicKey()).bytes;
+
+  /// The same on both phones, and only there.
+  Future<List<int>> root({required List<int> private, required List<int> theirs, required String side}) async {
+    final mine = await publicOf(private);
+    final shared = await (await _x.sharedSecretKey(keyPair: await _x.newKeyPairFromSeed(private), remotePublicKey: SimplePublicKey(theirs, type: KeyPairType.x25519))).extractBytes();
+    return hkdf([...shared, ...secret, ...side == 'A' ? mine : theirs, ...side == 'A' ? theirs : mine], 'pair root');
+  }
+}
+
+/// Eight digits both phones can compare out loud.
+Future<String> safetyCode(List<int> root) async {
+  final b = await hkdf(root, 'safety code');
+  final n = b.take(6).fold(0, (int a, x) => a * 256 + x) % 100000000;
+  final s = n.toString().padLeft(8, '0');
+  return '${s.substring(0, 4)} ${s.substring(4)}';
+}
+
 class WrongPassword implements Exception {}
 
 Future<List<int>> _argon((String, List<int>) a) async =>

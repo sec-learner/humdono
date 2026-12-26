@@ -47,7 +47,8 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 ## Kaise kaam karta hai
 
 - **Phone ka data:** SQLCipher database, chaabi Android Keystore me.
-- **Partner sync:** QR me 32 byte ka secret hota hai. Usse har disha ki alag AES-256-GCM key aur mailbox ka naam banta hai (HKDF). Update WhatsApp link se ya relay se jaata hai. Server ko sirf locked bytes dikhte hain.
+- **Judna:** ek link (`https://humdono.equzex.com/j#...`) ya uska QR. Link me sirf ek baar chalne wala secret hota hai, wo bhi `#` ke baad, jo browser server ko nahi bhejta. Asli chaabi dono phone X25519 se aapas me banate hain, isliye link baad me kisi ko mil bhi jaye to message nahi khulte. Dono phone par ek jaisa 8 ank ka “Safety number” dikhta hai.
+- **End-to-end encryption:** us chaabi se har disha ki alag AES-256-GCM key aur mailbox ka naam banta hai (HKDF). Server ko sirf locked bytes dikhte hain. Forward secrecy nahi hai: khula hua phone kisi ke haath lage to us jod ke message padhe ja sakte hain.
 - **Kya share hota hai:** `AppState.snapshot()` hi akela raasta hai. Sab kuch shuru me off. Notes isme hain hi nahi.
 - **Backup:** random key, jo password (Argon2id) aur recovery code dono se alag alag lock hoti hai.
 - **Notification:** `core/nudges.dart`. App khulte hi agle 30 din ka plan phone par ban jaata hai: din 1, 2, 3, 5, 8, 14, 30. Jawab na mile to yaad kam hoti hai, phir ruk jaati hai.
@@ -56,7 +57,10 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 
 ## Partner ka update, app band ho tab bhi
 
-`PeekJob.kt` Android ke JobScheduler se lagbhag har 30 minute me relay se sirf itna poochhta hai ki kuch aaya hai ya nahi (`?peek=1`). Uske paas mailbox ka pata hota hai, key nahi, isliye wo update padh nahi sakta. Firebase ya Google push ka istemal nahi hai. Kuch phone ka battery saver ise rok sakta hai.
+- `LineService.kt` ek foreground service hai jo server se ek connection khula rakhta hai (`/api/v1/relay/BOX/live`). Kuch aate hi server ek number likhta hai aur phone notification deta hai. Isi wajah se notification bar me ek chup “Connected” line rehti hai, jise lamba daba kar chhupaya ja sakta hai.
+- `PeekJob.kt` har 15 minute me ek baar khud dekhta hai, aur service band ho gayi ho to dobara chalata hai.
+- Dono ke paas sirf mailbox ka pata hota hai, key nahi. Firebase ya Google ka istemal nahi hai.
+- Phone so jaye tab bhi chale, iske liye user ko “battery ki rok hatao” dabana padta hai. App khud poochhta hai. Xiaomi, Vivo, Oppo, Realme me Autostart bhi chahiye.
 
 ## Content ke naye hisse
 
@@ -70,7 +74,15 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 - App ke button, menu aur hint: English (default) ya Hinglish. Code me har line `a.tr('hinglish', 'english')` hai. User ise Settings > Profile me badalta hai.
 - Content (roz ka kaam, sawaal, shayari, message, lessons): hamesha Hindi. Default lipi Devanagari hai, user Roman (Hinglish) chun sakta hai. Isliye admin panel me har content ke do box hain.
 
-## Pyar ke message
+## Dikhawat
+
+- `dayLight`: aaj ka card subah teal aur shaam ko garam rang leta hai. Safed text har rang par saaf rahe, iska test hai.
+- `softShadow`: card aur aaye hue message ke neeche halki chhaya, sirf light mode me.
+- `petals`: judne par, kaam poora hone par aur thank you aane par 2 second ki pankhudiyan. Phone me “animation band” ho to nahi dikhti.
+
+## Chat
+
+Message, GIF, khane ki farmaish, “ghar aa rahe hain”, thank you aur roz ke sawaal ke jawab, sab “Chat” me jama rehte hain. Ghadi = jaana baaki, ek tick = server tak, do tick = unke phone tak. “Padh liya” kabhi nahi dikhta. 500 se zyada hone par purane message `love:0`, `love:1` naam ke hisson me chale jaate hain, chat me dikhte rehte hain.
 
 Message partner tak usi locked update me jaata hai jisme baaki jaankari jaati hai. Partner ka phone le le to dobara nahi bheja jaata. “Dekh liya” kabhi nahi dikhaya jaata, sirf wo reaction jo partner khud de.
 
@@ -80,4 +92,3 @@ Message partner tak usi locked update me jaata hai jisme baaki jaankari jaati ha
 - Photo ka naam, photographer aur licence `app/assets/dish/credits.json` me hai. Ye Settings > Photo credits me aur bheje gaye card par dikhta hai. CC licence ki ye shart hai, ise mat hatao.
 - GIF stickers (`app/assets/gif/`) hamare banaye hue hain, emoji Noto Color Emoji (OFL) ke hain. Kisi GIF website se kuch nahi aata, isliye internet ya API key nahi lagti.
 - “Ghar aa rahe hain” me location kabhi nahi jaati, sirf user ka chuna hua waqt.
-- App khuli ho to har 60 second me partner ka naya message dekha jaata hai. App band ho to Android lagbhag 30 minute me ek baar dekhne deta hai. Turant chahiye to WhatsApp ka button hai.

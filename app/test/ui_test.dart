@@ -8,6 +8,7 @@ import 'package:humdono/services/notify.dart';
 import 'package:humdono/services/server.dart';
 import 'package:humdono/ui/backup_page.dart';
 import 'package:humdono/ui/calendar_page.dart';
+import 'package:humdono/ui/chat_page.dart';
 import 'package:humdono/ui/day_page.dart';
 import 'package:humdono/ui/home.dart';
 import 'package:humdono/ui/ideas_page.dart';
@@ -171,17 +172,39 @@ void main() {
     await done(t, a);
   });
 
-  testWidgets('love: envelope hides the words until opened, then a reaction is saved', (t) async {
+  testWidgets('chat: news on Today opens the chat, a tap answers, a reply is written', (t) async {
     final a = await make(mode: 'wife');
-    await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'love': [{'id': 'l', 'd': a.today, 'at': 1, 'k': 'note', 'x': 'RAAZ', 'out': false}]});
-    await show(t, a, Scaffold(body: ListView(children: const [LoveArrived()])));
+    await a.put({
+      'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0},
+      'love': [{'id': 'l', 'd': a.today, 'at': DateTime(2026, 6, 10, 9).millisecondsSinceEpoch, 'k': 'note', 'x': 'RAAZ', 'out': false}, {'id': 'b', 'd': a.today, 'at': DateTime(2026, 6, 10, 9, 5).millisecondsSinceEpoch, 'k': 'cook', 'x': 'Biryani?', 'out': false}],
+    });
+    await show(t, a, const Home());
     expect(find.text('RAAZ'), findsNothing);
     await t.tap(find.text('Kholo'));
     await t.pumpAndSettle();
     expect(find.text('RAAZ'), findsOneWidget);
+    expect(a.newLove, isEmpty);
+    await t.longPress(find.text('RAAZ'));
+    await t.pumpAndSettle();
     await t.tap(find.text('🤗'));
     await t.pumpAndSettle();
-    expect(a.list('love').single['r'], 'hug');
+    expect(a.loveOf('l')!['r'], 'hug');
+    await t.longPress(find.text('RAAZ'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Jawab do'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Priyadarshini: RAAZ'), findsOneWidget);
+    expect(find.text('Haan, zaroor'), findsOneWidget);
+    await done(t, a);
+  });
+
+  testWidgets('a locked app does not mark messages as read', (t) async {
+    final a = await make(mode: 'wife');
+    await a.put({'lock': {'salt': 's', 'hash': 'x'}, 'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'love': [{'id': 'l', 'd': a.today, 'at': 1, 'k': 'note', 'x': 'RAAZ', 'out': false}]});
+    await show(t, a, const ChatPage());
+    expect(a.newLove.length, 1);
+    a.covered.value = false;
+    await t.pumpAndSettle();
     expect(a.newLove, isEmpty);
     await done(t, a);
   });
@@ -251,7 +274,7 @@ void main() {
           const SharePage(), const PairPage(), const PremiumPage(), const BackupPage(), const RestorePage(), const RecoveryPage('ABCDEFGHJKLMNPQRSTUV'), const SettingsPage(), const ReportPage(),
           const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const Onboarding(),
           const IdeasPage(), const MonthPage(), const BreathPage(), const InfoPage(), const AnswersPage(), const CalendarPage(), const InsightsPage(), DaySheet(d - 26).scaffold,
-          const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const LoveBoxPage(), const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,
+          const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const ChatPage(), const JoinedPage(), const MoreSheet().scaffold, const ActSheet({'id': 'l1', 'k': 'note', 'x': 'x', 'out': false}).scaffold, const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,
           const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(),
           const SendSheet(text: 'x', kind: 'sticker', extra: {'s': 'way'}).scaffold,
           SendSheet(text: a.content.shayari.first.text.get(a.hindi), kind: 'poem', by: 'Ghalib').scaffold, const SendSheet(kind: 'coupon').scaffold,
@@ -275,6 +298,37 @@ void main() {
       });
     }
   }
+
+  test('white text stays readable on the main card at every hour', () {
+    double c(Color a, Color b) {
+      final x = a.computeLuminance(), y = b.computeLuminance();
+      return ((x > y ? x : y) + .05) / ((x > y ? y : x) + .05);
+    }
+
+    for (final t in tones.values) {
+      for (final base in [t.$1, t.$2]) {
+        for (var h = 0; h < 24; h++) {
+          for (final g in dayLight(base, h).colors) {
+            expect(c(Color.alphaBlend(Colors.white.withValues(alpha: .85), g), g), greaterThan(4.5), reason: '$base at $h');
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('petals fall once, go away, and respect less motion', (t) async {
+    Widget app(bool still) => MaterialApp(theme: themeOf(Brightness.light), builder: (c, w) => MediaQuery(data: MediaQuery.of(c).copyWith(disableAnimations: still), child: w!), home: Builder(builder: (c) => TextButton(onPressed: () => petals(c), child: const Text('go'))));
+    await t.pumpWidget(app(true));
+    await t.tap(find.text('go'));
+    await t.pump();
+    expect(find.byType(Petals), findsNothing);
+    await t.pumpWidget(app(false));
+    await t.tap(find.text('go'));
+    await t.pump();
+    expect(find.byType(Petals), findsOneWidget);
+    await t.pumpAndSettle();
+    expect(find.byType(Petals), findsNothing);
+  });
 }
 
 extension on Widget {

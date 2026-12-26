@@ -20,10 +20,10 @@ typedef J = Map<String, dynamic>;
 const shareKeys = ['phase', 'range', 'symptoms', 'need', 'work', 'day', 'preg', 'chores', 'shop', 'dates', 'meds', 'info', 'care'];
 
 /// Never leaves the phone in any backup or update.
-const _localOnly = {'content', 'lock', 'plan', 'stats'};
+const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link'};
 
 class LinkProblem implements Exception {
-  final String code; // bad | self | old | nopair
+  final String code; // bad | self | old | nopair | used | offline | premium
   LinkProblem(this.code);
 }
 
@@ -38,10 +38,25 @@ class AppState extends ChangeNotifier {
   final _watch = Watch();
   AppState({required this.store, required this.notify, required this.server, DateTime Function()? now, this.build = 1}) : clockNow = now ?? DateTime.now;
 
+  // ---------- what the screens tell each other ----------
+  /// The PIN screen is in front.
+  final covered = ValueNotifier(false);
+
+  /// The message being answered in the chat.
+  final replyTo = ValueNotifier<String?>(null);
+
+  /// Rises by one each time something asks for the chat to be shown.
+  final chatAsked = ValueNotifier(0);
+  void showChat({String? reply}) {
+    if (reply != null) replyTo.value = reply;
+    chatAsked.value++;
+  }
+
   // ---------- storage ----------
   J map(String k) => (_d[k] as Map?)?.cast<String, dynamic>() ?? {};
   List<J> list(String k) => [for (final x in (_d[k] as List? ?? const [])) (x as Map).cast<String, dynamic>()];
   Future<void> put(J docs) async {
+    _allLove = _timeline = null;
     docs.forEach((k, v) => v == null ? _d.remove(k) : _d[k] = v);
     await store.write({for (final e in docs.entries) e.key: e.value == null ? null : jsonEncode(e.value)});
     notifyListeners();
@@ -54,13 +69,15 @@ class AppState extends ChangeNotifier {
     _t?.cancel();
     _t = Timer(const Duration(milliseconds: 800), () {
       reschedule();
-      if (setting('autoSync', false)) syncNow().ignore();
+      if (auto) syncNow().ignore();
+      _relive().ignore();
     });
   }
 
   @override
   void dispose() {
     _t?.cancel();
+    listen(false);
     super.dispose();
   }
 
@@ -226,7 +243,7 @@ class AppState extends ChangeNotifier {
   Question? get question => content.questionFor(today);
   J? answerOn(int day) => (map('answers')['$day'] as Map?)?.cast<String, dynamic>();
   J? peerAnswerOn(int day) => (map('panswers')['$day'] as Map?)?.cast<String, dynamic>();
-  Future<void> answer(String text) => put({'answers': {...map('answers'), '$today': {'q': question!.id, 'x': text, 't': question!.text.get(hindi)}}});
+  Future<void> answer(String text) => put({'answers': {...map('answers'), '$today': {'q': question!.id, 'x': text, 't': question!.text.get(hindi), 'at': clockNow().millisecondsSinceEpoch}}});
 
   // ---------- looking back ----------
   ({int tasks, int thanksOut, int thanksIn, int answers, int loveOut, int loveIn, String? top}) monthOf(DateTime m) {
@@ -243,8 +260,8 @@ class AppState extends ChangeNotifier {
       thanksOut: list('thanks').where((t) => t['out'] == true && inM(t['d'])).length,
       thanksIn: list('thanks').where((t) => t['out'] == false && inM(t['d'])).length,
       answers: map('answers').keys.where((k) => inM(int.parse(k))).length,
-      loveOut: list('love').where((x) => x['out'] == true && inM(x['d'])).length,
-      loveIn: list('love').where((x) => x['out'] == false && inM(x['d'])).length,
+      loveOut: allLove.where((x) => x['out'] == true && inM(x['d'])).length,
+      loveIn: allLove.where((x) => x['out'] == false && inM(x['d'])).length,
       top: t?.title.get(hindi),
     );
   }
@@ -277,7 +294,8 @@ class AppState extends ChangeNotifier {
     });
     await reschedule();
     refreshContent().then((_) => sendStats()).ignore();
-    if (setting('autoSync', false)) syncNow().ignore();
+    if (auto) syncNow().ignore();
+    if (inviting) checkInvite().ignore();
     if (setting('autoBackup', false) && ui['backup'] != today) cloudBackup().ignore();
   }
 
@@ -339,8 +357,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> reschedule() async {
     if (!onboarded) return;
-    if (server.on && paired && setting('autoSync', false)) {
-      _watch.set(url: '${server.base}/api/v1/relay/${(await _keys()).readBox}?peek=1', title: tr('Partner ka naya update', 'New update from your partner'), body: tr('App khol kar dekho.', 'Open the app to see it.')).ignore();
+    if (await _mailbox() case final box?) {
+      final joining = !(paired && auto);
+      _watch.set(
+        url: '${server.base}/api/v1/relay/$box', instant: setting('instant', true),
+        title: joining ? tr('Aapka partner jud gaya', 'Your partner has joined') : tr('Naya message', 'New message'), body: tr('Humdono khol kar dekho.', 'Open Humdono to see it.'),
+        quiet: tr('Message turant aane ke liye juda hua', 'Connected, so messages arrive at once'),
+      ).ignore();
     } else {
       _watch.set().ignore();
     }
@@ -407,10 +430,10 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> unpair() async {
-    if (server.on && setting('autoSync', false)) {
+    if (auto) {
       try {
         final k = await _keys();
-        await server.push(k.sendBox, await k.lock({'t': clockNow().millisecondsSinceEpoch, 'bye': true}));
+        await server.push(k.sendBox, await k.lock({'t': await _stamp(), 'bye': true}));
       } catch (_) {}
     }
     await put(_cut);
@@ -448,8 +471,8 @@ class AppState extends ChangeNotifier {
       if (shares('work') && w.isNotEmpty) 'work': {for (final k in ['days', 'start', 'end', 'leave', 'before', 'off']) k: w[k]},
       if (shares('chores')) 'chores': list('chores'),
       if (shares('care')) 'care': _doneDays.where((d) => d > today - 14).toList()..sort(),
-      if (list('thanks').any((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) 'thanks': [for (final t in list('thanks').where((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) {'id': t['id'], 'd': t['d'], 'x': t['x']}],
-      if (_loveOut(since).isNotEmpty) 'love': [for (final x in _loveOut(since)) {for (final k in ['id', 'd', 'at', 'k', 'x', 'by', 'op', 'w', 's', 'i', 'eta']) if (x[k] != null) k: x[k]}],
+      if (list('thanks').any((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) 'thanks': [for (final t in list('thanks').where((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) {for (final k in ['id', 'd', 'x', 'at']) if (t[k] != null) k: t[k]}],
+      if (_loveOut(since).isNotEmpty) 'love': [for (final x in _loveOut(since)) {for (final k in ['id', 'd', 'at', 'k', 'x', 'by', 'op', 'w', 's', 'i', 'eta', 're']) if (x[k] != null) k: x[k]}],
       // "Got it" for each, so the sender's phone stops repeating it. The
       // sender is never told: only a reaction, which is a choice, is shown.
       if (_loveIn(since).isNotEmpty) 'lb': [for (final x in _loveIn(since)) [x['id'], x['r'], x['u']]],
@@ -467,9 +490,30 @@ class AppState extends ChangeNotifier {
     return out;
   }
 
+  static const _loveBytes = 28000;
   static List<J> _last(List<J> l, int n) => l.length > n ? l.sublist(l.length - n) : l;
-  List<J> _loveOut(int since) => _last([for (final x in list('love')) if (x['out'] == true && x['ok'] != true && x['d'] >= since && x['d'] > today - 30 && !_stale(x)) x], 8);
-  List<J> _loveIn(int since) => _last([for (final x in list('love')) if (x['out'] == false && x['d'] >= since && x['d'] > today - 30) x], 20);
+  /// Mine, and not yet known to have reached the partner's phone.
+  List<J> _unconfirmed(int since) {
+    final at = map('pair')['sat'] as int? ?? 0;
+    return [for (final x in list('love')) if (x['out'] == true && x['ok'] != true && (at > 0 ? x['at'] >= at : x['d'] >= since) && x['d'] > today - 30 && !_stale(x)) x];
+  }
+
+  /// What fits in one update. New ones go first, in the order they were
+  /// written; the room that is left repeats the latest unconfirmed ones.
+  List<J> _loveOut(int since) {
+    final all = _unconfirmed(since);
+    if (!auto) return _last(all, 8);
+    var room = _loveBytes;
+    final pick = <String>{};
+    for (final x in [...all.where((x) => x['up'] != true), ...all.reversed.where((x) => x['up'] == true)]) {
+      room -= utf8.encode(x['x'] as String).length + 200;
+      if (room < 0 && pick.isNotEmpty) break;
+      pick.add(x['id']);
+    }
+    return [for (final x in all) if (pick.contains(x['id'])) x];
+  }
+
+  List<J> _loveIn(int since) => _last([for (final x in list('love')) if (x['out'] == false && (map('pair')['sat'] != null && x['got'] != null ? x['got'] >= map('pair')['sat'] : x['d'] >= since) && x['d'] > today - 30) x], 150);
 
   /// Changes only when the partner has something to look at.
   String get _loud {
@@ -479,12 +523,22 @@ class AppState extends ChangeNotifier {
     return '${mix(jsonEncode(s))}.$last';
   }
 
-  String get _print => '${mix(jsonEncode(snapshot()))}';
+  /// Which messages are still on their way counts, not how they were packed.
+  String get _print => '${mix(jsonEncode({...snapshot(), 'love': [for (final x in _unconfirmed(map('pair')['since'] as int? ?? 0)) x['id']]}))}';
+  bool get _unsent => auto && _unconfirmed(map('pair')['since'] as int? ?? 0).any((x) => x['up'] != true);
   /// Something beyond my name would reach the partner.
   bool get sharesAnything => snapshot().length > 2 || map('pair')['sent'] != null;
-  bool get updateWaiting => paired && map('pair')['sent'] != _print;
+  bool get updateWaiting => paired && (_unsent || map('pair')['sent'] != _print);
 
-  Future<Uint8List> _locked() async => (await _keys()).lock({'t': clockNow().millisecondsSinceEpoch, ...snapshot()});
+  /// Always later than the last one, even if this phone's clock was set back:
+  /// the partner's phone ignores anything that looks older than what it has.
+  Future<int> _stamp() async {
+    final now = clockNow().millisecondsSinceEpoch, last = map('pair')['pt'] as int? ?? 0, t = now > last ? now : last + 1;
+    await _quiet({'pair': {...map('pair'), 'pt': t}});
+    return t;
+  }
+
+  Future<Uint8List> _locked([J? s]) async => (await _keys()).lock({'t': await _stamp(), ...s ?? snapshot()});
   Future<String> updateLink() async {
     final d = b64u(await _locked());
     return server.on ? '${server.base}/u#$d' : 'humdono://u?d=$d';
@@ -492,16 +546,39 @@ class AppState extends ChangeNotifier {
 
   Future<void> markSent() => _quiet({'pair': {...map('pair'), 'sent': _print}});
   Future<void> _quiet(J docs) async {
+    _allLove = _timeline = null;
     docs.forEach((k, v) => _d[k] = v);
     await store.write({for (final e in docs.entries) e.key: jsonEncode(e.value)});
     notifyListeners();
   }
 
-  bool _syncing = false;
+  /// Messages travel by themselves.
+  bool get auto => server.on && paired && setting('autoSync', false);
+  Future<void>? _sync;
+  bool _again = false;
   String? syncError;
-  Future<void> syncNow() async {
-    if (!server.on || !paired || _syncing) return;
-    _syncing = true;
+
+  /// Finishes only when everything written before the call has been handled. A
+  /// call that comes while another is busy makes that one go round again.
+  Future<void> syncNow() {
+    if (!server.on || !paired) return Future.value();
+    if (_sync != null) {
+      _again = true;
+      return _sync!;
+    }
+    return _sync = () async {
+      try {
+        do {
+          _again = false;
+          await _syncOnce();
+        } while (_again && syncError == null);
+      } finally {
+        _sync = null;
+      }
+    }();
+  }
+
+  Future<void> _syncOnce() async {
     try {
       final k = await _keys();
       final got = await server.pull(k.readBox);
@@ -511,18 +588,201 @@ class AppState extends ChangeNotifier {
         } catch (_) {/* unreadable or old: drop it */}
       }
       if (got.isNotEmpty) await server.ack(k.readBox, got.last.$1);
-      if (paired && updateWaiting) {
-        final p = _print, l = _loud;
-        await server.push(k.sendBox, await _locked(), quiet: map('pair')['loud'] == l || snapshot().keys.every(const {'n', 'm', 'lb'}.contains) && !list('love').any((x) => x['rat'] != null));
-        await _quiet({'pair': {...map('pair'), 'sent': p, 'loud': l}});
+      for (var i = 0; paired && updateWaiting && i < 40; i++) {
+        final p = _print, l = _loud, s = snapshot(), ids = {for (final x in s['love'] as List? ?? const []) x['id']};
+        await server.push(k.sendBox, await _locked(s), quiet: map('pair')['loud'] == l || s.keys.every(const {'n', 'm', 'lb'}.contains) && !list('love').any((x) => x['rat'] != null));
+        await _quiet({
+          'pair': {...map('pair'), 'sent': p, 'loud': l},
+          if (ids.isNotEmpty) 'love': [for (final x in list('love')) ids.contains(x['id']) ? {...x, 'up': true} : x],
+        });
       }
-      syncError = null;
+      if (syncError != null) {
+        syncError = null;
+        notifyListeners();
+      }
     } on ServerError catch (e) {
       syncError = e.status == 402 ? 'premium' : 'offline';
       notifyListeners();
-    } finally {
-      _syncing = false;
     }
+  }
+
+  // ---------- the open line while the app is on screen ----------
+  bool _listening = false, online = false;
+  int _line = 0;
+  String? _lineBox;
+  void Function()? _hangUp;
+
+  /// The mailbox where the next thing for this phone will land.
+  Future<String?> _mailbox() async => !server.on ? null
+      : auto ? (await _keys()).readBox
+      : _d['invite'] != null ? (await Invite.of(unb64u(map('invite')['s']))).boxB
+      : null;
+
+  void listen(bool on) {
+    if (_listening == on) return;
+    _listening = on;
+    _lineBox = null;
+    _line++;
+    _hangUp?.call();
+    online = false;
+    if (on) _relive().ignore();
+  }
+
+  Future<void> _relive() async {
+    if (!_listening) return;
+    final box = await _mailbox();
+    if (box == _lineBox) return;
+    _lineBox = box;
+    final me = ++_line;
+    _hangUp?.call();
+    _hangUp = null;
+    var wait = 2;
+    while (box != null && _listening && me == _line) {
+      try {
+        final over = Completer<void>();
+        final sub = server.live(box).listen((l) {
+          if (me != _line) return;
+          wait = 2;
+          if (!online) {
+            online = true;
+            notifyListeners();
+          }
+          if (l.isNotEmpty) (auto ? syncNow() : checkInvite()).ignore();
+        }, onError: (_) => over.isCompleted ? null : over.complete(), onDone: () => over.isCompleted ? null : over.complete(), cancelOnError: true);
+        // Hanging up must really close the connection, not leave it to time out.
+        _hangUp = () {
+          sub.cancel().ignore();
+          if (!over.isCompleted) over.complete();
+        };
+        await over.future;
+      } catch (_) {/* try again below */}
+      if (me != _line) return;
+      if (online) {
+        online = false;
+        notifyListeners();
+      }
+      await Future<void>.delayed(Duration(seconds: wait));
+      wait = wait >= 30 ? 60 : wait * 2;
+    }
+  }
+
+  // ---------- connecting by link ----------
+  J _hello(List<int> pub) => {'v': 1, 'n': name, 'm': mode, 'p': b64u(pub)};
+  bool get inviting => _d['invite'] != null && !paired;
+
+  /// A link the partner can tap, wherever they are. The same one is given
+  /// until it is used, replaced, or too old.
+  Future<String> inviteLink({bool fresh = false}) async {
+    var v = map('invite');
+    final now = clockNow().millisecondsSinceEpoch;
+    if (v.isEmpty || fresh || now - (v['at'] as int) > 6 * 86400000) {
+      if (v.isNotEmpty) await cancelInvite();
+      v = {'s': b64u(randomBytes(16)), 'k': b64u(randomBytes(32)), 'at': now};
+    }
+    if (v['up'] != true) {
+      final i = await Invite.of(unb64u(v['s']));
+      await _net(() async => server.push(i.boxA, await i.lock(_hello(await Invite.publicOf(unb64u(v['k']))), 'A'), quiet: true));
+      await put({'invite': {...v, 'up': true}});
+    }
+    return '${server.base}/j#${v['s']}';
+  }
+
+  Future<void> cancelInvite() async {
+    final v = map('invite');
+    await put({'invite': null});
+    if (v.isEmpty) return;
+    try {
+      final box = (await Invite.of(unb64u(v['s']))).boxA;
+      for (final (id, _) in await server.pull(box)) {
+        await server.ack(box, id);
+      }
+    } catch (_) {/* it disappears by itself after 7 days */}
+  }
+
+  Future<T> _net<T>(Future<T> Function() f) async {
+    try {
+      return await f();
+    } on ServerError catch (e) {
+      throw LinkProblem(e.status == 402 ? 'premium' : 'offline');
+    }
+  }
+
+  static String? inviteIn(String text) => RegExp(r'(?:humdono://j/?\?d=|/j/?#)([\w-]{22})(?![\w-])').firstMatch(text)?[1];
+
+  /// Who sent this invitation. Nothing changes yet.
+  Future<J> readInvite(String secret) async {
+    if (!server.on) throw LinkProblem('bad');
+    if (map('invite')['s'] == secret) throw LinkProblem('self');
+    final Invite i;
+    try {
+      i = await Invite.of(unb64u(secret));
+    } catch (_) {
+      throw LinkProblem('bad');
+    }
+    if (map('join') case {'s': final s, 'them': final Map them} when s == secret) return them.cast<String, dynamic>();
+    final got = await _net(() => server.pull(i.boxA));
+    if (got.isEmpty) throw LinkProblem('used');
+    try {
+      return await i.open(got.last.$2, 'A');
+    } catch (_) {
+      throw LinkProblem('bad');
+    }
+  }
+
+  Future<void> acceptInvite(String secret) async {
+    final them = await readInvite(secret), i = await Invite.of(unb64u(secret));
+    // Our answer may arrive although we never hear that it did. Trying again
+    // must then give the same answer, or the two phones end up with two keys.
+    if (map('join')['s'] != secret) await _quiet({'join': {'s': secret, 'k': b64u(randomBytes(32)), 'them': them}});
+    final k = unb64u(map('join')['k']);
+    final root = await i.root(private: k, theirs: unb64u(them['p']), side: 'B');
+    await _net(() async => server.push(i.boxB, await i.lock(_hello(await Invite.publicOf(k)), 'B')));
+    // Used up: from now on nobody else can answer this link.
+    final got = await server.pull(i.boxA).catchError((_) => <(int, Uint8List)>[]);
+    if (got.isNotEmpty) await server.ack(i.boxA, got.last.$1).catchError((_) {});
+    if (inviting) cancelInvite().ignore();
+    await _paired(root, 'B', them, await safetyCode(root));
+  }
+
+  /// Has the partner opened the link? True once they have.
+  Future<bool> checkInvite() async {
+    final v = map('invite');
+    if (v.isEmpty || !server.on) return false;
+    final i = await Invite.of(unb64u(v['s']));
+    try {
+      for (final (_, m) in await server.pull(i.boxB)) {
+        final J them;
+        final List<int> root;
+        try {
+          them = await i.open(m, 'B');
+          root = await i.root(private: unb64u(v['k']), theirs: unb64u(them['p']), side: 'A');
+        } catch (_) {
+          continue;
+        }
+        final code = await safetyCode(root);
+        if (map('invite')['s'] != v['s']) return false; // answered twice, or withdrawn meanwhile
+        await _paired(root, 'A', them, code);
+        for (final box in [i.boxA, i.boxB]) {
+          server.pull(box).then((l) => l.isEmpty ? null : server.ack(box, l.last.$1)).ignore();
+        }
+        return true;
+      }
+    } on ServerError catch (_) {}
+    return false;
+  }
+
+  /// Set when a connection was just made, for the screen that says so.
+  bool justPaired = false;
+  Future<void> _paired(List<int> root, String side, J them, String code) async {
+    justPaired = true;
+    await put({
+      ..._cut, 'invite': null, 'join': null, 'link': null,
+      'pair': {'s': b64u(root), 'side': side, 'v': 2, 'seen': 0, 'since': today, 'sat': clockNow().millisecondsSinceEpoch, 'code': code},
+      'peer': {'n': them['n'], 'm': them['m']},
+      if (premium) 'settings': {...map('settings'), 'autoSync': true},
+      if ((profile['partner'] as String? ?? '').isEmpty) 'profile': {...profile, 'partner': them['n']},
+    });
+    if (auto) syncNow().ignore();
   }
 
   /// Any text that has one of our links in it. Returns 'pair' or 'update'.
@@ -572,11 +832,11 @@ class AppState extends ChangeNotifier {
     final known = {for (final x in list('thanks')) x['id']};
     final fresh = [for (final x in s['thanks'] as List? ?? const []) if (!known.contains(x['id'])) {...(x as Map).cast<String, dynamic>(), 'out': false}];
     final back = {for (final b in s['lb'] as List? ?? const []) (b as List)[0]: b};
-    final have = {for (final x in list('love')) x['id']};
+    final have = {for (final x in allLove) x['id']}, now = clockNow().millisecondsSinceEpoch;
     final gone = {...List<String>.from(map('lovegone')['v'] ?? const [])};
     final love = [
       for (final x in list('love')) x['out'] == true && back.containsKey(x['id']) ? {...x, 'ok': true, 'r': ?back[x['id']]![1], 'u': ?back[x['id']]![2]} : x,
-      for (final x in s['love'] as List? ?? const []) if (!have.contains(x['id']) && !gone.contains(x['id'])) {...(x as Map).cast<String, dynamic>(), 'out': false},
+      for (final x in s['love'] as List? ?? const []) if (!have.contains(x['id']) && !gone.contains(x['id'])) {...(x as Map).cast<String, dynamic>(), 'at': (x['at'] as int? ?? now).clamp(0, now), 'got': now, 'out': false},
     ];
     final theirs = (s['premium'] as Map?)?.cast<String, dynamic>();
     final takePremium = theirs != null && (theirs['until'] as int) > premiumUntil;
@@ -616,20 +876,75 @@ class AppState extends ChangeNotifier {
   bool choreDone(J c) => c['done'] == today;
   List<J> get shopping => list('shop').where((c) => c['gone'] != true).toList()..sort((a, b) => (a['got'] == true ? 1 : 0) != (b['got'] == true ? 1 : 0) ? (a['got'] == true ? 1 : -1) : (a['title'] as String).compareTo(b['title']));
   List<J> get chores => list('chores').where((c) => c['gone'] != true).toList()..sort((a, b) => (a['title'] as String).compareTo(b['title']));
-  Future<void> thank(String text) => put({'thanks': [...list('thanks'), {'id': hex(randomBytes(8)), 'd': today, 'x': text, 'out': true}]});
+  Future<void> thank(String text) => put({'thanks': [...list('thanks'), {'id': hex(randomBytes(8)), 'd': today, 'at': clockNow().millisecondsSinceEpoch, 'x': text, 'out': true}]});
 
   // ---------- love ----------
   /// Sends one small thing. Kinds: touch, note, poem, coupon, letter.
   /// [open] seals a letter until a day, [when] labels it "open when…".
   /// [extra] holds a sticker id `s`, wish ids `i`, or an arrival time `eta`.
   Future<void> sendLove(String kind, String text, {String? by, int? open, String? when, J extra = const {}}) => put({
-        'love': [...list('love'), {'id': hex(randomBytes(6)), 'd': today, 'at': clockNow().millisecondsSinceEpoch, 'k': kind, 'x': text, 'by': ?by, 'op': ?open, 'w': ?when, ...extra, 'out': true}],
+        ..._archive(), 'love': [..._recent(), {'id': hex(randomBytes(6)), 'd': today, 'at': _nextAt(), 'k': kind, 'x': text, 'by': ?by, 'op': ?open, 'w': ?when, ...extra, 'out': true}],
       });
-  Future<void> editLove(String id, J change) => put({'love': [for (final x in list('love')) x['id'] == id ? {...x, ...change} : x]});
+  /// Now, but never before the message above it or the connection itself, so a
+  /// clock that was set back can neither shuffle the chat nor hold a message.
+  int _nextAt() => [clockNow().millisecondsSinceEpoch, map('pair')['sat'] as int? ?? 0, (list('love').lastOrNull?['at'] as int? ?? 0) + 1].reduce((a, b) => a > b ? a : b);
+  Future<void> editLove(String id, J change) {
+    final doc = _docOf(id);
+    return put({doc: [for (final x in list(doc)) x['id'] == id ? {...x, ...change} : x]});
+  }
+
+  // Everything is kept, but a list that is written again with every message
+  // must stay short. Old ones move into "love:0", "love:1" and so on.
+  static const _keep = 300, _chunk = 200;
+  List<String> get _oldDocs => _d.keys.where((k) => k.startsWith('love:')).toList()..sort((a, b) => int.parse(a.substring(5)) - int.parse(b.substring(5)));
+  String _docOf(String id) => list('love').any((x) => x['id'] == id) ? 'love' : _oldDocs.firstWhere((k) => list(k).any((x) => x['id'] == id), orElse: () => 'love');
+  Set<String> get _toArchive {
+    final l = list('love');
+    if (l.length < _keep + _chunk) return const {};
+    bool settled(J x) => !const {'letter', 'coupon'}.contains(x['k']) && (x['out'] == true ? x['ok'] == true || x['d'] <= today - 30 : x['seen'] != null);
+    final ids = [for (final x in l.take(l.length - _keep)) if (settled(x)) x['id'] as String];
+    return ids.length < _chunk ~/ 2 ? const {} : ids.toSet();
+  }
+
+  J _archive() {
+    final ids = _toArchive;
+    return ids.isEmpty ? {} : {'love:${_oldDocs.isEmpty ? 0 : int.parse(_oldDocs.last.substring(5)) + 1}': [for (final x in list('love')) if (ids.contains(x['id'])) x]};
+  }
+
+  List<J> _recent() {
+    final ids = _toArchive;
+    return [for (final x in list('love')) if (!ids.contains(x['id'])) x];
+  }
+
+  List<J>? _allLove, _timeline;
+  List<J> get allLove => _allLove ??= [for (final k in _oldDocs) ...list(k), ...list('love')];
+  J? loveOf(String? id) => id == null ? null : allLove.where((x) => x['id'] == id).firstOrNull;
+
+  /// Everything the two have said to each other, oldest first: messages,
+  /// GIFs, requests, thanks, and the answers to the daily question.
+  List<J> get timeline => _timeline ??= () {
+        int noon(int d) => atTime(d, 720).millisecondsSinceEpoch;
+        final all = [
+          for (final x in allLove) if (x['k'] != 'way' || x['x'] != null) x,
+          for (final t in list('thanks')) {...t, 'k': 'thanks', 'at': t['at'] ?? noon(t['d']), 'ok': true},
+          for (final (doc, out) in const [('answers', true), ('panswers', false)])
+            for (final e in map(doc).entries)
+              {...(e.value as Map).cast<String, dynamic>(), 'k': 'answer', 'id': '$doc${e.key}', 'd': int.parse(e.key), 'at': e.value['at'] ?? noon(int.parse(e.key)), 'out': out, 'ok': true, if (!out && answerOn(int.parse(e.key)) == null) 'hide': true},
+        ];
+        // Two with the same time stay in the order they came.
+        final at = [for (var i = 0; i < all.length; i++) i]..sort((a, b) => all[a]['at'] == all[b]['at'] ? a - b : (all[a]['at'] as int) - (all[b]['at'] as int));
+        return [for (final i in at) all[i]];
+      }();
+
+  /// Everything on the chat screen counts as read once it is looked at.
+  Future<void> markSeen() async {
+    final ids = {for (final x in newLove) if (x['k'] != 'letter') x['id']}; // a letter is opened by hand
+    if (ids.isNotEmpty) await put({'love': [for (final x in list('love')) ids.contains(x['id']) ? {...x, 'seen': today} : x]});
+  }
   /// Removed ids are remembered, or a repeated link would bring them back.
   Future<void> dropLove(String id) => put({
-        'love': list('love').where((x) => x['id'] != id).toList(),
-        'lovegone': {'v': [...(map('lovegone')['v'] as List? ?? const []), id].reversed.take(60).toList().reversed.toList()},
+        _docOf(id): list(_docOf(id)).where((x) => x['id'] != id).toList(),
+        'lovegone': {'v': [...(map('lovegone')['v'] as List? ?? const []), id].reversed.take(400).toList().reversed.toList()},
       });
   Future<void> reactLove(String id, String r) => editLove(id, {'r': r, 'rat': clockNow().millisecondsSinceEpoch});
   Future<void> useCoupon(String id) => editLove(id, {'u': today, 'rat': clockNow().millisecondsSinceEpoch});
@@ -645,7 +960,7 @@ class AppState extends ChangeNotifier {
 
   /// Things the partner asked for that are still to be brought.
   List<J> get toBring => [for (final x in list('love')) if (x['out'] == false && x['k'] == 'bring' && x['d'] >= today - 1 && !const {'got', 'no'}.contains(x['r'])) x];
-  bool get sentLoveToday => list('love').any((x) => x['out'] == true && x['d'] == today);
+  bool get sentLoveToday => allLove.any((x) => x['out'] == true && x['d'] == today);
 
   // ---------- backup ----------
   bool get hasVault => _d['vault'] != null;
@@ -696,11 +1011,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> eraseAll() async {
     _t?.cancel();
+    _allLove = _timeline = null;
     _d.clear();
     server.token = null;
     await store.wipe();
     await notify.replaceAll(const []);
     await _watch.set();
+    _relive().ignore();
     notifyListeners();
   }
 }
