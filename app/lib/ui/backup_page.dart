@@ -54,7 +54,7 @@ class _BackupPageState extends State<BackupPage> {
     final a = context.app, cloud = a.map('cloud'), last = a.map('ui')['backup'] as int?;
     return SubPage(a.tr('Backup', 'Backup'), [
       if (!a.hasVault) ...[
-        Text(a.tr('Phone kho jaye to data bhi chala jaata hai. Ek password banao, isse backup lock hoga.', 'If you lose your phone, you lose your data. Set a password and your backup will be locked with it.')),
+        Text(a.tr('Phone kho jaye to chat, photo aur baaki sab bhi chala jaata hai. Ek password banao, isse backup lock hoga.', 'If you lose your phone, your chats, photos and everything else go with it. Set a password and your backup will be locked with it.')),
         const SizedBox(height: 14),
         TextField(controller: pw, obscureText: true, decoration: InputDecoration(labelText: a.tr('Backup password', 'Backup password'))),
         const SizedBox(height: 10),
@@ -114,7 +114,7 @@ class _BackupPageState extends State<BackupPage> {
               leading: Icon(cloud['err'] == null ? Icons.cloud_done_outlined : Icons.cloud_off_outlined),
               title: Text(cloud['err'] == 'full' ? a.tr('Photo ki jagah bhar gayi. Message sab safe hain.', 'No room for more photos. All messages are safe.') : cloud['err'] == '402' ? a.tr('Premium khatam, naya backup nahi ja raha', 'Premium has ended, so new backups are not going up') : cloud['err'] != null ? a.tr('Pichhla backup nahi ja paaya', 'The last backup did not go through') : a.tr('Server par safe hai', 'Safe on the server')),
               subtitle: cloud['at'] == null ? null : Text(a.tr('Pichhla: ${_when(cloud['at'])}', 'Last: ${_when(cloud['at'])}')),
-              trailing: TextButton(onPressed: () => _online(a.cloudBackup, a.tr('Cloud backup ho gaya.', 'Cloud backup done.')), child: Text(a.tr('Abhi karo', 'Back up now'))),
+              trailing: IconButton(tooltip: a.tr('Abhi backup karo', 'Back up now'), icon: const Icon(Icons.sync), onPressed: () => _online(a.cloudBackup, a.tr('Cloud backup ho gaya.', 'Cloud backup done.'))),
             ),
             if (cloud.isNotEmpty) ...[
               ListTile(title: Text(groupCode(cloud['id'])), subtitle: Text(a.tr('Backup ID. Naye phone par iski zaroorat hogi, likh lo.', 'Backup ID. You will need this on a new phone, so write it down.')), trailing: const Icon(Icons.copy), onTap: () => Clipboard.setData(ClipboardData(text: groupCode(cloud['id'])))),

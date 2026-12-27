@@ -32,6 +32,8 @@ dependencies:
   cross_file: ^0.3.5+5
   image: ^4.15.1
   image_picker: ^1.2.4
+  image_picker_android: ^0.8.13+26
+  image_picker_platform_interface: ^2.11.2
   path_provider: ^2.1.7
 
 dev_dependencies:

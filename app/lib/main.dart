@@ -1,3 +1,5 @@
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +18,8 @@ import 'ui/wish_page.dart' show PhotoCredit;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The phone's own photo picker: the app sees only what is chosen.
+  if (ImagePickerPlatform.instance case final ImagePickerAndroid p) p.useAndroidPhotoPicker = true;
   await PhotoCredit.load();
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(['Noto Color Emoji'], 'The GIF stickers show emoji from Noto Color Emoji, Copyright Google Inc., SIL Open Font License 1.1.');

@@ -255,6 +255,15 @@ void main() {
     await done(t, a);
   });
 
+  testWidgets('3D: a phone it once brought down gets the flat heart, others the scene', (t) async {
+    final a = await make(mode: 'wife');
+    await a.put({'gl': {'d': a.today - 1}});
+    await show(t, a, const GiftScene('heart', still: true));
+    expect(find.byIcon(Icons.favorite), findsOneWidget);
+    expect(a.map('gl')['d'], a.today - 1);
+    await done(t, a);
+  });
+
   testWidgets('this or that: my pick stays hidden until theirs', (t) async {
     final a = await make(mode: 'wife');
     await a.put({

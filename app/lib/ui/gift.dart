@@ -1,4 +1,3 @@
-import 'dart:developer' show Timeline;
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
@@ -27,7 +26,8 @@ class GiftScene extends StatefulWidget {
 
 class _GiftSceneState extends State<GiftScene> with SingleTickerProviderStateMixin {
   static ui.FragmentProgram? _program;
-  static bool _broken = false, _trying = false;
+  static final _stills = <String, ui.Image>{}; // one picture of each, however often it is in the chat
+  static bool _broken = false, _used = false;
   ui.FragmentShader? shader;
   late final Ticker ticker = createTicker((d) {
     time.value = before + d.inMicroseconds / 1e6;
@@ -35,7 +35,6 @@ class _GiftSceneState extends State<GiftScene> with SingleTickerProviderStateMix
     if (d.inSeconds > 90) _rest();
   });
   double before = 0;
-  int drawn = 0;
   void _rest() {
     before = time.value;
     ticker.stop();
@@ -68,32 +67,36 @@ class _GiftSceneState extends State<GiftScene> with SingleTickerProviderStateMix
     _load().ignore();
   }
 
+  /// Some phones have a graphics driver that brings the whole app down. The
+  /// first scene of a run is noted, and the note goes when the app is left in
+  /// the normal way. A note still there at the next start means that it was
+  /// not: then a flat heart for a month.
+  static Future<bool> _safe(AppState a) async {
+    if (_used) return true;
+    final g = a.map('gl');
+    if (g['d'] is int && a.today - (g['d'] as int) < 30) return false;
+    _used = true;
+    await a.put({'gl': {'d': a.today}});
+    late final AppLifecycleListener l;
+    l = AppLifecycleListener(onHide: () {
+      a.put({'gl': null}).ignore();
+      l.dispose();
+    });
+    return true;
+  }
+
   Future<void> _load() async {
-    final a = context.appNow;
-    // Some phones have a graphics driver that brings the whole app down. The
-    // very first picture is noted before and after: if the app was gone in
-    // between, that phone gets the flat heart from then on.
-    if (_broken || a.map('gl')['v'] == 'try' && !_trying) {
-      _broken = true;
-      return;
-    }
-    if (a.map('gl')['v'] == null) {
-      _trying = true;
-      await a.put({'gl': {'v': 'try'}});
-      late final TimingsCallback seen;
-      SchedulerBinding.instance.addTimingsCallback(seen = (l) {
-        if (drawn == 0 || l.last.timestampInMicroseconds(ui.FramePhase.buildStart) < drawn) return;
-        SchedulerBinding.instance.removeTimingsCallback(seen);
-        a.put({'gl': {'v': 'ok'}}).ignore();
-      });
-    }
+    if (_broken) return;
     try {
+      if (!await _safe(context.appNow)) {
+        _broken = true;
+        return;
+      }
       _program ??= await ui.FragmentProgram.fromAsset('shaders/gift.frag');
     } catch (e) {
       debugPrint('no 3D here: $e');
       _broken = true;
     }
-    drawn = Timeline.now;
     if (!mounted) return;
     setState(() => shader = _program?.fragmentShader());
     if (shader != null && !widget.still && !GiftScene.frozen && !MediaQuery.disableAnimationsOf(context)) ticker.start();
@@ -111,10 +114,22 @@ class _GiftSceneState extends State<GiftScene> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     if (shader == null) return const ColoredBox(color: Color(0xFF2A1230), child: Center(child: Icon(Icons.favorite, color: Color(0xFFE0507A), size: 90)));
-    final scene = RepaintBoundary(child: CustomPaint(painter: _GiftPainter(shader!, time, widget.kind, turn, widget.still ? 250 : dots), size: Size.infinite));
-    if (widget.still) return scene;
-    return GestureDetector(onPanUpdate: _touch, child: scene);
+    if (widget.still) return RawImage(image: _stills[widget.kind] ??= _draw(shader!, widget.kind, 420, 460, 0, Offset.zero), fit: BoxFit.cover, width: double.infinity, height: double.infinity);
+    return GestureDetector(onPanUpdate: _touch, child: RepaintBoundary(child: CustomPaint(painter: _GiftPainter(shader!, time, widget.kind, turn, dots), size: Size.infinite)));
   }
+}
+
+/// Drawn small and stretched: a quarter of the dots, and nobody sees it.
+ui.Image _draw(ui.FragmentShader shader, String kind, int w, int h, double time, Offset turn) {
+  final i = gifts.keys.toList().indexOf(kind);
+  for (final (n, v) in [w.toDouble(), h.toDouble(), time + 1.1, (i < 0 ? 0 : i).toDouble(), turn.dx, turn.dy, ..._tints[kind] ?? _tints['heart']!].indexed) {
+    shader.setFloat(n, v);
+  }
+  final r = ui.PictureRecorder();
+  Canvas(r).drawRect(Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), Paint()..shader = shader);
+  final p = r.endRecording(), img = p.toImageSync(w, h);
+  p.dispose();
+  return img;
 }
 
 class _GiftPainter extends CustomPainter {
@@ -127,17 +142,9 @@ class _GiftPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size s) {
     if (s.isEmpty) return;
-    final k = dots / s.shortestSide, w = (s.width * k).ceil(), h = (s.height * k).ceil();
-    final i = gifts.keys.toList().indexOf(kind);
-    for (final (n, v) in [w.toDouble(), h.toDouble(), time.value + 1.1, (i < 0 ? 0 : i).toDouble(), turn.dx, turn.dy, ..._tints[kind] ?? _tints['heart']!].indexed) {
-      shader.setFloat(n, v);
-    }
-    final r = ui.PictureRecorder();
-    Canvas(r).drawRect(Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), Paint()..shader = shader);
-    final p = r.endRecording(), img = p.toImageSync(w, h);
-    canvas.drawImageRect(img, Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), Offset.zero & s, Paint()..filterQuality = FilterQuality.medium);
+    final k = dots / s.shortestSide, w = (s.width * k).ceil(), h = (s.height * k).ceil(), img = _draw(shader, kind, w, h, time.value, turn);
+    canvas.drawImageRect(img, Rect.fromLTWH(0, 0, w.toDouble(), h.toDouble()), Offset.zero & s, Paint()..filterQuality = FilterQuality.low);
     img.dispose();
-    p.dispose();
   }
 
   @override
