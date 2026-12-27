@@ -48,6 +48,14 @@ sudo ./deploy/humdono.sh cron
 
 Aakhri 14 backup `deploy/backups/` me rehte hain. Ye usi server par hain, isliye kabhi kabhi ek copy bahar bhi rakho.
 
+## 6. App website se download karwana
+
+Admin → **App download** → Upload APK → **Put on website**. Phir `https://humdono.equzex.com` par button aa jaata hai.
+
+- Server file ko khud jaanchta hai: Humdono ka release build ho, `ANDROID_CERT` wali key se sign ho, aur raste me badla na ho. Warna file nahi leta. Key badle to pehle `ANDROID_CERT` me nayi key jodo.
+- File 1 MB ke tukdon me jaati hai, isliye Nginx ya Cloudflare ki limit badalni nahi padti.
+- Teen version rehte hain. APK roz ke backup me nahi jaati, warna backup bahut bada ho jaata.
+
 ## Baaki kaam
 
 | Kaam | Command |

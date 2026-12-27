@@ -91,7 +91,7 @@ web_off() {
 backup() {
   load; mkdir -p backups; chmod 700 backups
   local f; f=backups/humdono-$(date +%Y%m%d-%H%M%S).gz
-  (umask 077; dc exec -T mongo sh -c 'exec mongodump --quiet --host 127.0.0.1 -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --db humdono --archive --gzip' > "$f.part")
+  (umask 077; dc exec -T mongo sh -c 'exec mongodump --quiet --host 127.0.0.1 -u "$MONGO_INITDB_ROOT_USERNAME" -p "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --db humdono --excludeCollection apks --excludeCollection apkparts --archive --gzip' > "$f.part")
   [ -s "$f.part" ] || die "the backup came out empty"
   mv "$f.part" "$f"; echo "$PWD/$f ($(du -h "$f" | cut -f1))"
   ls -1t backups/humdono-*.gz | tail -n +15 | xargs -r rm -- # keep the last 14

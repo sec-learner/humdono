@@ -1,7 +1,9 @@
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { randomBytes, randomInt } from 'node:crypto';
 import { KINDS, validate, publishProblems } from './schema.js';
+import { inspect, ApkError } from './apk.js';
+import { landing } from './site.js';
 import { BULK_KINDS, template, readRows, learn } from './bulk.js';
 import { sha, now, addUser, hashPassword, checkPassword, buildBundle, putItem, restoreItems, newTotp, totpCheck, KIND_LIST } from './db.js';
 
@@ -9,6 +11,9 @@ const DAY = 864e5, HOUR = 36e5;
 const RELAY_TTL = 7 * DAY, RELAY_MAX = 60, RELAY_SIZE = 64 * 1024, BACKUP_SIZE = 4 * 1024 * 1024;
 // A chat photo waits here, locked, until the other phone has taken it.
 const BLOB_SIZE = 3 * 1024 * 1024, BLOB_TTL = 30 * DAY, PARTS_TOTAL = 400 * 1024 * 1024;
+// The app file is kept in small pieces, so neither memory nor Nginx's upload
+// limit has to grow for it.
+const APK_PIECE = 1024 * 1024, APK_MAX = 250e6, APK_KEEP = 3, APK_STREAMS = 100;
 const RANK = { viewer: 0, editor: 1, owner: 2 };
 const EVENTS = { open: /^all$/, active_week: /^\d{4}-W\d{2}\|\d{1,3}$/, nudge_sent: /^[a-z0-9-]{1,40}$/, nudge_open: /^[a-z0-9-]{1,40}$/, task_done: /^[a-z0-9-]{1,40}$/ };
 
@@ -34,6 +39,8 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     '/admin/admin.js': ['text/javascript', file('admin.js')], '/admin/admin.css': ['text/css', file('admin.css')],
     '/site.css': ['text/css', file('site.css')], '/open.js': ['text/javascript', file('open.js')],
   };
+  const TYPES = { webp: 'image/webp', woff2: 'font/woff2' };
+  for (const n of readdirSync(new URL('../admin/site/', import.meta.url))) statics[`/site/${n}`] = [TYPES[n.split('.').pop()], file(`site/${n}`), 'public, max-age=86400'];
   const adminHtml = file('index.html');
   const audit = async (who, action, detail = '') => db.audit.insertOne({ _id: await db.next('audit'), at: now(), who, action, detail });
   const rows = (list, key = 'id') => list.map(({ _id, ...r }) => ({ [key]: _id, ...r }));
@@ -41,8 +48,10 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
   const setPub = (id, bundle) => { const b = JSON.parse(bundle); pub = { id, b, json: JSON.stringify({ version: id, ...b }) }; };
   const newest = await db.versions.findOne({}, { sort: { _id: -1 } }); setPub(newest._id, newest.bundle);
   const published = () => pub;
+  const dropApks = async (q) => { const ids = (await db.apks.find(q, { projection: { _id: 1 } }).toArray()).map((x) => x._id); if (ids.length) { await db.apks.deleteMany({ _id: { $in: ids } }); await db.apkparts.deleteMany({ apk: { $in: ids } }); } return ids.length; };
   const sweep = () => Promise.all([
     db.relay.deleteMany({ at: { $lt: now() - RELAY_TTL } }), db.blobs.deleteMany({ at: { $lt: now() - BLOB_TTL } }), db.sessions.deleteMany({ expires_at: { $lt: now() } }), db.phones.deleteMany({ at: { $lt: now() - 90 * DAY } }), db.premium.deleteMany({ expires_at: { $lt: now() - 30 * DAY } }),
+    dropApks({ ready: 0, at: { $lt: now() - 6 * HOUR } }),
   ]).catch((e) => console.error('sweep', e.message));
   await sweep(); const timer = setInterval(sweep, HOUR); timer.unref();
 
@@ -229,20 +238,53 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
   });
 
   // ---------- public pages ----------
-  const page = (c, title, body, script = '') => {
-    c.res.setHeader('content-type', 'text/html; charset=utf-8');
-    c.res.end(`<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><link rel="stylesheet" href="/site.css"><main>${body}</main>${script}</html>`);
+  const html = (c, { title, lang = 'en', head = '', cls = '', body }) => {
+    c.res.setHeader('content-type', 'text/html; charset=utf-8'); c.res.setHeader('cache-control', 'no-cache');
+    c.res.end(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><link rel="stylesheet" href="/site.css">${head}<body${cls && ` class="${cls}"`}>${body}</html>`);
   };
+  const page = (c, title, body, script = '') => html(c, { title, body: `<main class="text"><a class="brand" href="/">Humdono</a>${body}</main>${script}` });
   for (const id of ['privacy', 'terms', 'delete-data']) on('GET', `/${id}`, (c) => {
     const p = published().b.page.find((x) => x.id === id);
-    const part = (l) => `<section lang="${l === 'hi' ? 'hi' : 'hi-Latn'}"><h1>${esc(p.title[l])}</h1>${p.body[l].split(/\n\n+/).map((s) => `<p>${esc(s).replace(/\n/g, '<br>')}</p>`).join('')}</section>`;
-    page(c, p.title.hg, part('hg') + '<hr>' + part('hi'));
+    const part = (l) => `<section lang="${l === 'hi' ? 'hi' : 'hi-Latn'}"><h1>${esc(p.title[l])}</h1>${p.body[l].split(/\n\n+/).map((s) => { const [, top, rest] = /^([^\n.।]{2,60})\n([^]+)$/.exec(s) ?? [, '', s]; return `${top && `<h2>${esc(top)}</h2>`}<p>${esc(rest).replace(/\n/g, '<br>')}</p>`; }).join('')}</section>`;
+    page(c, p.title.hg, part('hg') + '<hr>' + part('hi') + '<p><a href="/">Humdono home page</a></p>');
   });
-  on('GET', '/', (c) => page(c, 'Humdono', `<h1>Humdono</h1><p>One small thing every day, for each other.</p><nav><a href="/privacy">Privacy</a> <a href="/terms">Terms</a> <a href="/delete-data">Delete data</a></nav>`));
+  const apkLive = async () => { const id = (await db.counters.findOne({ _id: 'apk' }))?.live; return id ? db.apks.findOne({ _id: id, ready: 1 }) : null; };
+  const apkName = (a) => `humdono-${a.version}.apk`;
+  for (const [path, hinglish] of [['/', false], ['/hinglish', true]]) on('GET', path, async (c) => { const a = await apkLive(); html(c, landing(hinglish, a && { ...a, href: `/download/${apkName(a)}` })); });
+
+  let streams = 0;
+  on('GET', '/download/:file', async (c) => {
+    limit(`apk:${c.ip}`, 300, HOUR);
+    const a = await apkLive(); if (!a) { c.res.writeHead(302, { location: '/' }).end(); return; }
+    // An old link leads to the newest version.
+    if (c.p.file !== apkName(a)) { c.res.writeHead(302, { location: `/download/${apkName(a)}`, 'cache-control': 'no-store' }).end(); return; }
+    const { res, req } = c, tag = `"${a.sha256}"`; let from = 0, to = a.size - 1;
+    for (const [k, v] of Object.entries({ 'content-type': 'application/vnd.android.package-archive', 'content-disposition': `attachment; filename="${apkName(a)}"`, 'cache-control': 'no-cache', 'accept-ranges': 'bytes', etag: tag })) res.setHeader(k, v);
+    if (req.headers['if-none-match']?.replace(/^W\//, '') === tag) { res.writeHead(304).end(); return; }
+    // A phone that lost its connection asks only for the rest.
+    const r = /^bytes=(\d{0,12})-(\d{0,12})$/.exec(req.headers.range ?? '');
+    if (r && (r[1] || r[2]) && (!req.headers['if-range'] || req.headers['if-range'] === tag)) {
+      if (r[1]) { from = Number(r[1]); if (r[2]) to = Math.min(to, Number(r[2])); } else from = Math.max(0, a.size - Number(r[2]));
+      if (from > to) { res.writeHead(416, { 'content-range': `bytes */${a.size}` }).end(); return; }
+      res.statusCode = 206; res.setHeader('content-range', `bytes ${from}-${to}/${a.size}`);
+    }
+    if (req.method !== 'HEAD' && streams >= APK_STREAMS) { for (const k of res.getHeaderNames()) if (/^(content-|etag|accept)/.test(k) && k !== 'content-security-policy') res.removeHeader(k); throw new Http(503, 'Many people are downloading right now. Please try again in a few minutes.'); }
+    res.setHeader('content-length', to - from + 1);
+    if (req.method === 'HEAD') { res.end(); return; }
+    streams++; res.setTimeout(90e3, () => res.destroy());
+    try {
+      if (!from) await db.apks.updateOne({ _id: a._id }, { $inc: { downloads: 1 } });
+      for (let n = Math.floor(from / APK_PIECE); n * APK_PIECE <= to && !res.destroyed; n++) {
+        const p = await db.apkparts.findOne({ apk: a._id, n }); if (!p) return void res.destroy();
+        if (!res.write(p.body.subarray(Math.max(0, from - n * APK_PIECE), to + 1 - n * APK_PIECE))) await new Promise((ok) => { const go = () => { res.off('drain', go); res.off('close', go); ok(); }; res.on('drain', go); res.on('close', go); if (res.destroyed) go(); });
+      }
+      res.end();
+    } finally { streams--; }
+  });
   // The locked update sits after "#", which browsers never send to a server.
   on('GET', '/u', (c) => page(c, 'Humdono update', `<h1>An update from your partner</h1><p>It is locked. Only the Humdono app on your phone can open it.</p><p><a class="btn" id="go" href="#">Open in the app</a></p>`, '<script src="/open.js"></script>'));
   // An invitation. The secret sits after "#", so it stays on the two phones.
-  on('GET', '/j', (c) => page(c, 'Humdono invitation', `<h1>Your partner is inviting you</h1><p>Open this in the Humdono app and you two are connected.</p><p><a class="btn" id="go" href="#">Open in Humdono</a></p><p>Nothing happened? Install Humdono first, then come back and tap this button again.</p>`, '<script src="/open.js"></script>'));
+  on('GET', '/j', (c) => page(c, 'Humdono invitation', `<h1>Your partner is inviting you</h1><p>Open this in the Humdono app and you two are connected.</p><p><a class="btn" id="go" href="#">Open in Humdono</a></p><p>Nothing happened? <a href="/#download" target="_blank" rel="noopener">Install Humdono first</a>, then come back and tap this button again.</p>`, '<script src="/open.js"></script>'));
   // Lets Android open our links straight in the app, without a browser in between.
   if (androidCert) on('GET', '/.well-known/assetlinks.json', () => [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'app.humdono.care', sha256_cert_fingerprints: androidCert.split(',').map((x) => x.trim()) } }]);
   on('GET', '/admin', (c) => { c.res.setHeader('content-type', 'text/html; charset=utf-8'); c.res.end(adminHtml); });
@@ -454,13 +496,60 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     if (!b.active) await db.sessions.deleteMany({ user_id: id });
     await audit(c.user.email, 'team member changed', `${u.email}: ${b.role}${b.active ? '' : ', blocked'}`); return { ok: true };
   }, 'owner');
+  // ---------- the app file on the website ----------
+  const apkId = (c) => { need(/^[a-f0-9]{24}$/.test(c.p.id), 400, 'Invalid file'); return c.p.id; };
+  const apkRow = (a, live) => ({ id: a._id, version: a.version, code: a.code, size: a.size, sha256: a.sha256, at: a.at, by: a.by, downloads: a.downloads ?? 0, live: a._id === live });
+  on('GET', `${A}/apk`, async () => { const live = (await apkLive())?._id; return { list: (await db.apks.find({ ready: 1 }).sort({ at: -1 }).toArray()).map((a) => apkRow(a, live)), piece: APK_PIECE, max: APK_MAX, keep: APK_KEEP }; }, 'owner');
+  on('POST', `${A}/apk`, async (c) => {
+    limit(`apkup:${c.user.id}`, 30, HOUR); const { size } = await json(c);
+    need(Number.isInteger(size) && size > 0, 400, 'This file is empty'); need(size <= APK_MAX, 413, `This file is too big. The limit is ${APK_MAX / 1e6} MB.`);
+    need(androidCert, 409, 'The server does not know the key of the app (ANDROID_CERT), so it cannot check the file.');
+    await dropApks({ ready: 0, by: c.user.email }); const id = randomBytes(12).toString('hex');
+    await db.apks.insertOne({ _id: id, ready: 0, size, by: c.user.email, at: now() }); return { id };
+  }, 'owner');
+  on('PUT', `${A}/apk/:id/:n`, async (c) => {
+    const a = await db.apks.findOne({ _id: apkId(c), ready: 0, by: c.user.email }), n = Number(c.p.n); need(a, 404, 'This upload has ended. Please start again.');
+    need(/^\d{1,4}$/.test(c.p.n) && n * APK_PIECE < a.size && c.raw.length === Math.min(APK_PIECE, a.size - n * APK_PIECE), 400, 'This part of the file does not fit. Please start again.');
+    await db.apkparts.replaceOne({ apk: a._id, n }, { apk: a._id, n, body: c.raw }, { upsert: true }); return { ok: true };
+  }, 'owner', APK_PIECE);
+  on('POST', `${A}/apk/:id/finish`, async (c) => {
+    const a = await db.apks.findOne({ _id: apkId(c), ready: 0, by: c.user.email }); need(a, 404, 'This upload has ended. Please start again.');
+    need(await db.apkparts.countDocuments({ apk: a._id }) === Math.ceil(a.size / APK_PIECE), 400, 'Parts of the file are missing. Please upload it again.');
+    let last = {}; const part = async (n) => { if (last.n !== n) last = { n, body: (await db.apkparts.findOne({ apk: a._id, n })).body }; return last.body; };
+    const read = async (at, len) => {
+      if (at < 0 || len < 0 || at + len > a.size) throw new ApkError('This file is damaged. Please upload it again.');
+      const out = []; for (let p = at; p < at + len;) { const n = Math.floor(p / APK_PIECE), o = p - n * APK_PIECE, b = (await part(n)).subarray(o, o + at + len - p); out.push(b); p += b.length; } return Buffer.concat(out);
+    };
+    try {
+      const x = await inspect(read, a.size, { certs: androidCert.split(',').map((s) => s.trim().toUpperCase()), pkg: 'app.humdono.care' });
+      need(!await db.apks.findOne({ ready: 1, code: x.code }), 409, `Version ${x.version} (build ${x.code}) is already in the list. Raise the version in pubspec.yaml, or delete the old one first.`);
+      await db.apks.updateOne({ _id: a._id }, { $set: { ready: 1, downloads: 0, at: now(), ...x } });
+    } catch (e) {
+      await dropApks({ _id: a._id });
+      if (e instanceof Http) throw e; if (!(e instanceof ApkError)) console.error('apk', e.message);
+      throw new Http(422, e instanceof ApkError ? e.message : 'This file is damaged. Please upload it again.');
+    }
+    const live = (await apkLive())?._id, row = await db.apks.findOne({ _id: a._id });
+    const old = (await db.apks.find({ ready: 1, _id: { $nin: [a._id, live] } }).sort({ at: -1 }).toArray()).slice(Math.max(0, APK_KEEP - (live ? 2 : 1))); if (old.length) await dropApks({ _id: { $in: old.map((x) => x._id) } });
+    await audit(c.user.email, 'app file uploaded', `${row.version} (build ${row.code})`); return apkRow(row, live);
+  }, 'owner');
+  on('POST', `${A}/apk/:id/live`, async (c) => {
+    const a = await db.apks.findOne({ _id: apkId(c), ready: 1 }); need(a, 404, 'This version is no longer here'); const { on: show } = await json(c), live = (await apkLive())?._id;
+    need(typeof show === 'boolean', 400, 'Invalid request'); need(show || a._id === live, 409, 'This version is not on the website');
+    await db.counters.updateOne({ _id: 'apk' }, { $set: { live: show ? a._id : null } }, { upsert: true });
+    await audit(c.user.email, show ? 'app put on the website' : 'app taken off the website', `${a.version} (build ${a.code})`); return { ok: true };
+  }, 'owner');
+  on('DELETE', `${A}/apk/:id`, async (c) => {
+    const a = await db.apks.findOne({ _id: apkId(c), ready: 1 }); need(a, 404, 'This version is no longer here'); need((await apkLive())?._id !== a._id, 409, 'This version is on the website. Take it off first.');
+    await dropApks({ _id: a._id }); await audit(c.user.email, 'app file deleted', `${a.version} (build ${a.code})`); return { ok: true };
+  }, 'owner');
   on('GET', `${A}/audit`, async () => rows(await db.audit.find().sort({ _id: -1 }).limit(300).toArray()), 'owner');
 
   // ---------- plumbing ----------
   const server = createServer(async (req, res) => {
     const c = { req, res, ip: (trustProxy && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress };
     res.setHeader('x-content-type-options', 'nosniff'); res.setHeader('referrer-policy', 'no-referrer'); res.setHeader('x-frame-options', 'DENY');
-    res.setHeader('content-security-policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
+    res.setHeader('content-security-policy', "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'");
     if (secureCookie) res.setHeader('strict-transport-security', 'max-age=31536000');
     try {
       const path = new URL(req.url, 'http://x').pathname;
@@ -469,9 +558,10 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
         res.setHeader('access-control-allow-origin', '*');
         if (req.method === 'OPTIONS') { res.setHeader('access-control-allow-methods', 'GET,POST,PUT,DELETE'); res.setHeader('access-control-allow-headers', 'authorization,content-type,x-write-token,if-none-match'); return res.writeHead(204).end(); }
       }
-      if (req.method === 'GET' && Object.hasOwn(statics, path)) { res.setHeader('content-type', `${statics[path][0]}; charset=utf-8`); res.setHeader('cache-control', 'no-cache'); return res.end(statics[path][1]); }
+      const get = req.method === 'GET' || req.method === 'HEAD';
+      if (get && Object.hasOwn(statics, path)) { const [type, , keep] = statics[path]; res.setHeader('content-type', type.startsWith('text/') ? `${type}; charset=utf-8` : type); res.setHeader('cache-control', keep ?? 'no-cache'); return res.end(statics[path][1]); }
       const hits = routes.map((r) => [r, r.re.exec(path)]).filter((x) => x[1]);
-      const hit = hits.find(([r]) => r.method === req.method);
+      const hit = hits.find(([r]) => r.method === req.method || (req.method === 'HEAD' && r.method === 'GET' && !isApi && !r.role));
       need(hit, hits.length ? 405 : 404, 'Page not found');
       const [r, m] = hit; c.p = m.groups ?? {};
       if (path.startsWith(A)) {
@@ -488,7 +578,10 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     } catch (e) {
       if (!(e instanceof Http)) console.error(e);
       if (res.headersSent) return res.end();
-      res.statusCode = e instanceof Http ? e.status : 500; res.setHeader('content-type', 'application/json');
+      res.statusCode = e instanceof Http ? e.status : 500;
+      const at = req.url.split('?')[0];
+      if (req.headers.accept?.includes('text/html') && !/^\/(admin\/api|api)\//.test(at)) return page(c, 'Humdono', `<h1>${res.statusCode === 404 ? 'There is no page here' : 'That did not work'}</h1><p>${res.statusCode === 404 ? 'The address may have a typing mistake.' : esc(e instanceof Http ? e.message : 'Please try again in a while.')}</p><p><a href="/">Go to the home page</a></p>`);
+      res.setHeader('content-type', 'application/json');
       if (res.statusCode === 413) res.setHeader('connection', 'close');
       res.end(JSON.stringify({ ...(e instanceof Http && e.extra), error: e instanceof Http ? e.message : 'The server had a problem. Please try again in a while.' }));
     }

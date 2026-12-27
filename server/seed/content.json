@@ -9022,12 +9022,12 @@
   {
    "id": "delete-data",
    "title": {
-    "hg": "Data kaise mitayein",
-    "hi": "डेटा कैसे मिटाएँ"
+    "hg": "Apna data kaise mitayein",
+    "hi": "अपना डेटा कैसे मिटाएँ"
    },
    "body": {
-    "hg": "Phone ka data: Settings > Delete all data (Sab data mitao).\n\nCloud backup: Settings > Backup > Delete cloud backup (Cloud backup mitao). Phone kho gaya ho to naye phone par backup restore karke wahin se mitayein.\n\nHamare paas aapka naam ya account nahi hota, isliye hum khud aapka data dhoondh nahi sakte.",
-    "hi": "फ़ोन का डेटा: Settings > Delete all data (Sab data mitao)।\n\nक्लाउड बैकअप: सेटिंग्स > बैकअप > क्लाउड बैकअप मिटाओ। फ़ोन खो गया हो तो नए फ़ोन पर बैकअप रिस्टोर करके वहीं से मिटाएँ।\n\nहमारे पास आपका नाम या खाता नहीं होता, इसलिए हम ख़ुद आपका डेटा ढूँढ नहीं सकते।"
+    "hg": "Ye page kuch delete nahi karta. Ye sirf batata hai ki aap apna data khud kaise mita sakte ho. Doosra koi aapka data nahi mita sakta.\n\nPhone ka data\nHumdono kholo: Settings > Sab data mitao (Delete all data). Is phone se sab kuch hamesha ke liye mit jaata hai. Backup chalu ho to app cloud backup bhi mitati hai.\n\nSirf cloud backup\nUs (Hum dono) > Backup > Cloud backup mitao. Phone kho gaya ho to naye phone par backup restore karo aur wahin se mitao.\n\nServer par raste ke message\nLocked message zyada se zyada 7 din aur locked photo 30 din server par rukte hain, phir apne aap mit jaate hain.\n\nAapke partner ke phone par jo pahunch chuka hai wo unke phone par rehta hai.\n\nHamare paas aapka naam ya account nahi hota, isliye hum khud aapka data dhoondh nahi sakte.",
+    "hi": "यह पेज कुछ डिलीट नहीं करता। यह सिर्फ़ बताता है कि आप अपना डेटा ख़ुद कैसे मिटा सकते हैं। दूसरा कोई आपका डेटा नहीं मिटा सकता।\n\nफ़ोन का डेटा\nHumdono खोलें: Settings > Sab data mitao (Delete all data)। इस फ़ोन से सब कुछ हमेशा के लिए मिट जाता है। बैकअप चालू हो तो ऐप क्लाउड बैकअप भी मिटाता है।\n\nसिर्फ़ क्लाउड बैकअप\nUs (Hum dono) > Backup > Cloud backup mitao। फ़ोन खो गया हो तो नए फ़ोन पर बैकअप रिस्टोर करें और वहीं से मिटाएँ।\n\nसर्वर पर रास्ते के मैसेज\nलॉक किए हुए मैसेज ज़्यादा से ज़्यादा 7 दिन और लॉक की हुई फ़ोटो 30 दिन सर्वर पर रुकते हैं, फिर अपने आप मिट जाते हैं।\n\nआपके पार्टनर के फ़ोन पर जो पहुँच चुका है वह उनके फ़ोन पर रहता है।\n\nहमारे पास आपका नाम या खाता नहीं होता, इसलिए हम ख़ुद आपका डेटा ढूँढ नहीं सकते।"
    }
   }
  ]

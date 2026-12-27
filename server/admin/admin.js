@@ -47,7 +47,7 @@ const PAGES = {
   dashboard: ['Dashboard', dashboard], task: ['Care tasks', () => items('task')], nudge: ['Notifications and popups', () => items('nudge')],
   lesson: ['Lessons', () => items('lesson')], question: ['Daily questions', () => items('question')], idea: ['Date and gift ideas', () => items('idea')], event: ['Festivals', () => items('event')], love: ['Love messages', () => items('love')], wish: ['Food and requests', () => items('wish')], shayari: ['Shayari', () => items('shayari')], game: ['This or that', () => items('game')], phase: ['Cycle wording', () => items('phase')], page: ['Privacy and terms', () => items('page')],
   config: ['App settings', () => items('config')], publish: ['Publish', publish], feedback: ['Feedback', feedback],
-  codes: ['Premium codes', codes, 'owner'], users: ['Team', users, 'owner'], audit: ['Activity log', auditPage, 'owner'], account: ['My account', account],
+  apk: ['App download', apkPage, 'owner'], codes: ['Premium codes', codes, 'owner'], users: ['Team', users, 'owner'], audit: ['Activity log', auditPage, 'owner'], account: ['My account', account],
 };
 let main, dirty = false;
 async function route() {
@@ -248,6 +248,44 @@ async function users() {
   return [head('Team', 'Who can open this admin panel.'), h('ul', { class: 'list' }, rows.map((u) => { const s = sel(ROLES, u.role, { 'aria-label': 'Role', disabled: u.email === me.email }); const save = (active) => run(async () => { await api('PUT', '/users/' + u.id, { role: s.value, active }); toast('Updated.'); route(); });
     s.onchange = save(!!u.active); return h('li', { class: 'item' + (u.active ? '' : ' off') }, h('b', {}, u.email, !u.active && ' (blocked)'), h('div', { class: 'row' }, h('div', {}, s), u.email !== me.email && h('button', { onclick: save(!u.active) }, u.active ? 'Block access' : 'Allow access'), u.email !== me.email && !!u.twofa && h('button', { onclick: run(async () => { if (!confirm('Remove their 2-step login? Only do this if they lost their phone.')) return; await api('PUT', '/users/' + u.id, { role: s.value, active: !!u.active, reset2fa: true }); route(); }) }, 'Remove 2-step'))); })), h('p', {}, '\u00a0'),
     h('form', { class: 'card stack', onsubmit: run(async () => { await api('POST', '/users', { email: email.value, password: pw.value, role: role.value }); toast('Added to the team.'); route(); }) }, h('h2', {}, 'New member'), h('div', { class: 'two' }, field('Email', email), field('Password (12+ characters)', pw), field('Role', role)), h('div', {}, h('button', { class: 'pri' }, 'Add')))];
+}
+// ---------- the app file on the website ----------
+let uploading = false;
+async function apkPage() {
+  const d = await api('GET', '/apk'), live = d.list.find((a) => a.live), mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
+  const pick = h('input', { type: 'file', accept: '.apk', hidden: true, 'aria-label': 'APK file' }), state = h('div', { class: 'stack', role: 'status' }), btn = h('button', { class: 'pri', onclick: () => pick.click() }, 'Upload APK');
+  pick.onchange = run(async () => {
+    const f = pick.files[0]; pick.value = ''; if (!f || uploading) return;
+    if (!/\.apk$/i.test(f.name)) throw new Error('Choose the .apk file.');
+    if (f.size > d.max) throw new Error(`This file is too big. The limit is ${d.max / 1e6} MB.`);
+    const bar = h('progress', { max: f.size, value: 0, 'aria-label': 'Upload' }), text = h('p', {}, 'Starting…'); uploading = dirty = true; btn.disabled = true; state.replaceChildren(bar, text);
+    try {
+      const { id } = await api('POST', '/apk', { size: f.size });
+      for (let n = 0; n * d.piece < f.size; n++) {
+        const body = f.slice(n * d.piece, (n + 1) * d.piece);
+        for (let tries = 1; ; tries++) {
+          let r = null; try { r = await fetch(`/admin/api/apk/${id}/${n}`, { method: 'PUT', headers: { 'x-humdono': '1', 'content-type': 'application/octet-stream' }, body }); } catch { /* the line dropped */ }
+          if (r?.ok) break;
+          if ((r && r.status < 500) || tries === 5) throw new Error((await r?.json().catch(() => null))?.error || 'The connection was lost. Please upload the file again.');
+          text.textContent = 'The connection is weak. Trying again…'; await new Promise((ok) => setTimeout(ok, tries * 1500));
+        }
+        const done = Math.min(f.size, (n + 1) * d.piece); bar.value = done; text.textContent = `${mb(done)} of ${mb(f.size)}. Keep this page open.`;
+      }
+      text.textContent = 'Checking the signature and the version…'; const a = await api('POST', `/apk/${id}/finish`);
+      uploading = dirty = false; toast(`Version ${a.version} is ready. Press “Put on website” to offer it.`); if (location.hash === '#apk') await route();
+    } catch (e) { state.replaceChildren(h('p', { class: 'err', role: 'alert' }, e.message)); } finally { uploading = dirty = false; btn.disabled = false; }
+  });
+  const set = (a, on) => run(async () => {
+    if (on && live && a.code < live.code && !confirm(`Version ${a.version} is older than ${live.version}. People who already have ${live.version} cannot install it. Go on?`)) return;
+    if (!on && !confirm('Take the download off the website?')) return;
+    await api('POST', `/apk/${a.id}/live`, { on }); toast(on ? `Version ${a.version} is on the website.` : 'The website offers no download now.'); route();
+  });
+  return [head('App download', 'The app file that people get from your website.', h('button', { onclick: () => open('/', '_blank', 'noopener') }, 'Open website')),
+    h('div', { class: 'card stack' }, h('h2', {}, live ? `Version ${live.version} is on the website` : 'No download on the website yet'), h('p', { class: 'mut' }, 'Upload the new APK, then put it on the website. Only a release build signed with the Humdono key is accepted.'), pick, h('div', {}, btn), state),
+    d.list.length > 0 && h('ul', { class: 'list' }, d.list.map((a) => h('li', { class: 'item' }, h('div', { class: 'row' }, h('b', {}, `Version ${a.version}`), a.live && h('span', { class: 'tag ok' }, 'On website')),
+      h('span', { class: 'mut small' }, `Build ${a.code} · ${mb(a.size)} · ${when(a.at)} · ${a.by} · ${a.downloads} ${a.downloads === 1 ? 'download' : 'downloads'} started`), h('code', { class: 'hash small mut' }, `SHA-256 ${a.sha256}`),
+      h('div', { class: 'row' }, a.live ? h('button', { onclick: set(a, false) }, 'Take off website') : [h('button', { class: 'pri', onclick: set(a, true) }, 'Put on website'), h('button', { class: 'bad', onclick: run(async () => { if (!confirm(`Delete version ${a.version}?`)) return; await api('DELETE', `/apk/${a.id}`); toast('Deleted.'); route(); }) }, 'Delete')])))),
+    h('p', { class: 'mut small' }, `The server keeps ${d.keep} versions. A new upload removes the oldest one that is not on the website. App files are not part of the daily backup.`)];
 }
 async function auditPage() {
   const rows = await api('GET', '/audit');

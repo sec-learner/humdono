@@ -14,7 +14,7 @@ export function checkPassword(pw, stored) {
   return timingSafeEqual(Buffer.from(h, 'base64'), scryptSync(pw, Buffer.from(s, 'base64'), 32, { N: 32768, r: 8, p: 1, maxmem: 1 << 26 }));
 }
 
-const COLLECTIONS = ['users', 'sessions', 'items', 'versions', 'audit', 'codes', 'premium', 'relay', 'phones', 'blobs', 'backups', 'parts', 'stats', 'feedback', 'counters'];
+const COLLECTIONS = ['users', 'sessions', 'items', 'versions', 'audit', 'codes', 'premium', 'relay', 'phones', 'blobs', 'backups', 'parts', 'stats', 'feedback', 'counters', 'apks', 'apkparts'];
 
 export async function openDb(url, name) {
   const client = await new MongoClient(url, { promoteBuffers: true, serverSelectionTimeoutMS: 8000, writeConcern: { w: 1, journal: true } }).connect();
@@ -28,7 +28,7 @@ export async function openDb(url, name) {
   db.lock = (key, fn) => { const r = (tails[key] ?? Promise.resolve()).then(fn); tails[key] = r.catch(() => {}); return r; };
   await Promise.all([
     db.users.createIndex({ email: 1 }, { unique: true }), db.sessions.createIndex({ expires_at: 1 }), db.items.createIndex({ kind: 1, id: 1 }, { unique: true }),
-    db.relay.createIndex({ box: 1, _id: 1 }), db.relay.createIndex({ at: 1 }), db.phones.createIndex({ at: 1 }), db.blobs.createIndex({ at: 1 }), db.parts.createIndex({ backup: 1, size: 1 }), db.stats.createIndex({ event: 1, day: 1 }), db.premium.createIndex({ expires_at: 1 }),
+    db.relay.createIndex({ box: 1, _id: 1 }), db.relay.createIndex({ at: 1 }), db.phones.createIndex({ at: 1 }), db.blobs.createIndex({ at: 1 }), db.parts.createIndex({ backup: 1, size: 1 }), db.stats.createIndex({ event: 1, day: 1 }), db.apkparts.createIndex({ apk: 1, n: 1 }, { unique: true }), db.premium.createIndex({ expires_at: 1 }),
   ]);
   if (!await db.versions.findOne({}, { projection: { _id: 1 } })) await seed(db); else await topUp(db);
   return db;
