@@ -160,7 +160,7 @@ class GiftPage extends StatelessWidget {
     final a = context.app;
     return Scaffold(
       backgroundColor: const Color(0xFF1A0B20),
-      body: Stack(children: [
+      body: Stack(fit: StackFit.expand, children: [
         Positioned.fill(child: GiftScene(x['s'] ?? 'heart')),
         Positioned(left: 0, right: 0, bottom: 0, child: IgnorePointer(child: Container(
           padding: EdgeInsets.fromLTRB(28, 70, 28, 34 + MediaQuery.paddingOf(context).bottom), decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xE0160818), Color(0x00160818)])),
@@ -170,7 +170,7 @@ class GiftPage extends StatelessWidget {
             Text(x['out'] == true ? a.name : a.partner, style: const TextStyle(color: Color(0xFFFFD9A0), fontSize: 17)),
           ]),
         ))),
-        SafeArea(child: IconButton(tooltip: a.tr('Band karo', 'Close'), color: Colors.white, icon: const Icon(Icons.close, size: 28), onPressed: () => Navigator.pop(context))),
+        Positioned(left: 4, top: 4 + MediaQuery.paddingOf(context).top, child: IconButton(tooltip: a.tr('Band karo', 'Close'), color: Colors.white, icon: const Icon(Icons.close, size: 28), onPressed: () => Navigator.pop(context))),
       ]),
     );
   }

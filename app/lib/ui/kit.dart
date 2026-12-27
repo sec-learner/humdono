@@ -148,6 +148,19 @@ class Chips<T> extends StatelessWidget {
       ]);
 }
 
+/// The same on one line that slides, for long lists of choices.
+class ChipLine<T> extends StatelessWidget {
+  final Map<T, String> options;
+  final Set<T> selected;
+  final void Function(T) onTap;
+  const ChipLine({super.key, required this.options, required this.selected, required this.onTap});
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, child: Row(children: [
+        for (final e in options.entries)
+          Padding(padding: const EdgeInsets.only(right: 8), child: FilterChip(label: Text(e.value), selected: selected.contains(e.key), onSelected: (_) => onTap(e.key), checkmarkColor: context.pal.ink)),
+      ]));
+}
+
 class TimeRow extends StatelessWidget {
   final String label;
   final int minutes;

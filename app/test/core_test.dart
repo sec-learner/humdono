@@ -232,6 +232,28 @@ void main() {
       await w.put({'pair': {...w.map('pair'), 'since': w.today + 1}}); // a later partner
       expect(jsonEncode(w.snapshot()).contains('Chhat'), false);
     });
+    test('the way home runs by the clock, takes delays, and ends', () async {
+      var now = DateTime(2026, 6, 10, 18);
+      final a = AppState(store: MemoryStore(), notify: Notify(), server: Server(''), now: () => now);
+      await a.load(seed);
+      await a.sendLove('way', 'x', extra: {'st': 'left', 'eta': 18 * 60 + 40, 'v': '🚌'});
+      now = now.add(const Duration(minutes: 20));
+      var t = a.tripTime(a.tripOf(true)!);
+      expect((t.part, t.left), (.5, 20));
+      await a.sendLove('way', 'x', extra: {'st': 'delay', 'eta': 19 * 60 + 20});
+      t = a.tripTime(a.tripOf(true)!);
+      expect((t.part, t.left), (.25, 60));
+      await a.sendLove('way', 'x', extra: {'st': 'ask'});
+      expect(a.tripOf(true), isNotNull, reason: 'a question does not end it');
+      now = now.add(const Duration(hours: 2));
+      expect(a.tripTime(a.tripOf(true)!).left, 0);
+      await a.sendLove('way', 'x', extra: {'st': 'safe'});
+      expect(a.tripOf(true), null);
+      now = DateTime(2026, 6, 10, 23, 50);
+      await a.sendLove('way', 'x', extra: {'st': 'left', 'eta': 20});
+      expect(a.tripTime(a.tripOf(true)!).left, 30, reason: 'over midnight');
+    });
+
     test('shopping list merges, and a removed item stays removed', () async {
       final (w, h) = await couple();
       await w.share('shop', true);
@@ -278,6 +300,39 @@ void main() {
       expect(AppState.lowStock(w.list('reminders').single), true);
       await w.tickMed('m');
       expect(w.list('reminders').single['stock'], 6);
+    });
+    test('a round, its answers, a choice and a ticked list all travel', () async {
+      final relay = FakeRelay();
+      final (w, h) = await couple(relay: relay);
+      final q = [['Chai ya coffee?', 'Chai', 'Coffee'], ['Roti ya chawal?', 'Roti', 'Chawal']];
+      await w.sendLove('round', 'Khana: 2 sawaal', extra: {'q': q, 'gr': 'khana'});
+      await w.sendLove('choose', 'Kya khayein?', extra: {'o': ['Poha', 'Upma'], 'i': ['w-poha']});
+      await w.sendLove('bring', 'Ye le aana: Doodh, Bread', extra: {'o': ['Doodh', 'Bread']});
+      await w.syncNow();
+      await h.syncNow();
+      final [r, c, b] = h.newLove;
+      expect([r['k'], r['q'], c['o'], b['o']], ['round', q, ['Poha', 'Upma'], ['Doodh', 'Bread']]);
+      await w.syncNow();
+      await h.sendLove('picks', 'jawab', extra: {'re': r['id'], 'v': '01'});
+      await h.syncNow();
+      await w.syncNow();
+      expect([w.picksOf(r['id'], false), w.picksOf(r['id'], true)], [[0, 1], null]);
+      await h.syncNow();
+      final n = relay.quiet.length;
+      await h.reactLove(b['id'], 'got:0');
+      await h.syncNow();
+      expect(relay.quiet.sublist(n), everyElement(isTrue), reason: 'no ringing for every single thing in the basket');
+      await h.reactLove(c['id'], '1');
+      await h.syncNow();
+      expect(relay.quiet.last, false);
+      await w.syncNow();
+      expect((w.loveOf(b['id'])!['r'], w.loveOf(c['id'])!['r']), ('got:0', '1'));
+      // Broken ones are shown as plain words instead of stopping the chat.
+      await w.sendLove('round', 'toota', extra: {'q': [['x']]});
+      await w.sendLove('choose', 'toota', extra: {'o': 5});
+      await w.syncNow();
+      await h.syncNow();
+      expect(h.list('love').reversed.take(2).map((x) => x['k']), ['note', 'note']);
     });
     test('love: arrives once, reaction and coupon come back, then nothing is repeated', () async {
       final relay = FakeRelay();
@@ -764,7 +819,7 @@ void main() {
         final p = await makePhoto(r, look: l, motion: m, frame: f);
         expect(p.type, m == 'none' ? 'jpg' : 'gif');
         final d = img.decodeImage(p.data)!;
-        expect([d.width, d.height, d.numFrames], [p.w, p.h, m == 'none' ? 1 : 12], reason: '$l $m $f');
+        expect([d.width, d.height, d.numFrames], [p.w, p.h, m == 'none' ? 1 : gifSteps], reason: '$l $m $f');
         expect(base64.decode(p.thumb).length, lessThan(1200));
       }
       expect((await makeShow([r, r, r])).type, 'gif');

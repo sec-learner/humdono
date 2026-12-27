@@ -28,6 +28,15 @@ Future<void> deliver(BuildContext context) async {
   }
 }
 
+/// Sends at once and goes to the chat, where it can be seen going out.
+Future<void> sendNow(BuildContext context, String kind, String x, J extra) async {
+  final a = context.appNow, nav = Navigator.of(context), root = nav.context;
+  await a.sendLove(kind, x, extra: extra);
+  nav.popUntil((r) => r.isFirst);
+  a.showChat();
+  a.auto ? a.syncNow().ignore() : root.mounted ? await deliver(root) : null;
+}
+
 /// Our own lines carry no name, so that they can be sent as one's own.
 String? _poet(AppState a, Shayari s) => s.died == 0 ? null : '${s.poet.get(a.hindi)}, ${s.source.get(a.hindi)}';
 
@@ -90,7 +99,7 @@ class LoveSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.app, x = a.loveOf(id);
     if (x == null) return const SizedBox.shrink();
-    final mine = x['out'] == true, coupon = x['k'] == 'coupon', answers = replies[x['k']];
+    final mine = x['out'] == true, coupon = x['k'] == 'coupon', answers = repliesTo(x);
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       TweenAnimationBuilder<double>(
         tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1 : 0, end: 1), duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic,
@@ -112,7 +121,7 @@ class LoveSheet extends StatelessWidget {
         }),
         const SizedBox(height: 12),
       ] else if (x['r'] != null)
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${a.partner}: ${answers == null ? reactionOf(x['r']) ?? '' : say(a, answers)[x['r']] ?? ''}', style: context.text.titleMedium)),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${a.partner}: ${replyText(a, x) ?? ''}', style: context.text.titleMedium)),
       if (mine && const {'yes', 'got'}.contains(x['r'])) Padding(padding: const EdgeInsets.only(bottom: 12), child: Doing(a.tr('Thank you bolo', 'Say thank you'), () => context.open(const ThankSheet()))),
       if (coupon && x['u'] != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(a.tr('${shortDate(x['u'])} ko istemal hua', 'Used on ${shortDate(x['u'])}'))),
       if (coupon && !mine && x['u'] == null)
@@ -120,7 +129,7 @@ class LoveSheet extends StatelessWidget {
           await a.useCoupon(id);
           if (context.mounted) await deliver(context);
         })
-      else if (!mine && x['k'] == 'way' && x['x'] != null)
+      else if (!mine && x['k'] == 'way' && x['st'] != 'ask' && a.tripOf(false)?['id'] == id)
         Doing(a.tr('Kuch mangwana hai?', 'Need anything?'), () async {
           Navigator.pop(context);
           context.go(const WishPage('bring')).ignore();

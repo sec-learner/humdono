@@ -12,11 +12,20 @@ import 'labels.dart';
 import 'premium_page.dart';
 
 const Lab lookNames = {
-  'none': ('Asli', 'Original'), 'cartoon': ('Cartoon', 'Cartoon'), 'sketch': ('Pencil', 'Pencil'), 'crayon': ('Rangeen pencil', 'Crayon'), 'paint': ('Painting', 'Painting'), 'pop': ('Poster', 'Poster'),
-  'neon': ('Neon', 'Neon'), 'pixel': ('Pixel', 'Pixel'), 'golden': ('Sunehri shaam', 'Golden hour'), 'moon': ('Chaandni', 'Moonlight'), 'old': ('Purani yaad', 'Old memory'), 'bw': ('Black & white', 'Black & white'),
+  'none': ('Asli', 'Original'), 'clear': ('Saaf', 'Clear'), 'soft': ('Naram', 'Soft'), 'portrait': ('Dhundhla peeche', 'Blur behind'), 'film': ('Film', 'Film'), 'golden': ('Sunehri shaam', 'Golden hour'), 'cinema': ('Cinema', 'Cinema'),
+  'rose': ('Gulabi', 'Rose'), 'monsoon': ('Saawan', 'Monsoon'), 'moon': ('Chaandni', 'Moonlight'), 'leak': ('Dhoop jhalki', 'Light leak'), 'instant': ('Turant photo', 'Instant'), 'old': ('Purani yaad', 'Old memory'),
+  'bw': ('Black & white', 'Black & white'), 'noir': ('Khidki ki roshni', 'Window light'), 'paint': ('Oil painting', 'Oil painting'), 'water': ('Watercolour', 'Watercolour'), 'sketch': ('Pencil', 'Pencil'), 'charcoal': ('Koyla', 'Charcoal'),
+  'crayon': ('Rangeen pencil', 'Colour pencil'), 'cartoon': ('Cartoon', 'Cartoon'), 'glass': ('Rangeen kaanch', 'Stained glass'), 'pop': ('Poster', 'Poster'), 'neon': ('Neon', 'Neon'), 'pixel': ('Pixel', 'Pixel'),
 };
-const Lab motionNames = {'none': ('Nahi', 'None'), 'hearts': ('Udte dil', 'Hearts'), 'petals': ('Phool barse', 'Petals'), 'sparkle': ('Chamak', 'Sparkle'), 'beat': ('Dhadkan', 'Heartbeat'), 'snow': ('Barf', 'Snow'), 'rainbow': ('Rangoli', 'Colours')};
-const Lab frameNames = {'none': ('Nahi', 'None'), 'polaroid': ('Polaroid', 'Polaroid'), 'hearts': ('Dil', 'Hearts')};
+const Lab motionNames = {
+  'none': ('Nahi', 'None'), 'depth': ('3D', '3D depth'), 'zoom': ('Dheere paas', 'Slow zoom'), 'hearts': ('Udte dil', 'Hearts'), 'petals': ('Phool barse', 'Rose petals'), 'leaves': ('Patte', 'Leaves'), 'bokeh': ('Roshni ke gole', 'Soft lights'),
+  'rays': ('Dhoop', 'Sun rays'), 'candle': ('Candle light', 'Candle light'), 'fireflies': ('Jugnu', 'Fireflies'), 'rain': ('Baarish', 'Rain'), 'mist': ('Kohra', 'Mist'), 'snow': ('Barf', 'Snow'), 'water': ('Paani me', 'On water'),
+  'bubbles': ('Bulbule', 'Bubbles'), 'sparkle': ('Chamak', 'Sparkle'), 'confetti': ('Party', 'Confetti'), 'fireworks': ('Aatishbazi', 'Fireworks'), 'beat': ('Dhadkan', 'Heartbeat'), 'rainbow': ('Rangoli', 'Rainbow foil'), 'film': ('Purani film', 'Old film'),
+};
+const Lab frameNames = {
+  'none': ('Nahi', 'None'), 'polaroid': ('Polaroid', 'Polaroid'), 'hearts': ('Dil', 'Hearts'), 'roses': ('Gulab', 'Roses'), 'genda': ('Gende ki mala', 'Marigold'), 'velvet': ('Makhmali dil', 'Velvet heart'), 'wood': ('Lakdi', 'Wood'), 'gold': ('Sona', 'Gold'),
+  'gallery': ('Gallery', 'Gallery'), 'scrap': ('Album', 'Scrapbook'), 'torn': ('Phata kaagaz', 'Torn paper'), 'lights': ('Jhilmil', 'Fairy lights'), 'neon': ('Neon', 'Neon'), 'filmstrip': ('Film reel', 'Film strip'), 'stamp': ('Daak ticket', 'Stamp'),
+};
 
 /// Where the photo comes from. Opened from the chat.
 class PhotoSheet extends StatelessWidget {
@@ -89,14 +98,21 @@ class _StudioPageState extends State<StudioPage> {
       setState(() => all = l);
       await _show();
       if (many) return;
-      final tiny = shrink(l.first, 150);
-      for (final k in looks) {
-        final m = await makePhoto(tiny, look: k);
-        if (!mounted) return;
-        setState(() => small[k] = m.data);
-      }
+      await _tiny();
     } catch (_) {
       if (mounted) setState(() => bad = true);
+    }
+  }
+
+  /// Fills the strip that is open now with this very photo, one after another.
+  Future<void> _tiny() async {
+    final now = part, r = shrink(all!.first, now == 0 ? 200 : 130);
+    for (final k in [looks, motions, frames][now]) {
+      if (small['$now$k'] != null) continue;
+      final m = await switch (now) { 0 => makePhoto(r, look: k), 1 => makePhoto(r, motion: k), _ => makePhoto(r, frame: k) };
+      if (!mounted) return;
+      setState(() => small['$now$k'] = m.data);
+      if (part != now) return;
     }
   }
 
@@ -126,8 +142,18 @@ class _StudioPageState extends State<StudioPage> {
   @override
   Widget build(BuildContext context) {
     final a = context.app, p = context.pal, m = seen;
-    Widget chips(Lab l, String now, ValueChanged<String> f) => SizedBox(height: 60, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
-          for (final e in say(a, l).entries) Padding(padding: const EdgeInsets.only(right: 8), child: Center(child: ChoiceChip(label: Text(e.value), selected: now == e.key, onSelected: (_) => f(e.key)))),
+    Widget strip(Lab l, String now, ValueChanged<String> f) => SizedBox(height: 66 + 26 * MediaQuery.textScalerOf(context).scale(1), child: ListView(key: ValueKey(part), scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
+          for (final e in say(a, l).entries)
+            Semantics(button: true, selected: now == e.key, child: GestureDetector(onTap: () => f(e.key), child: Container(
+              width: 82, margin: const EdgeInsets.only(right: 8),
+              child: Column(children: [
+                Container(
+                  width: 72, height: 62, clipBehavior: Clip.antiAlias, foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: now == e.key ? 3 : 1, color: now == e.key ? p.haldi : p.line)), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(12)),
+                  child: small['$part${e.key}'] == null ? null : Image.memory(small['$part${e.key}']!, fit: part == 2 ? BoxFit.contain : BoxFit.cover, gaplessPlayback: true, excludeFromSemantics: true),
+                ),
+                Flexible(child: Text(e.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall)),
+              ]),
+            ))),
         ]));
     return Scaffold(
       appBar: AppBar(title: Text(many ? a.tr('Photo ka GIF', 'GIF from photos') : a.tr('Photo sajao', 'Dress up the photo'))),
@@ -140,26 +166,12 @@ class _StudioPageState extends State<StudioPage> {
               if (!many) ...[
                 SizedBox(height: 40, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (final (i, t) in [a.tr('Roop', 'Look'), a.tr('Hilta hua', 'Motion'), a.tr('Frame', 'Frame')].indexed)
-                    TextButton(onPressed: () => setState(() => part = i), child: Text(t, style: TextStyle(fontWeight: part == i ? FontWeight.w700 : null, decoration: part == i ? TextDecoration.underline : null))),
+                    TextButton(onPressed: () {
+                      setState(() => part = i);
+                      if (all != null) _tiny().ignore();
+                    }, child: Text(t, style: TextStyle(fontWeight: part == i ? FontWeight.w700 : null, decoration: part == i ? TextDecoration.underline : null))),
                 ])),
-                if (part == 0)
-                  SizedBox(height: 60 + 26 * MediaQuery.textScalerOf(context).scale(1), child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 12), children: [
-                    for (final e in say(a, lookNames).entries)
-                      Semantics(button: true, selected: look == e.key, child: GestureDetector(onTap: () => _set(() => look = e.key), child: Container(
-                        width: 74, margin: const EdgeInsets.only(right: 8),
-                        child: Column(children: [
-                          Container(
-                            width: 60, height: 56, clipBehavior: Clip.antiAlias, foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: look == e.key ? 3 : 1, color: look == e.key ? p.haldi : p.line)), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(12)),
-                            child: small[e.key] == null ? null : Image.memory(small[e.key]!, fit: BoxFit.cover, excludeFromSemantics: true),
-                          ),
-                          Flexible(child: Text(e.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall)),
-                        ]),
-                      ))),
-                  ]))
-                else if (part == 1)
-                  chips(motionNames, motion, (k) => _set(() => motion = k))
-                else
-                  chips(frameNames, frame, (k) => _set(() => frame = k)),
+                strip(const [lookNames, motionNames, frameNames][part], [look, motion, frame][part], (k) => _set(() => part == 0 ? look = k : part == 1 ? motion = k : frame = k)),
               ],
               Padding(padding: const EdgeInsets.fromLTRB(12, 6, 8, 10), child: Row(children: [
                 Expanded(child: TextField(controller: caption, maxLength: 200, minLines: 1, maxLines: 3, decoration: InputDecoration(isDense: true, counterText: '', hintText: a.tr('Kuch likhna hai?', 'Add a few words')))),

@@ -11,10 +11,12 @@ import 'backup_page.dart';
 import 'chat_page.dart';
 import 'cycle_page.dart';
 import 'day_page.dart';
+import 'emoji.dart' show burst;
 import 'kit.dart';
 import 'labels.dart';
 import 'lists.dart';
 import 'love_page.dart';
+import 'trip.dart';
 import 'wish_page.dart';
 import 'pair_page.dart';
 import 'pregnancy_page.dart';
@@ -200,6 +202,7 @@ class TodayTab extends StatelessWidget {
         IconButton(tooltip: a.tr('Settings', 'Settings'), onPressed: () => context.go(const SettingsPage()), icon: const Icon(Icons.settings_outlined)),
       ]),
       const LoveArrived(),
+      const TripCards(),
       const ToBring(),
       Text(a.tr('Aaj main ${a.partner} ke liye kya karun?', 'What can I do for ${a.partner} today?'), style: context.text.headlineMedium),
       const SizedBox(height: 14),
@@ -228,13 +231,13 @@ class TodayTab extends StatelessWidget {
       Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           for (var d = a.monday; d < a.monday + 7; d++)
-            Semantics(
+            Expanded(child: Semantics(
               label: '${weekdayName(weekdayOf(d), a.en)}: ${a.doneOn(d) ? a.tr('aapne kiya', 'you did something') : a.tr('khaali', 'empty')}${a.peerDoneOn(d) ? ', ${a.partner}' : ''}', excludeSemantics: true,
               child: Column(children: [
                 HalfDot(left: a.doneOn(d), right: a.peerDoneOn(d), today: d == a.today, leftColor: mine, rightColor: theirs),
-                Text(weekdayName(weekdayOf(d), a.en).characters.take(3).toString(), style: context.text.bodySmall),
+                Text(weekdayName(weekdayOf(d), a.en).characters.take(3).toString(), maxLines: 1, softWrap: false, overflow: TextOverflow.clip, style: context.text.bodySmall),
               ]),
-            ),
+            )),
         ]),
         const SizedBox(height: 8),
         Text(a.connected ? a.tr('Is hafte: baayen aap, daayen ${a.partner}', 'This week: you on the left, ${a.partner} on the right') : a.tr('Is hafte aapne ${a.weekCount} kaam kiye', 'Things you did this week: ${a.weekCount}'), style: context.text.bodySmall),
@@ -315,7 +318,7 @@ class PartnerToday extends StatelessWidget {
     final meds = peer['meds']?['d'] == a.today ? peer['meds']['v'] as List : null;
     final way = a.peerWay;
     final lines = <(IconData, String)>[
-      if (way != null) (Icons.directions_walk, way['x'] as String),
+      if (way != null && a.tripOf(false) == null && way['st'] != 'ask') (Icons.directions_walk, way['x'] as String),
       if (a.peerDue != null) (Icons.child_friendly_outlined, a.tr('Pregnancy ka hafta ${pregnancy(a.peerDue!, a.today).week}', 'Pregnancy week ${pregnancy(a.peerDue!, a.today).week}')),
       if (meds != null) (Icons.medication_outlined, a.tr('Dawai: ${meds[1]} me se ${meds[0]} li', 'Medicine: ${meds[0]} of ${meds[1]} taken')),
       if (a.peerNeed != null) (Icons.front_hand_outlined, a.tr('Unhe chahiye: ${say(a, needs)[a.peerNeed]}', 'They need: ${say(a, needs)[a.peerNeed]}')),
@@ -373,41 +376,95 @@ class ThankSheet extends StatefulWidget {
   State<ThankSheet> createState() => _ThankSheetState();
 }
 
+/// Things that usually go unsaid. Each one reads on with "ke liye".
+const _reasons = <String, (String, String, List<(String, String, String)>)>{
+  'ghar': ('🏡 Ghar', '🏡 Home', [
+    ('chai banane', 'चाय बनाने', 'the tea'), ('itna achha khana banane', 'इतना अच्छा खाना बनाने', 'the lovely food'), ('ghar sambhalne', 'घर सँभालने', 'looking after the home'), ('bartan karne', 'बर्तन करने', 'doing the dishes'),
+    ('bazaar jaane', 'बाज़ार जाने', 'going to the market'), ('kapde sambhalne', 'कपड़े सँभालने', 'the laundry'), ('subah jaldi uthne', 'सुबह जल्दी उठने', 'getting up early'),
+  ]),
+  'dil': ('💞 Dil se', '💞 From the heart', [
+    ('meri baat sunne', 'मेरी बात सुनने', 'listening to me'), ('mujhe samajhne', 'मुझे समझने', 'understanding me'), ('saath hone', 'साथ होने', 'being with me'), ('mujhe hansane', 'मुझे हँसाने', 'making me laugh'),
+    ('mera khayal rakhne', 'मेरा ख़याल रखने', 'taking care of me'), ('gussa jaane dene', 'ग़ुस्सा जाने देने', 'letting the anger go'), ('jaise hain, waise apnane', 'जैसे हैं, वैसे अपनाने', 'accepting me as I am'),
+  ]),
+  'mehnat': ('💪 Mehnat', '💪 Hard work', [
+    ('itni mehnat karne', 'इतनी मेहनत करने', 'working so hard'), ('kharche sambhalne', 'ख़र्चे सँभालने', 'handling the expenses'), ('bachchon ko sambhalne', 'बच्चों को सँभालने', 'looking after the children'), ('mere ghar walon ka maan rakhne', 'मेरे घर वालों का मान रखने', 'respecting my family'),
+    ('thak kar bhi muskurane', 'थक कर भी मुस्कुराने', 'smiling even when tired'), ('sab yaad rakhne', 'सब याद रखने', 'remembering everything'),
+  ]),
+  'aaj': ('✨ Aaj', '✨ Today', [
+    ('time par aane', 'टाइम पर आने', 'being on time'), ('mera kaam halka karne', 'मेरा काम हल्का करने', 'lightening my load'), ('call karne', 'कॉल करने', 'calling me'), ('saath ghoomne', 'साथ घूमने', 'going out with me'),
+    ('surprise dene', 'सरप्राइज़ देने', 'the surprise'), ('dawai yaad dilane', 'दवाई याद दिलाने', 'reminding me of my medicine'), ('chup saath baithne', 'चुप साथ बैठने', 'sitting quietly with me'),
+  ]),
+};
+const _thankEmoji = ['🌹', '❤️', '🙏', '🤗', '🥰', '👏', '🌟', '💐', '🍫', '👑', '☕', '💪'];
+
 class _ThankSheetState extends State<ThankSheet> {
   final c = TextEditingController();
+  final Set<(String, String, String)> why = {};
+  String emoji = '🌹', group = 'dil';
+  @override
+  void initState() {
+    super.initState();
+    c.addListener(() => setState(() {}));
+  }
+
   @override
   void dispose() {
     c.dispose();
     super.dispose();
   }
 
+  /// What the partner reads, so in the content script.
+  String _text(bool h) {
+    final l = [for (final w in why) h ? w.$2 : w.$1], own = c.text.trim();
+    final s = l.isEmpty ? '' : '${l.length == 1 ? l.first : '${l.sublist(0, l.length - 1).join(', ')} ${h ? 'और' : 'aur'} ${l.last}'} ${h ? 'के लिए' : 'ke liye'}';
+    return [emoji, if (s.isNotEmpty) s[0].toUpperCase() + s.substring(1), if (own.isNotEmpty) s.isEmpty ? own : '· $own'].join(' ');
+  }
+
   Future<void> _send(String text) async {
-    final a = context.appNow, auto = a.auto;
-    final m = ScaffoldMessenger.of(context);
-    Navigator.pop(context);
+    final a = context.appNow, auto = a.auto, nav = Navigator.of(context), m = ScaffoldMessenger.of(context), e = emoji;
+    nav.pop();
+    if (nav.mounted) burst(nav.context, e);
     await a.thank(text);
     if (auto) {
       m.showSnackBar(SnackBar(content: Text(a.tr('Bhej diya.', 'Sent.'))));
     } else if (a.paired) {
       await sendUpdate(a);
     } else {
-      await SharePlus.instance.share(ShareParams(text: a.tr('Thank you, $text', 'Thank you, $text')));
+      await SharePlus.instance.share(ShareParams(text: 'Thank you $text'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final a = context.app;
-    final quick = [a.tr('chai ke liye', 'for the tea'), a.tr('ghar sambhalne ke liye', 'for taking care of the home'), a.tr('meri baat sunne ke liye', 'for listening to me'), a.tr('itni mehnat ke liye', 'for working so hard'), a.tr('saath hone ke liye', 'for being with me')];
+    final a = context.app, ok = why.isNotEmpty || c.text.trim().isNotEmpty;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(a.tr('Thank you…', 'Thank you…'), style: context.text.headlineMedium),
+      const SizedBox(height: 10),
+      SizedBox(height: 52, child: ListView(scrollDirection: Axis.horizontal, children: [
+        for (final e in _thankEmoji)
+          Semantics(button: true, selected: e == emoji, child: InkWell(borderRadius: BorderRadius.circular(16), onTap: () => setState(() => emoji = e), child: Container(width: 50, margin: const EdgeInsets.only(right: 4), alignment: Alignment.center, decoration: BoxDecoration(color: e == emoji ? context.pal.soft : null, borderRadius: BorderRadius.circular(16), border: Border.all(color: e == emoji ? context.pal.neel : Colors.transparent, width: 2)), child: Text(e, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 26))))),
+      ])),
       const SizedBox(height: 12),
-      Wrap(spacing: 8, runSpacing: 8, children: [for (final q in quick) ActionChip(label: Text(q), onPressed: () => _send(q))]),
+      Text(a.tr('Kis baat ke liye? Ek se zyada bhi chuno', 'What for? Pick more than one if you like'), style: context.text.bodySmall),
+      const SizedBox(height: 8),
+      Wrap(spacing: 8, runSpacing: 8, children: [for (final e in _reasons.entries) ChoiceChip(showCheckmark: false, label: Text(a.tr(e.value.$1, e.value.$2)), selected: group == e.key, onSelected: (_) => setState(() => group = e.key))]),
+      const Divider(height: 22),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final w in {..._reasons[group]!.$3, ...why}) FilterChip(label: Text(a.en ? w.$3 : w.$1), selected: why.contains(w), checkmarkColor: context.pal.ink, onSelected: (on) => setState(() => on ? why.length < 4 ? why.add(w) : null : why.remove(w))),
+      ]),
       const SizedBox(height: 14),
-      TextField(controller: c, maxLength: 120, decoration: InputDecoration(labelText: a.tr('Ya apne shabdon me', 'Or in your own words'))),
-      Doing(a.tr('Bhejo', 'Send'), () async {
-        if (c.text.trim().isNotEmpty) await _send(c.text.trim());
-      }),
+      TextField(controller: c, maxLength: 120, decoration: InputDecoration(labelText: a.tr('Apne shabdon me (marzi se)', 'In your own words (optional)'))),
+      if (ok) Padding(padding: const EdgeInsets.only(bottom: 12), child: Container(width: double.infinity, padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: context.pal.soft, borderRadius: BorderRadius.circular(16)), child: Text('Thank you ${_text(a.hindi)}', style: context.text.titleMedium))),
+      if (ok) Doing(a.tr('Bhejo', 'Send'), () => _send(_text(a.hindi))),
+      if (a.paired) ...[
+        const SizedBox(height: 14),
+        Text(a.tr('Ya ek GIF', 'Or a GIF'), style: context.text.titleSmall),
+        const SizedBox(height: 8),
+        SizedBox(height: 104, child: ListView(scrollDirection: Axis.horizontal, children: [
+          for (final s in thankStickers)
+            Padding(padding: const EdgeInsets.only(right: 8), child: Semantics(button: true, child: InkWell(onTap: () => sendNow(context, 'sticker', stickerText(a, s), {'s': s}), child: ClipRRect(borderRadius: BorderRadius.circular(14), child: StickerArt(s, text: stickerText(a, s), size: 104))))),
+        ])),
+      ],
     ]);
   }
 }

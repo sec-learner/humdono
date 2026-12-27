@@ -479,7 +479,7 @@ class AppState extends ChangeNotifier {
       if (shares('chores')) 'chores': list('chores'),
       if (shares('care')) 'care': _doneDays.where((d) => d > today - 14).toList()..sort(),
       if (list('thanks').any((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) 'thanks': [for (final t in list('thanks').where((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) {for (final k in ['id', 'd', 'x', 'at']) if (t[k] != null) k: t[k]}],
-      if (_loveOut(since).isNotEmpty) 'love': [for (final x in _loveOut(since)) {for (final k in ['id', 'd', 'at', 'k', 'x', 'by', 'op', 'w', 's', 'i', 'eta', 're', 'p', 'g', 'dt']) if (x[k] != null) k: x[k]}],
+      if (_loveOut(since).isNotEmpty) 'love': [for (final x in _loveOut(since)) {for (final k in ['id', 'd', 'at', 'k', 'x', 'by', 'op', 'w', 's', 'i', 'eta', 're', 'p', 'g', 'dt', 'q', 'gr', 'v', 'o', 'st']) if (x[k] != null) k: x[k]}],
       // "Got it" for each, so the sender's phone stops repeating it. The
       // sender is never told: only a reaction, which is a choice, is shown.
       if (_loveIn(since).isNotEmpty) 'lb': [for (final x in _loveIn(since)) [x['id'], x['r'], x['u']]],
@@ -513,7 +513,7 @@ class AppState extends ChangeNotifier {
     var room = _loveBytes;
     final pick = <String>{};
     for (final x in [...all.where((x) => x['up'] != true), ...all.reversed.where((x) => x['up'] == true)]) {
-      room -= utf8.encode(x['x'] as String).length + 200 + (x['p'] == null ? 0 : jsonEncode(x['p']).length);
+      room -= utf8.encode(x['x'] as String).length + 200 + [for (final k in const ['p', 'q', 'o']) if (x[k] != null) utf8.encode(jsonEncode(x[k])).length].fold(0, (a, b) => a + b);
       if (room < 0 && pick.isNotEmpty) break;
       pick.add(x['id']);
     }
@@ -598,7 +598,7 @@ class AppState extends ChangeNotifier {
       if (auto) await _uploadPics();
       for (var i = 0; paired && updateWaiting && i < 40; i++) {
         final p = _print, l = _loud, s = snapshot(), ids = {for (final x in s['love'] as List? ?? const []) x['id']};
-        await server.push(k.sendBox, await _locked(s), quiet: map('pair')['loud'] == l || s.keys.every(const {'n', 'm', 'lb'}.contains) && !list('love').any((x) => x['rat'] != null));
+        await server.push(k.sendBox, await _locked(s), quiet: map('pair')['loud'] == l || s.keys.every(const {'n', 'm', 'lb'}.contains) && !list('love').any((x) => x['rat'] != null && !'${x['r']}'.startsWith('got:')));
         await _quiet({
           'pair': {...map('pair'), 'sent': p, 'loud': l},
           if (ids.isNotEmpty) 'love': [for (final x in list('love')) ids.contains(x['id']) ? {...x, 'up': true} : x],
@@ -959,6 +959,11 @@ class AppState extends ChangeNotifier {
 
   /// A photo without a proper name and key is shown as its words only.
   static J _known(J x) {
+    bool words(dynamic l, int min) => l is List && l.length >= min && l.length <= 40 && l.every((s) => s is String);
+    final q = x['q'];
+    if (q != null && !(x['k'] == 'round' && q is List && q.isNotEmpty && q.length <= 40 && q.every((e) => words(e, 3))) || x['k'] == 'round' && q == null) x = {...x, 'k': 'note'}..remove('q');
+    if (x['o'] != null && !words(x['o'], 1) || x['k'] == 'choose' && x['o'] == null) x = {...x, if (x['k'] == 'choose') 'k': 'note'}..remove('o');
+    if (x['eta'] != null && x['eta'] is! int) x = {...x}..remove('eta');
     final p = x['p'];
     final ok = p is Map && p['i'] is String && RegExp(r'^[a-f0-9]{64}$').hasMatch(p['i']) && p['k'] is String && p['w'] is int && p['h'] is int && p['w'] > 0 && p['h'] > 0;
     return ok ? x : ({...x}..remove('p'));
@@ -1080,6 +1085,45 @@ class AppState extends ChangeNotifier {
   List<J> get newLove => [for (final x in list('love')) if (x['out'] == false && x['seen'] == null && !sealed(x) && x['w'] == null && !_stale(x)) x];
   /// "On my way" means nothing the next day.
   bool _stale(J x) => x['k'] == 'way' && x['d'] < today;
+
+  /// A way home that is still going on: the last word on it from one side.
+  J? tripOf(bool out) {
+    final now = clockNow().millisecondsSinceEpoch, x = list('love').where((x) => x['out'] == out && x['k'] == 'way' && x['x'] != null && !const {'ask', 'busy'}.contains(x['st']) && now - (x['at'] as int) < 4 * 3600000).lastOrNull;
+    return x == null || !(const {'left', 'delay', 'near'}.contains(x['st']) || x['st'] == null && x['eta'] != null) ? null : x;
+  }
+
+  /// How much of the way is done by the clock, and the minutes that are left.
+  ({double part, int? left}) tripTime(J x) {
+    if (x['eta'] is! int) return (part: .4, left: null);
+    final now = clockNow(), at = x['at'] as int, sent = DateTime.fromMillisecondsSinceEpoch(at);
+    var start = at;
+    for (final y in list('love').reversed) {
+      if (y['k'] != 'way' || y['out'] != x['out'] || (y['at'] as int) > at || at - (y['at'] as int) > 4 * 3600000) continue;
+      if (y['st'] == 'left') start = y['at'];
+      if (y['id'] != x['id'] && !const {'delay', 'near'}.contains(y['st'])) break;
+    }
+    final end = at + ((x['eta'] as int) - sent.hour * 60 - sent.minute + 1440) % 1440 * 60000, left = end - now.millisecondsSinceEpoch;
+    return (part: end <= start ? .9 : ((now.millisecondsSinceEpoch - start) / (end - start)).clamp(0.0, .93), left: left <= 0 ? 0 : (left / 60000).ceil());
+  }
+
+  /// One side's answers to a round, or null while there are none.
+  List<int>? picksOf(String round, bool out) {
+    final x = allLove.where((x) => x['k'] == 'picks' && x['re'] == round && x['out'] == out).lastOrNull, n = (loveOf(round)?['q'] as List?)?.length, v = '${x?['v'] ?? ''}';
+    return x == null || v.length != n || v.contains(RegExp('[^01]')) ? null : [for (final c in v.split('')) int.parse(c)];
+  }
+
+  /// What was asked for most often, by the ids of the wish list.
+  List<String> oftenAsked(String type) {
+    final n = <String, int>{};
+    for (final x in allLove) {
+      if (x['out'] == true && (x['k'] == type || type == 'cook' && x['k'] == 'choose')) {
+        for (final i in x['i'] as List? ?? const []) {
+          n['$i'] = (n['$i'] ?? 0) + 1;
+        }
+      }
+    }
+    return ([for (final e in n.entries) if (e.value > 1) e.key]..sort((a, b) => n[b]! - n[a]!)).take(6).toList();
+  }
 
   /// The partner's latest word on coming home, today only.
   J? get peerWay => list('love').where((x) => x['out'] == false && x['k'] == 'way' && !_stale(x)).lastOrNull;

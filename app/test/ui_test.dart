@@ -11,6 +11,8 @@ import 'package:humdono/ui/emoji.dart';
 import 'package:humdono/ui/fun_page.dart';
 import 'package:humdono/ui/gift.dart';
 import 'package:humdono/ui/photo_page.dart';
+import 'package:humdono/ui/round_page.dart';
+import 'package:humdono/ui/trip.dart';
 import 'package:humdono/ui/wall.dart';
 import 'package:humdono/ui/backup_page.dart';
 import 'package:humdono/ui/calendar_page.dart';
@@ -169,11 +171,13 @@ void main() {
     await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}});
     await show(t, a, const WishPage('cook'));
     expect(find.text('Aage'), findsNothing);
+    await t.ensureVisible(find.text('Saath banayein'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Saath banayein'));
     await t.ensureVisible(find.text('Biryani'));
     await t.tap(find.text('Biryani'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Aage'));
+    await t.tap(find.text('Aage (1)'));
     await t.pumpAndSettle();
     expect(find.widgetWithText(TextField, 'Aaj ye saath me banayein? Biryani'), findsOneWidget);
     await done(t, a);
@@ -279,6 +283,80 @@ void main() {
     await done(t, a);
   });
 
+  testWidgets('an opened 3D surprise fills the screen', (t) async {
+    final a = await make(mode: 'wife');
+    GiftScene.frozen = true;
+    addTearDown(() => GiftScene.frozen = false);
+    await show(t, a, const GiftPage({'s': 'box', 'x': 'Tumhare liye', 'out': false}));
+    expect(t.getSize(find.byType(GiftScene)), const Size(390, 800));
+    expect(t.getRect(find.text('Tumhare liye')).center.dx, closeTo(195, 2));
+    expect(t.getRect(find.byIcon(Icons.close)).right, lessThan(60));
+    await done(t, a);
+  });
+
+  testWidgets('a round goes out without my answers, and theirs can be seen or matched', (t) async {
+    final a = await make(mode: 'wife');
+    await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}});
+    await show(t, a, const GamePage());
+    await t.tap(find.text('Khana-peena'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Poora round bhejo'));
+    await t.pump(const Duration(seconds: 1));
+    final x = a.list('love').single;
+    expect((x['k'], (x['q'] as List).length, x['out']), ('round', 10, true));
+    expect(a.picksOf(x['id'], true), null);
+    await show(t, a, RoundPage(x['id']));
+    expect(find.textContaining('jawab ka intezaar'), findsOneWidget);
+    await a.put({'love': [...a.list('love'), {'id': 'z', 'd': a.today, 'at': 9, 'k': 'picks', 're': x['id'], 'v': '0101010101', 'x': 'jawab', 'out': false}]});
+    await t.pumpAndSettle();
+    expect(find.textContaining('Priyadarshini: '), findsNothing, reason: 'only when asked for');
+    await t.tap(find.text('Pehle main khelun, phir milayein'));
+    await t.pumpAndSettle();
+    for (var i = 0; i < 10; i++) {
+      await t.tap(find.text((x['q'] as List)[i][1]).last);
+      await t.pumpAndSettle();
+    }
+    expect(find.text('5 / 10'), findsOneWidget);
+    await done(t, a);
+  });
+
+  testWidgets('things to bring are ticked off one by one', (t) async {
+    final a = await make(mode: 'husband');
+    await a.put({
+      'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0},
+      'love': [{'id': 'b', 'd': a.today, 'at': 5, 'k': 'bring', 'x': 'Aate waqt ye le aana: Doodh ×2, Bread', 'o': ['Doodh ×2', 'Bread'], 'out': false, 'seen': a.today}],
+    });
+    await show(t, a, const ChatPage());
+    expect(find.text('Aate waqt ye le aana'), findsOneWidget);
+    await t.tap(find.text('Bread'));
+    await t.pumpAndSettle();
+    expect((a.loveOf('b')!['r'], a.toBring.length), ('got:1', 1));
+    expect(find.textContaining('2 me se 1 le liya'), findsOneWidget);
+    await t.tap(find.text('Doodh ×2'));
+    await t.pumpAndSettle();
+    expect((a.loveOf('b')!['r'], a.toBring.length), ('got', 0));
+    await done(t, a);
+  });
+
+  testWidgets('luck picks a dish, and thanks names more than one reason', (t) async {
+    final a = await make(mode: 'wife');
+    await show(t, a, const WishPage('cook'));
+    await t.tap(find.text('🎲'));
+    await t.pumpAndSettle();
+    for (var i = 0; i < 20; i++) {
+      await t.pump(const Duration(milliseconds: 400));
+    }
+    await t.tap(find.text('Yahi khayenge'));
+    await t.pumpAndSettle();
+    expect(find.text('Aage (1)'), findsOneWidget);
+    await show(t, a, const ThankSheet().scaffold);
+    await t.tap(find.text('meri baat sunne'));
+    await t.tap(find.text('mujhe hansane'));
+    await t.pumpAndSettle();
+    expect(find.text('Thank you 🌹 Meri baat sunne aur mujhe hansane ke liye'), findsOneWidget);
+    await done(t, a);
+  });
+
   testWidgets('a locked app does not mark messages as read', (t) async {
     final a = await make(mode: 'wife');
     await a.put({'lock': {'salt': 's', 'hash': 'x'}, 'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'love': [{'id': 'l', 'd': a.today, 'at': 1, 'k': 'note', 'x': 'RAAZ', 'out': false}]});
@@ -347,6 +425,11 @@ void main() {
             {'id': 'p1', 'd': d, 'at': 20, 'k': 'pic', 'x': 'Chhat par', 'p': {'i': 'a' * 64, 'k': 'k', 'm': 'jpg', 'w': 300, 'h': 400, 't': ''}, 'out': false, 'seen': d}, {'id': 'p2', 'd': d, 'at': 21, 'k': 'pic', 'x': '📷', 'lost': true, 'p': {'i': 'b' * 64, 'k': 'k', 'm': 'gif', 'w': 900, 'h': 300, 't': 'zz'}, 'out': true},
             {'id': 'g1', 'd': d, 'at': 22, 'k': 'gift', 'x': 'Ye sirf tumhare liye', 's': 'moon', 'out': false, 'seen': d}, {'id': 'm1', 'd': d, 'at': 23, 'k': 'mile', 'x': 'Pehli mulaqat, station ke bahar wali chai ki dukaan', 'dt': d - 2000, 'out': true},
             {'id': 'q1', 'd': d, 'at': 24, 'k': 'game', 'x': 'Doston ki party ya sirf hum dono?', 'g': {'id': 'g-01', 'a': 'Party', 'b': 'Hum dono', 'm': 1}, 'out': true, 'r': '1'}, {'id': 'q2', 'd': d, 'at': 25, 'k': 'game', 'x': 'Chai ya coffee?', 'g': {'id': 'g-02', 'a': 'Chai', 'b': 'Coffee', 'm': 1}, 'out': false, 'seen': d},
+            {'id': 'r1', 'd': d, 'at': 30, 'k': 'round', 'x': '🍛 Khana-peena: 2 sawaal', 'gr': 'khana', 'q': [['Raat ke 12 baje kya khayein?', 'Garam noodles', 'Ice cream'], ['Roti ya chawal?', 'Roti', 'Chawal']], 'out': false, 'seen': d},
+            {'id': 'r2', 'd': d, 'at': 31, 'k': 'round', 'x': '🌠 Sapne: 2 sawaal', 'gr': 'sapne', 'q': [['Lottery lage to pehle?', 'Ghar', 'Duniya ghoomna'], ['60 ki umar me?', 'Pahaad me ghar', 'Bachchon ke paas']], 'out': true}, {'id': 'r3', 'd': d, 'at': 32, 'k': 'picks', 'x': '2 sawaalon ke jawab de diye', 're': 'r2', 'v': '01', 'out': false, 'seen': d}, {'id': 'r4', 'd': d, 'at': 33, 'k': 'picks', 'x': 'x', 're': 'r2', 'v': '11', 'out': true},
+            {'id': 'c1', 'd': d, 'at': 34, 'k': 'choose', 'x': 'Raat ko kya khayein? Tum chuno.', 'o': ['Paneer butter masala', 'Sarson ka saag, makki ki roti'], 'out': false, 'seen': d}, {'id': 'c2', 'd': d, 'at': 35, 'k': 'choose', 'x': 'Aaj kya khayein?', 'o': ['Poha', 'Upma'], 'r': '1', 'out': true},
+            {'id': 'b2', 'd': d, 'at': 36, 'k': 'bring', 'x': 'Aaj hi ye chahiye: Doodh ×2, Dhaniya, mirch, nimbu', 'o': ['Doodh ×2', 'Dhaniya, mirch, nimbu'], 'r': 'got:0', 'out': false, 'seen': d},
+            {'id': 'y2', 'd': d, 'at': a.clockNow().millisecondsSinceEpoch - 600000, 'k': 'way', 'x': 'Raaste me hoon', 'st': 'left', 'v': '🚌', 'eta': 620, 'out': false, 'seen': d}, {'id': 'y3', 'd': d, 'at': a.clockNow().millisecondsSinceEpoch - 500000, 'k': 'way', 'x': 'Raaste me hoon', 'st': 'near', 'out': true}, {'id': 'y4', 'd': d, 'at': a.clockNow().millisecondsSinceEpoch - 5 * 3600000, 'k': 'way', 'x': 'Kab tak ghar aana hoga?', 'st': 'ask', 'out': false, 'seen': d},
             {'id': 'l5', 'd': d, 'at': 5, 'k': 'coupon', 'x': 'Ek date', 'out': true, 'r': 'hug', 'u': d},
           ],
           'info': {'blood': 'B+'}, 'gifts': [{'id': 'g', 'x': 'Haath ki ghadi', 'p': 125000, 'got': false}],
@@ -360,7 +443,7 @@ void main() {
           const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const Onboarding(),
           const IdeasPage(), const MonthPage(), const BreathPage(), const InfoPage(), const AnswersPage(), const CalendarPage(), const InsightsPage(), DaySheet(d - 26).scaffold,
           const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const ChatPage(), const JoinedPage(), const MoreSheet().scaffold, const ActSheet({'id': 'l1', 'k': 'note', 'x': 'x', 'out': false}).scaffold, const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,
-          const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(), const GamePage(), const StoryPage(), const GiftMaker(), const AlbumPage(), const PhotoSheet().scaffold, const WallSheet().scaffold, const QuickEdit().scaffold, const ChatSearch(), const PhotoPage('p1'), GiftPage(a.loveOf('g1')!),
+          const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(), const GamePage(), const RoundPage('r1'), const RoundPage('r2'), const RoundPage('gone'), const TripCards().scaffold, const StoryPage(), const GiftMaker(), const AlbumPage(), const PhotoSheet().scaffold, const WallSheet().scaffold, const QuickEdit().scaffold, const ChatSearch(), const PhotoPage('p1'), GiftPage(a.loveOf('g1')!),
           const SendSheet(text: 'x', kind: 'sticker', extra: {'s': 'way'}).scaffold,
           SendSheet(text: a.content.shayari.first.text.get(a.hindi), kind: 'poem', by: 'Ghalib').scaffold, const SendSheet(kind: 'coupon').scaffold,
         ];
@@ -370,7 +453,8 @@ void main() {
             await t.drag(find.byWidget(sc.widget), const Offset(0, -1500), warnIfMissed: false);
             await t.pumpAndSettle();
           }
-          expect(t.takeException(), null, reason: '$s');
+          final e = t.takeException();
+          expect(e, null, reason: '$s ${e is FlutterError ? e.toStringDeep() : ''}');
           await t.pumpWidget(const SizedBox());
         }
         if (mode == 'wife') {

@@ -38,7 +38,7 @@ Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam ba
 - [ ] Admin > Pages > Privacy me naya text daal kar publish karo (`server/seed/content.json` me hai)
 - [ ] Play Console me do cheezon ki wajah batani hogi: foreground service “special use” aur battery optimization ki chhoot. Google mana kare to `LineService` hata do, push akela kaafi hai
 - [ ] Har admin ka 2-step login on karo (Mera account)
-- [ ] Purane shayaron ki 59 shayari ek baar chhapi kitaab (jaise Deewan-e-Ghalib) se milao
+- [ ] Purane shayaron ki 100 shayari ek baar chhapi kitaab (jaise Deewan-e-Ghalib) se milao
 - [ ] Dish photos: zyadatar CC BY-SA licence ki hain. Commercial use chalta hai, par credit dikhana zaroori hai (Settings > Photo credits aur card par). Vakeel ko `app/assets/dish/credits.json` dikhana
 - [ ] Asli phone par WhatsApp me GIF aur photo card bhej kar dekhna
 - [ ] Play Store listing ke liye English privacy policy: admin me abhi Hinglish aur Hindi hai

@@ -1278,6 +1278,111 @@
     "hg": "Barish me sabse pehle kya karne ka mann karta hai?",
     "hi": "बारिश में सबसे पहले क्या करने का मन करता है?"
    }
+  },
+  {
+   "id": "q-41",
+   "text": {
+    "hg": "Aaj din ka sabse achha pal kaun sa tha?",
+    "hi": "आज दिन का सबसे अच्छा पल कौन सा था?"
+   }
+  },
+  {
+   "id": "q-42",
+   "text": {
+    "hg": "Meri kaun si baat tumhe turant hansa deti hai?",
+    "hi": "मेरी कौन सी बात तुम्हें तुरंत हँसा देती है?"
+   }
+  },
+  {
+   "id": "q-43",
+   "text": {
+    "hg": "Agar abhi kahin bhi pahunch sakein to kahan?",
+    "hi": "अगर अभी कहीं भी पहुँच सकें तो कहाँ?"
+   }
+  },
+  {
+   "id": "q-44",
+   "text": {
+    "hg": "Bachpan ka sabse pyara khana kaun sa tha?",
+    "hi": "बचपन का सबसे प्यारा खाना कौन सा था?"
+   }
+  },
+  {
+   "id": "q-45",
+   "text": {
+    "hg": "Kaun sa gaana sun kar hamari yaad aati hai?",
+    "hi": "कौन सा गाना सुन कर हमारी याद आती है?"
+   }
+  },
+  {
+   "id": "q-46",
+   "text": {
+    "hg": "Is hafte tumhara kaun sa kaam halka ho sakta tha?",
+    "hi": "इस हफ़्ते तुम्हारा कौन सा काम हल्का हो सकता था?"
+   }
+  },
+  {
+   "id": "q-47",
+   "text": {
+    "hg": "Meri kaun si aadat ab tumhari bhi ho gayi hai?",
+    "hi": "मेरी कौन सी आदत अब तुम्हारी भी हो गई है?"
+   }
+  },
+  {
+   "id": "q-48",
+   "text": {
+    "hg": "Pehli mulaqat me mere baare me kya socha tha?",
+    "hi": "पहली मुलाक़ात में मेरे बारे में क्या सोचा था?"
+   }
+  },
+  {
+   "id": "q-49",
+   "text": {
+    "hg": "Agar kal chhutti ho to subah kaise shuru karein?",
+    "hi": "अगर कल छुट्टी हो तो सुबह कैसे शुरू करें?"
+   }
+  },
+  {
+   "id": "q-50",
+   "text": {
+    "hg": "Kaun sa chhota kaam tumhe sukoon deta hai?",
+    "hi": "कौन सा छोटा काम तुम्हें सुकून देता है?"
+   }
+  },
+  {
+   "id": "q-51",
+   "text": {
+    "hg": "Hamara agla tyohaar kaise manayein?",
+    "hi": "हमारा अगला त्योहार कैसे मनाएँ?"
+   }
+  },
+  {
+   "id": "q-52",
+   "text": {
+    "hg": "Kis dost ya rishtedaar se jaldi milna hai?",
+    "hi": "किस दोस्त या रिश्तेदार से जल्दी मिलना है?"
+   }
+  },
+  {
+   "id": "q-53",
+   "text": {
+    "hg": "Ghar ka kaun sa kona sabse pasand hai?",
+    "hi": "घर का कौन सा कोना सबसे पसंद है?"
+   }
+  },
+  {
+   "id": "q-54",
+   "text": {
+    "hg": "Mujhse suni kaun si baat dil me reh gayi?",
+    "hi": "मुझसे सुनी कौन सी बात दिल में रह गई?"
+   }
+  },
+  {
+   "id": "q-55",
+   "text": {
+    "hg": "Is saal ki sabse achhi yaad kaun si hai?",
+    "hi": "इस साल की सबसे अच्छी याद कौन सी है?"
+   }
   }
  ],
  "idea": [
@@ -2374,6 +2479,310 @@
     "hg": "Ek din kitchen ki chhutti",
     "hi": "एक दिन किचन की छुट्टी"
    }
+  },
+  {
+   "id": "shukriya-08",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Aaj ghar jitna saaf hai, utna hi mann halka hai. Thank you.",
+    "hi": "आज घर जितना साफ़ है, उतना ही मन हल्का है। थैंक यू।"
+   }
+  },
+  {
+   "id": "shukriya-09",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Tumne bina bole samajh liya. Yahi sabse badi baat hai.",
+    "hi": "तुमने बिना बोले समझ लिया। यही सबसे बड़ी बात है।"
+   }
+  },
+  {
+   "id": "shukriya-10",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Mere ghar walon ka itna khayal rakhne ke liye dil se shukriya.",
+    "hi": "मेरे घर वालों का इतना ख़याल रखने के लिए दिल से शुक्रिया।"
+   }
+  },
+  {
+   "id": "shukriya-11",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Aaj ka khana ekdum sahi tha. Haath chaat liye.",
+    "hi": "आज का खाना एकदम सही था। हाथ चाट लिए।"
+   }
+  },
+  {
+   "id": "shukriya-12",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Meri kharab baat ko dil par na lene ke liye thank you.",
+    "hi": "मेरी ख़राब बात को दिल पर न लेने के लिए थैंक यू।"
+   }
+  },
+  {
+   "id": "raasta-08",
+   "mood": "raasta",
+   "text": {
+    "hg": "Aaj traffic se ladai hai, par jeet meri hogi.",
+    "hi": "आज ट्रैफ़िक से लड़ाई है, पर जीत मेरी होगी।"
+   }
+  },
+  {
+   "id": "raasta-09",
+   "mood": "raasta",
+   "text": {
+    "hg": "Chai chadha do, main bas mod par hoon.",
+    "hi": "चाय चढ़ा दो, मैं बस मोड़ पर हूँ।"
+   }
+  },
+  {
+   "id": "raasta-10",
+   "mood": "raasta",
+   "text": {
+    "hg": "Gadi aaram se chalana. Main yahin hoon, jaldi nahi hai.",
+    "hi": "गाड़ी आराम से चलाना। मैं यहीं हूँ, जल्दी नहीं है।"
+   }
+  },
+  {
+   "id": "raasta-11",
+   "mood": "raasta",
+   "text": {
+    "hg": "Pahunch kar ek message kar dena, bas itna kaafi hai.",
+    "hi": "पहुँच कर एक मैसेज कर देना, बस इतना काफ़ी है।"
+   }
+  },
+  {
+   "id": "fikar-09",
+   "mood": "fikar",
+   "text": {
+    "hg": "Lunch kiya? Photo bhejo, tab maanenge.",
+    "hi": "लंच किया? फ़ोटो भेजो, तब मानेंगे।"
+   }
+  },
+  {
+   "id": "fikar-10",
+   "mood": "fikar",
+   "text": {
+    "hg": "Aaj dhoop tez hai. Paani saath rakhna.",
+    "hi": "आज धूप तेज़ है। पानी साथ रखना।"
+   }
+  },
+  {
+   "id": "fikar-11",
+   "mood": "fikar",
+   "text": {
+    "hg": "Kaam ho jayega. Pehle ek gehri saans.",
+    "hi": "काम हो जाएगा। पहले एक गहरी साँस।"
+   }
+  },
+  {
+   "id": "pyar-12",
+   "mood": "pyar",
+   "text": {
+    "hg": "Mere phone ka sabse achha notification tum ho.",
+    "hi": "मेरे फ़ोन का सबसे अच्छा नोटिफ़िकेशन तुम हो।"
+   }
+  },
+  {
+   "id": "pyar-13",
+   "mood": "pyar",
+   "text": {
+    "hg": "Bheed me bhi nazar tumhe hi dhoondti hai.",
+    "hi": "भीड़ में भी नज़र तुम्हें ही ढूँढती है।"
+   }
+  },
+  {
+   "id": "pyar-14",
+   "mood": "pyar",
+   "text": {
+    "hg": "Agle saat janam ka plan baad me. Abhi ye wali shaam mere naam karo.",
+    "hi": "अगले सात जनम का प्लान बाद में। अभी ये वाली शाम मेरे नाम करो।"
+   }
+  },
+  {
+   "id": "yaad-10",
+   "mood": "yaad",
+   "text": {
+    "hg": "Tumhari playlist chala rakhi hai. Aadha tum yahin ho.",
+    "hi": "तुम्हारी प्लेलिस्ट चला रखी है। आधे तुम यहीं हो।"
+   }
+  },
+  {
+   "id": "yaad-11",
+   "mood": "yaad",
+   "text": {
+    "hg": "Aaj do cup chai ban gayi. Aadat hai.",
+    "hi": "आज दो कप चाय बन गई। आदत है।"
+   }
+  },
+  {
+   "id": "tareef-10",
+   "mood": "tareef",
+   "text": {
+    "hg": "Aaj jo pehna hai, usme bahut achhe lag rahe ho.",
+    "hi": "आज जो पहना है, उसमें बहुत अच्छे लग रहे हो।"
+   }
+  },
+  {
+   "id": "tareef-11",
+   "mood": "tareef",
+   "text": {
+    "hg": "Tumhara gussa bhi paanch minute me pighal jaata hai. Ye khoobi hai.",
+    "hi": "तुम्हारा ग़ुस्सा भी पाँच मिनट में पिघल जाता है। ये ख़ूबी है।"
+   }
+  },
+  {
+   "id": "himmat-08",
+   "mood": "himmat",
+   "text": {
+    "hg": "Aaj ka din bhaari tha. Phir bhi tumne kar dikhaya.",
+    "hi": "आज का दिन भारी था। फिर भी तुमने कर दिखाया।"
+   }
+  },
+  {
+   "id": "himmat-09",
+   "mood": "himmat",
+   "text": {
+    "hg": "Result jo bhi ho, dinner saath me pakka hai.",
+    "hi": "रिज़ल्ट जो भी हो, डिनर साथ में पक्का है।"
+   }
+  },
+  {
+   "id": "sorry-08",
+   "mood": "sorry",
+   "text": {
+    "hg": "Meri baat ka lehja galat tha. Baat dobara aaram se karein?",
+    "hi": "मेरी बात का लहजा ग़लत था। बात दोबारा आराम से करें?"
+   }
+  },
+  {
+   "id": "sorry-09",
+   "mood": "sorry",
+   "text": {
+    "hg": "Peace offering: tumhari pasand ka snack raaste me hai.",
+    "hi": "सुलह का तोहफ़ा: तुम्हारी पसंद का स्नैक रास्ते में है।"
+   }
+  },
+  {
+   "id": "subah-06",
+   "mood": "subah",
+   "text": {
+    "hg": "Uth jao, duniya ko tumhari zaroorat hai. Mujhe chai ki.",
+    "hi": "उठ जाओ, दुनिया को तुम्हारी ज़रूरत है। मुझे चाय की।"
+   }
+  },
+  {
+   "id": "subah-07",
+   "mood": "subah",
+   "text": {
+    "hg": "Aaj ka target: ek baar khul kar hansna.",
+    "hi": "आज का टारगेट: एक बार खुल कर हँसना।"
+   }
+  },
+  {
+   "id": "raat-06",
+   "mood": "raat",
+   "text": {
+    "hg": "Aaj ki teen achhi baatein sochte hue so jao. Pehli main hoon.",
+    "hi": "आज की तीन अच्छी बातें सोचते हुए सो जाओ। पहली मैं हूँ।"
+   }
+  },
+  {
+   "id": "raat-07",
+   "mood": "raat",
+   "text": {
+    "hg": "Light band, phone band, bas sapne chalu.",
+    "hi": "लाइट बंद, फ़ोन बंद, बस सपने चालू।"
+   }
+  },
+  {
+   "id": "masti-08",
+   "mood": "masti",
+   "text": {
+    "hg": "Fridge khola to sab tha, bas tum nahi the. Band kar diya.",
+    "hi": "फ़्रिज खोला तो सब था, बस तुम नहीं थे। बंद कर दिया।"
+   }
+  },
+  {
+   "id": "masti-09",
+   "mood": "masti",
+   "text": {
+    "hg": "Tumhare saath rehna full time job hai, par chhutti nahi chahiye.",
+    "hi": "तुम्हारे साथ रहना फ़ुल टाइम जॉब है, पर छुट्टी नहीं चाहिए।"
+   }
+  },
+  {
+   "id": "coupon-12",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek breakfast in bed",
+    "hi": "बिस्तर पर एक नाश्ता"
+   }
+  },
+  {
+   "id": "coupon-13",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek \"haan\", jis baat par tum chaho",
+    "hi": "एक \"हाँ\", जिस बात पर तुम चाहो"
+   }
+  },
+  {
+   "id": "coupon-14",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek shaam, sirf hum dono, koi mehman nahi",
+    "hi": "एक शाम, सिर्फ़ हम दोनों, कोई मेहमान नहीं"
+   }
+  },
+  {
+   "id": "coupon-15",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek jagah jahan tum kab se jaana chahte ho",
+    "hi": "एक जगह जहाँ तुम कब से जाना चाहते हो"
+   }
+  },
+  {
+   "id": "coupon-16",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek hafta bin kahe chai",
+    "hi": "एक हफ़्ता बिन कहे चाय"
+   }
+  },
+  {
+   "id": "coupon-17",
+   "mood": "coupon",
+   "text": {
+    "hg": "Remote par poora haq, ek raat",
+    "hi": "रिमोट पर पूरा हक़, एक रात"
+   }
+  },
+  {
+   "id": "coupon-18",
+   "mood": "coupon",
+   "text": {
+    "hg": "Pairon ki maalish, 15 minute",
+    "hi": "पैरों की मालिश, 15 मिनट"
+   }
+  },
+  {
+   "id": "coupon-19",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek long drive, gaane tumhare",
+    "hi": "एक लॉन्ग ड्राइव, गाने तुम्हारे"
+   }
+  },
+  {
+   "id": "coupon-20",
+   "mood": "coupon",
+   "text": {
+    "hg": "Bazaar ka ek chakkar, mere zimme",
+    "hi": "बाज़ार का एक चक्कर, मेरे ज़िम्मे"
+   }
   }
  ],
  "wish": [
@@ -2468,7 +2877,7 @@
   {
    "id": "w-khichdi",
    "type": "cook",
-   "group": "khana",
+   "group": "halka",
    "name": {
     "hg": "Khichdi",
     "hi": "खिचड़ी"
@@ -2479,7 +2888,7 @@
   {
    "id": "w-butterchicken",
    "type": "cook",
-   "group": "khana",
+   "group": "nonveg",
    "name": {
     "hg": "Butter chicken",
     "hi": "बटर चिकन"
@@ -2490,7 +2899,7 @@
   {
    "id": "w-egg",
    "type": "cook",
-   "group": "khana",
+   "group": "nonveg",
    "name": {
     "hg": "Anda curry",
     "hi": "अंडा करी"
@@ -2501,7 +2910,7 @@
   {
    "id": "w-fish",
    "type": "cook",
-   "group": "khana",
+   "group": "nonveg",
    "name": {
     "hg": "Fish curry",
     "hi": "फ़िश करी"
@@ -2622,7 +3031,7 @@
   {
    "id": "w-chai",
    "type": "cook",
-   "group": "nashta",
+   "group": "peena",
    "name": {
     "hg": "Garam chai",
     "hi": "गरम चाय"
@@ -2809,7 +3218,7 @@
   {
    "id": "w-milk",
    "type": "bring",
-   "group": "ghar",
+   "group": "kirana",
    "name": {
     "hg": "Doodh",
     "hi": "दूध"
@@ -2820,7 +3229,7 @@
   {
    "id": "w-bread",
    "type": "bring",
-   "group": "ghar",
+   "group": "kirana",
    "name": {
     "hg": "Bread aur ande",
     "hi": "ब्रेड और अंडे"
@@ -2831,7 +3240,7 @@
   {
    "id": "w-fruits",
    "type": "bring",
-   "group": "ghar",
+   "group": "sabzi",
    "name": {
     "hg": "Phal",
     "hi": "फल"
@@ -2842,7 +3251,7 @@
   {
    "id": "w-veg",
    "type": "bring",
-   "group": "ghar",
+   "group": "sabzi",
    "name": {
     "hg": "Sabzi",
     "hi": "सब्ज़ी"
@@ -2870,6 +3279,908 @@
     "hi": "दवाई"
    },
    "emoji": "💊",
+   "photo": "none"
+  },
+  {
+   "id": "w-mataragobhi",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Aloo gobhi",
+    "hi": "आलू गोभी"
+   },
+   "emoji": "🥦",
+   "photo": "none"
+  },
+  {
+   "id": "w-baingan",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Baingan bharta",
+    "hi": "बैंगन भरता"
+   },
+   "emoji": "🍆",
+   "photo": "none"
+  },
+  {
+   "id": "w-sarson",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Sarson ka saag, makki ki roti",
+    "hi": "सरसों का साग, मक्की की रोटी"
+   },
+   "emoji": "🍲",
+   "photo": "none"
+  },
+  {
+   "id": "w-malaikofta",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Malai kofta",
+    "hi": "मलाई कोफ़्ता"
+   },
+   "emoji": "🥘",
+   "photo": "none"
+  },
+  {
+   "id": "w-matarpaneer",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Matar paneer",
+    "hi": "मटर पनीर"
+   },
+   "emoji": "🥘",
+   "photo": "none"
+  },
+  {
+   "id": "w-dalmakhani",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Dal makhani",
+    "hi": "दाल मखनी"
+   },
+   "emoji": "🥘",
+   "photo": "none"
+  },
+  {
+   "id": "w-pulao",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Veg pulao",
+    "hi": "वेज पुलाव"
+   },
+   "emoji": "🍚",
+   "photo": "none"
+  },
+  {
+   "id": "w-friedrice",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Fried rice",
+    "hi": "फ़्राइड राइस"
+   },
+   "emoji": "🍚",
+   "photo": "none"
+  },
+  {
+   "id": "w-lemonrice",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Lemon rice",
+    "hi": "लेमन राइस"
+   },
+   "emoji": "🍋",
+   "photo": "none"
+  },
+  {
+   "id": "w-curdrice",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Dahi chawal",
+    "hi": "दही चावल"
+   },
+   "emoji": "🍚",
+   "photo": "none"
+  },
+  {
+   "id": "w-roti",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Garam roti aur sabzi",
+    "hi": "गरम रोटी और सब्ज़ी"
+   },
+   "emoji": "🍞",
+   "photo": "none"
+  },
+  {
+   "id": "w-lauki",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Lauki ya tori ki sabzi",
+    "hi": "लौकी या तोरी की सब्ज़ी"
+   },
+   "emoji": "🥒",
+   "photo": "none"
+  },
+  {
+   "id": "w-dumaloo",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Dum aloo",
+    "hi": "दम आलू"
+   },
+   "emoji": "🥔",
+   "photo": "none"
+  },
+  {
+   "id": "w-mushroom",
+   "type": "cook",
+   "group": "khana",
+   "name": {
+    "hg": "Mushroom masala",
+    "hi": "मशरूम मसाला"
+   },
+   "emoji": "🍄",
+   "photo": "none"
+  },
+  {
+   "id": "w-tandoori",
+   "type": "cook",
+   "group": "nonveg",
+   "name": {
+    "hg": "Tandoori chicken",
+    "hi": "तंदूरी चिकन"
+   },
+   "emoji": "🍗",
+   "photo": "none"
+  },
+  {
+   "id": "w-kebab",
+   "type": "cook",
+   "group": "nonveg",
+   "name": {
+    "hg": "Seekh kebab",
+    "hi": "सीख कबाब"
+   },
+   "emoji": "🍢",
+   "photo": "none"
+  },
+  {
+   "id": "w-keema",
+   "type": "cook",
+   "group": "nonveg",
+   "name": {
+    "hg": "Keema",
+    "hi": "कीमा"
+   },
+   "emoji": "🥘",
+   "photo": "none"
+  },
+  {
+   "id": "w-prawn",
+   "type": "cook",
+   "group": "nonveg",
+   "name": {
+    "hg": "Prawn curry",
+    "hi": "प्रॉन करी"
+   },
+   "emoji": "🍤",
+   "photo": "none"
+  },
+  {
+   "id": "w-omelette",
+   "type": "cook",
+   "group": "nonveg",
+   "name": {
+    "hg": "Omelette",
+    "hi": "ऑमलेट"
+   },
+   "emoji": "🍳",
+   "photo": "none"
+  },
+  {
+   "id": "w-chickenbiryani",
+   "type": "cook",
+   "group": "nonveg",
+   "name": {
+    "hg": "Chicken biryani",
+    "hi": "चिकन बिरयानी"
+   },
+   "emoji": "🍚",
+   "photo": "none"
+  },
+  {
+   "id": "w-upma",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Upma",
+    "hi": "उपमा"
+   },
+   "emoji": "🥣",
+   "photo": "none"
+  },
+  {
+   "id": "w-vada",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Medu vada",
+    "hi": "मेदु वड़ा"
+   },
+   "emoji": "🍩",
+   "photo": "none"
+  },
+  {
+   "id": "w-uttapam",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Uttapam",
+    "hi": "उत्तपम"
+   },
+   "emoji": "🥞",
+   "photo": "none"
+  },
+  {
+   "id": "w-dhokla",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Dhokla",
+    "hi": "ढोकला"
+   },
+   "emoji": "🥟",
+   "photo": "none"
+  },
+  {
+   "id": "w-cheela",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Besan ka cheela",
+    "hi": "बेसन का चीला"
+   },
+   "emoji": "🥞",
+   "photo": "none"
+  },
+  {
+   "id": "w-sandwich",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Grilled sandwich",
+    "hi": "ग्रिल्ड सैंडविच"
+   },
+   "emoji": "🥪",
+   "photo": "none"
+  },
+  {
+   "id": "w-maggi",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Masala noodles",
+    "hi": "मसाला नूडल्स"
+   },
+   "emoji": "🍜",
+   "photo": "none"
+  },
+  {
+   "id": "w-springroll",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Spring roll",
+    "hi": "स्प्रिंग रोल"
+   },
+   "emoji": "🌯",
+   "photo": "none"
+  },
+  {
+   "id": "w-corn",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Masala bhutta",
+    "hi": "मसाला भुट्टा"
+   },
+   "emoji": "🌽",
+   "photo": "none"
+  },
+  {
+   "id": "w-popcorn",
+   "type": "cook",
+   "group": "nashta",
+   "name": {
+    "hg": "Popcorn",
+    "hi": "पॉपकॉर्न"
+   },
+   "emoji": "🍿",
+   "photo": "none"
+  },
+  {
+   "id": "w-soup",
+   "type": "cook",
+   "group": "halka",
+   "name": {
+    "hg": "Garam soup",
+    "hi": "गरम सूप"
+   },
+   "emoji": "🍲",
+   "photo": "none"
+  },
+  {
+   "id": "w-salad",
+   "type": "cook",
+   "group": "halka",
+   "name": {
+    "hg": "Salad",
+    "hi": "सलाद"
+   },
+   "emoji": "🥗",
+   "photo": "none"
+  },
+  {
+   "id": "w-raita",
+   "type": "cook",
+   "group": "halka",
+   "name": {
+    "hg": "Raita",
+    "hi": "रायता"
+   },
+   "emoji": "🥣",
+   "photo": "none"
+  },
+  {
+   "id": "w-daliya",
+   "type": "cook",
+   "group": "halka",
+   "name": {
+    "hg": "Daliya",
+    "hi": "दलिया"
+   },
+   "emoji": "🥣",
+   "photo": "none"
+  },
+  {
+   "id": "w-dalchawal",
+   "type": "cook",
+   "group": "halka",
+   "name": {
+    "hg": "Bas dal chawal",
+    "hi": "बस दाल चावल"
+   },
+   "emoji": "🍲",
+   "photo": "none"
+  },
+  {
+   "id": "w-sewai",
+   "type": "cook",
+   "group": "meetha",
+   "name": {
+    "hg": "Sewai",
+    "hi": "सेवई"
+   },
+   "emoji": "🍜",
+   "photo": "none"
+  },
+  {
+   "id": "w-sujihalwa",
+   "type": "cook",
+   "group": "meetha",
+   "name": {
+    "hg": "Suji ka halwa",
+    "hi": "सूजी का हलवा"
+   },
+   "emoji": "🍮",
+   "photo": "none"
+  },
+  {
+   "id": "w-homecake",
+   "type": "cook",
+   "group": "meetha",
+   "name": {
+    "hg": "Ghar ka bana cake",
+    "hi": "घर का बना केक"
+   },
+   "emoji": "🍰",
+   "photo": "none"
+  },
+  {
+   "id": "w-coffee",
+   "type": "cook",
+   "group": "peena",
+   "name": {
+    "hg": "Coffee",
+    "hi": "कॉफ़ी"
+   },
+   "emoji": "☕",
+   "photo": "none"
+  },
+  {
+   "id": "w-lassi",
+   "type": "cook",
+   "group": "peena",
+   "name": {
+    "hg": "Lassi",
+    "hi": "लस्सी"
+   },
+   "emoji": "🥛",
+   "photo": "none"
+  },
+  {
+   "id": "w-nimbupani",
+   "type": "cook",
+   "group": "peena",
+   "name": {
+    "hg": "Nimbu paani",
+    "hi": "नींबू पानी"
+   },
+   "emoji": "🍋",
+   "photo": "none"
+  },
+  {
+   "id": "w-haldidoodh",
+   "type": "cook",
+   "group": "peena",
+   "name": {
+    "hg": "Haldi wala doodh",
+    "hi": "हल्दी वाला दूध"
+   },
+   "emoji": "🥛",
+   "photo": "none"
+  },
+  {
+   "id": "w-juice",
+   "type": "cook",
+   "group": "peena",
+   "name": {
+    "hg": "Taaza juice",
+    "hi": "ताज़ा जूस"
+   },
+   "emoji": "🍹",
+   "photo": "none"
+  },
+  {
+   "id": "w-rasgulla",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Rasgulle",
+    "hi": "रसगुल्ले"
+   },
+   "emoji": "🍡",
+   "photo": "none"
+  },
+  {
+   "id": "w-ladoo",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Laddoo",
+    "hi": "लड्डू"
+   },
+   "emoji": "🍡",
+   "photo": "none"
+  },
+  {
+   "id": "w-barfi",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Kaju katli",
+    "hi": "काजू कतली"
+   },
+   "emoji": "🍬",
+   "photo": "none"
+  },
+  {
+   "id": "w-kulfi",
+   "type": "bring",
+   "group": "meetha",
+   "name": {
+    "hg": "Kulfi",
+    "hi": "कुल्फ़ी"
+   },
+   "emoji": "🍦",
+   "photo": "none"
+  },
+  {
+   "id": "w-kachori",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Kachori",
+    "hi": "कचौरी"
+   },
+   "emoji": "🥟",
+   "photo": "none"
+  },
+  {
+   "id": "w-vadapav",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Vada pav",
+    "hi": "वड़ा पाव"
+   },
+   "emoji": "🍔",
+   "photo": "none"
+  },
+  {
+   "id": "w-bhelpuri",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Bhelpuri",
+    "hi": "भेलपूरी"
+   },
+   "emoji": "🥗",
+   "photo": "none"
+  },
+  {
+   "id": "w-alootikki",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Aloo tikki",
+    "hi": "आलू टिक्की"
+   },
+   "emoji": "🥔",
+   "photo": "none"
+  },
+  {
+   "id": "w-burger",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Burger",
+    "hi": "बर्गर"
+   },
+   "emoji": "🍔",
+   "photo": "none"
+  },
+  {
+   "id": "w-biscuit",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Biscuit aur namkeen",
+    "hi": "बिस्कुट और नमकीन"
+   },
+   "emoji": "🍪",
+   "photo": "none"
+  },
+  {
+   "id": "w-paan",
+   "type": "bring",
+   "group": "nashta",
+   "name": {
+    "hg": "Meetha paan",
+    "hi": "मीठा पान"
+   },
+   "emoji": "🌿",
+   "photo": "none"
+  },
+  {
+   "id": "w-aalupyaz",
+   "type": "bring",
+   "group": "sabzi",
+   "name": {
+    "hg": "Aloo aur pyaz",
+    "hi": "आलू और प्याज़"
+   },
+   "emoji": "🥔",
+   "photo": "none"
+  },
+  {
+   "id": "w-tamatar",
+   "type": "bring",
+   "group": "sabzi",
+   "name": {
+    "hg": "Tamatar",
+    "hi": "टमाटर"
+   },
+   "emoji": "🍅",
+   "photo": "none"
+  },
+  {
+   "id": "w-hari",
+   "type": "bring",
+   "group": "sabzi",
+   "name": {
+    "hg": "Hari sabzi",
+    "hi": "हरी सब्ज़ी"
+   },
+   "emoji": "🥬",
+   "photo": "none"
+  },
+  {
+   "id": "w-dhaniya",
+   "type": "bring",
+   "group": "sabzi",
+   "name": {
+    "hg": "Dhaniya, mirch, nimbu",
+    "hi": "धनिया, मिर्च, नींबू"
+   },
+   "emoji": "🌿",
+   "photo": "none"
+  },
+  {
+   "id": "w-kela",
+   "type": "bring",
+   "group": "sabzi",
+   "name": {
+    "hg": "Kele",
+    "hi": "केले"
+   },
+   "emoji": "🍌",
+   "photo": "none"
+  },
+  {
+   "id": "w-coconut",
+   "type": "bring",
+   "group": "sabzi",
+   "name": {
+    "hg": "Nariyal paani",
+    "hi": "नारियल पानी"
+   },
+   "emoji": "🥥",
+   "photo": "none"
+  },
+  {
+   "id": "w-eggs",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Ande",
+    "hi": "अंडे"
+   },
+   "emoji": "🥚",
+   "photo": "none"
+  },
+  {
+   "id": "w-dahi",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Dahi",
+    "hi": "दही"
+   },
+   "emoji": "🥛",
+   "photo": "none"
+  },
+  {
+   "id": "w-paneerpack",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Paneer",
+    "hi": "पनीर"
+   },
+   "emoji": "🧀",
+   "photo": "none"
+  },
+  {
+   "id": "w-atta",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Aata",
+    "hi": "आटा"
+   },
+   "emoji": "🌾",
+   "photo": "none"
+  },
+  {
+   "id": "w-chawal",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Chawal ya dal",
+    "hi": "चावल या दाल"
+   },
+   "emoji": "🍚",
+   "photo": "none"
+  },
+  {
+   "id": "w-tel",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Tel ya ghee",
+    "hi": "तेल या घी"
+   },
+   "emoji": "🍯",
+   "photo": "none"
+  },
+  {
+   "id": "w-cheeni",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Cheeni ya namak",
+    "hi": "चीनी या नमक"
+   },
+   "emoji": "🧂",
+   "photo": "none"
+  },
+  {
+   "id": "w-chaipatti",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Chai patti",
+    "hi": "चाय पत्ती"
+   },
+   "emoji": "☕",
+   "photo": "none"
+  },
+  {
+   "id": "w-masale",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Masale",
+    "hi": "मसाले"
+   },
+   "emoji": "🌶️",
+   "photo": "none"
+  },
+  {
+   "id": "w-nuts",
+   "type": "bring",
+   "group": "kirana",
+   "name": {
+    "hg": "Dry fruits",
+    "hi": "ड्राई फ़्रूट्स"
+   },
+   "emoji": "🥜",
+   "photo": "none"
+  },
+  {
+   "id": "w-sabun",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Sabun ya shampoo",
+    "hi": "साबुन या शैम्पू"
+   },
+   "emoji": "🧼",
+   "photo": "none"
+  },
+  {
+   "id": "w-safai",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Safai ka saamaan",
+    "hi": "सफ़ाई का सामान"
+   },
+   "emoji": "🧹",
+   "photo": "none"
+  },
+  {
+   "id": "w-paani",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Paani ki bottle",
+    "hi": "पानी की बोतल"
+   },
+   "emoji": "💧",
+   "photo": "none"
+  },
+  {
+   "id": "w-bulb",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Bulb ya battery",
+    "hi": "बल्ब या बैटरी"
+   },
+   "emoji": "💡",
+   "photo": "none"
+  },
+  {
+   "id": "w-courier",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Courier ya parcel uthana",
+    "hi": "कुरियर या पार्सल उठाना"
+   },
+   "emoji": "📦",
+   "photo": "none"
+  },
+  {
+   "id": "w-kapde",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Press ke kapde lana",
+    "hi": "प्रेस के कपड़े लाना"
+   },
+   "emoji": "👕",
+   "photo": "none"
+  },
+  {
+   "id": "w-cash",
+   "type": "bring",
+   "group": "ghar",
+   "name": {
+    "hg": "Thoda cash",
+    "hi": "थोड़ा कैश"
+   },
+   "emoji": "💰",
+   "photo": "none"
+  },
+  {
+   "id": "w-books",
+   "type": "bring",
+   "group": "pyar",
+   "name": {
+    "hg": "Ek kitaab",
+    "hi": "एक किताब"
+   },
+   "emoji": "📚",
+   "photo": "none"
+  },
+  {
+   "id": "w-bangles",
+   "type": "bring",
+   "group": "pyar",
+   "name": {
+    "hg": "Choodiyan",
+    "hi": "चूड़ियाँ"
+   },
+   "emoji": "💍",
+   "photo": "none"
+  },
+  {
+   "id": "w-candle",
+   "type": "bring",
+   "group": "pyar",
+   "name": {
+    "hg": "Khushboo wali candle",
+    "hi": "ख़ुशबू वाली कैंडल"
+   },
+   "emoji": "🎁",
+   "photo": "none"
+  },
+  {
+   "id": "w-surprise",
+   "type": "bring",
+   "group": "pyar",
+   "name": {
+    "hg": "Koi bhi surprise",
+    "hi": "कोई भी सरप्राइज़"
+   },
+   "emoji": "🎉",
+   "photo": "none"
+  },
+  {
+   "id": "w-plant",
+   "type": "bring",
+   "group": "pyar",
+   "name": {
+    "hg": "Ek chhota paudha",
+    "hi": "एक छोटा पौधा"
+   },
+   "emoji": "🌱",
    "photo": "none"
   }
  ],
@@ -5141,6 +6452,1266 @@
     "hg": "",
     "hi": ""
    }
+  },
+  {
+   "id": "ghalib-15",
+   "mood": "sorry",
+   "text": {
+    "hg": "Mehrbaan ho ke bula lo mujhe chaaho jis waqt\nMain gaya waqt nahin hoon ki phir aa bhi na sakun",
+    "hi": "मेहरबाँ हो के बुला लो मुझे चाहो जिस वक़्त\nमैं गया वक़्त नहीं हूँ कि फिर आ भी न सकूँ"
+   },
+   "meaning": {
+    "hg": "Jab chaho bula lo. Main beeta waqt nahi hoon ki laut na sakun.",
+    "hi": "जब चाहो बुला लो। मैं बीता वक़्त नहीं हूँ कि लौट न सकूँ।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-16",
+   "mood": "yaad",
+   "text": {
+    "hg": "Ye na thi hamari qismat ki visaal-e-yaar hota\nAgar aur jeete rehte yahi intizaar hota",
+    "hi": "ये न थी हमारी क़िस्मत कि विसाल-ए-यार होता\nअगर और जीते रहते यही इंतिज़ार होता"
+   },
+   "meaning": {
+    "hg": "Kitna bhi jee lein, tumse milne ka intezaar hi rehta.",
+    "hi": "कितना भी जी लें, तुमसे मिलने का इंतज़ार ही रहता।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-17",
+   "mood": "masti",
+   "text": {
+    "hg": "Hum ko maloom hai jannat ki haqiqat lekin\nDil ke khush rakhne ko 'Ghalib' ye khayaal achha hai",
+    "hi": "हम को मालूम है जन्नत की हक़ीक़त लेकिन\nदिल के ख़ुश रखने को 'ग़ालिब' ये ख़याल अच्छा है"
+   },
+   "meaning": {
+    "hg": "Sach pata hai, par ye soch kar dil khush ho jaata hai.",
+    "hi": "सच पता है, पर ये सोच कर दिल ख़ुश हो जाता है।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-18",
+   "mood": "masti",
+   "text": {
+    "hg": "Qaasid ke aate aate khat ik aur likh rakhun\nMain jaanta hoon jo wo likhenge jawaab mein",
+    "hi": "क़ासिद के आते आते ख़त इक और लिख रखूँ\nमैं जानता हूँ जो वो लिखेंगे जवाब में"
+   },
+   "meaning": {
+    "hg": "Tumhara jawab aane se pehle hi agla message taiyaar hai.",
+    "hi": "तुम्हारा जवाब आने से पहले ही अगला मैसेज तैयार है।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-19",
+   "mood": "yaad",
+   "text": {
+    "hg": "Jee dhoondta hai phir wahi fursat ki raat din\nBaithe rahein tasavvur-e-jaanaan kiye hue",
+    "hi": "जी ढूँडता है फिर वही फ़ुर्सत कि रात दिन\nबैठे रहें तसव्वुर-ए-जानाँ किए हुए"
+   },
+   "meaning": {
+    "hg": "Phir wahi fursat chahiye, jisme bas tumhare khayal ho.",
+    "hi": "फिर वही फ़ुर्सत चाहिए, जिसमें बस तुम्हारे ख़याल हों।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-20",
+   "mood": "yaad",
+   "text": {
+    "hg": "Aah ko chahiye ik umr asar hote tak\nKaun jeeta hai tiri zulf ke sar hote tak",
+    "hi": "आह को चाहिए इक उम्र असर होते तक\nकौन जीता है तिरी ज़ुल्फ़ के सर होते तक"
+   },
+   "meaning": {
+    "hg": "Dil ki baat asar karne me umr lagti hai, itna sabr kaun kare.",
+    "hi": "दिल की बात असर करने में उम्र लगती है, इतना सब्र कौन करे।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-21",
+   "mood": "sorry",
+   "text": {
+    "hg": "Qat'a keeje na ta'alluq hum se\nKuchh nahin hai to adaawat hi sahi",
+    "hi": "क़त्अ कीजे न तअल्लुक़ हम से\nकुछ नहीं है तो अदावत ही सही"
+   },
+   "meaning": {
+    "hg": "Rishta mat todo. Pyar na sahi to thodi ladai hi sahi.",
+    "hi": "रिश्ता मत तोड़ो। प्यार न सही तो थोड़ी लड़ाई ही सही।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-22",
+   "mood": "himmat",
+   "text": {
+    "hg": "Bas-ki dushwaar hai har kaam ka aasaan hona\nAadmi ko bhi mayassar nahin insaan hona",
+    "hi": "बस-कि दुश्वार है हर काम का आसाँ होना\nआदमी को भी मुयस्सर नहीं इंसाँ होना"
+   },
+   "meaning": {
+    "hg": "Har kaam mushkil hota hai. Insaan banna bhi roz ki mehnat hai.",
+    "hi": "हर काम मुश्किल होता है। इंसान बनना भी रोज़ की मेहनत है।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-23",
+   "mood": "masti",
+   "text": {
+    "hg": "Main ne maana ki kuchh nahin 'Ghalib'\nMuft haath aaye to bura kya hai",
+    "hi": "मैं ने माना कि कुछ नहीं 'ग़ालिब'\nमुफ़्त हाथ आए तो बुरा क्या है"
+   },
+   "meaning": {
+    "hg": "Maana ki khaas kuch nahi, par muft me mile to bura kya hai.",
+    "hi": "माना कि ख़ास कुछ नहीं, पर मुफ़्त में मिले तो बुरा क्या है।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "mir-9",
+   "mood": "pyar",
+   "text": {
+    "hg": "Kya kahun tum se main ki kya hai ishq\nJaan ka rog hai bala hai ishq",
+    "hi": "क्या कहूँ तुम से मैं कि क्या है इश्क़\nजान का रोग है बला है इश्क़"
+   },
+   "meaning": {
+    "hg": "Pyar kya hai, kaise bataun. Jaan se laga hua rog hai.",
+    "hi": "प्यार क्या है, कैसे बताऊँ। जान से लगा हुआ रोग है।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "mir-10",
+   "mood": "tareef",
+   "text": {
+    "hg": "Hum hue tum hue ki 'Mir' hue\nUs ki zulfon ke sab aseer hue",
+    "hi": "हम हुए तुम हुए कि 'मीर' हुए\nउस की ज़ुल्फ़ों के सब असीर हुए"
+   },
+   "meaning": {
+    "hg": "Koi bhi ho, un zulfon ka deewana ho hi jaata hai.",
+    "hi": "कोई भी हो, उन ज़ुल्फ़ों का दीवाना हो ही जाता है।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "mir-11",
+   "mood": "raat",
+   "text": {
+    "hg": "Ab to jaate hain but-kade se 'Mir'\nPhir milenge agar khuda laaya",
+    "hi": "अब तो जाते हैं बुत-कदे से 'मीर'\nफिर मिलेंगे अगर ख़ुदा लाया"
+   },
+   "meaning": {
+    "hg": "Abhi ke liye vida. Phir milte hain.",
+    "hi": "अभी के लिए विदा। फिर मिलते हैं।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "dagh-6",
+   "mood": "tareef",
+   "text": {
+    "hg": "Sab log jidhar wo hain udhar dekh rahe hain\nHum dekhne waalon ki nazar dekh rahe hain",
+    "hi": "सब लोग जिधर वो हैं उधर देख रहे हैं\nहम देखने वालों की नज़र देख रहे हैं"
+   },
+   "meaning": {
+    "hg": "Sab tumhe dekh rahe hain, aur dil un sabki nazar dekh raha hai.",
+    "hi": "सब तुम्हें देख रहे हैं, और दिल उन सबकी नज़र देख रहा है।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "dagh-7",
+   "mood": "sorry",
+   "text": {
+    "hg": "Zid har ik baat par nahin achhi\nDost ki dost maan lete hain",
+    "hi": "ज़िद हर इक बात पर नहीं अच्छी\nदोस्त की दोस्त मान लेते हैं"
+   },
+   "meaning": {
+    "hg": "Har baat par zid achhi nahi. Dost to dost ki maan lete hain.",
+    "hi": "हर बात पर ज़िद अच्छी नहीं। दोस्त तो दोस्त की मान लेते हैं।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "dagh-8",
+   "mood": "yaad",
+   "text": {
+    "hg": "Na jaana ki duniya se jaata hai koi\nBahut der ki mehrbaan aate aate",
+    "hi": "न जाना कि दुनिया से जाता है कोई\nबहुत देर की मेहरबाँ आते आते"
+   },
+   "meaning": {
+    "hg": "Aane me bahut der kar di. Intezaar lamba tha.",
+    "hi": "आने में बहुत देर कर दी। इंतज़ार लंबा था।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "dagh-9",
+   "mood": "masti",
+   "text": {
+    "hg": "Jis mein laakhon baras ki hoorein hon\nAisi jannat ka kya kare koi",
+    "hi": "जिस में लाखों बरस की हूरें हों\nऐसी जन्नत का क्या करे कोई"
+   },
+   "meaning": {
+    "hg": "Aisi jannat kis kaam ki, jahan tum na ho.",
+    "hi": "ऐसी जन्नत किस काम की, जहाँ तुम न हो।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "dagh-10",
+   "mood": "masti",
+   "text": {
+    "hg": "Tumhara dil mire dil ke baraabar ho nahin sakta\nWo sheesha ho nahin sakta ye patthar ho nahin sakta",
+    "hi": "तुम्हारा दिल मिरे दिल के बराबर हो नहीं सकता\nवो शीशा हो नहीं सकता ये पत्थर हो नहीं सकता"
+   },
+   "meaning": {
+    "hg": "Mera dil sheeshe sa, tumhara patthar sa. Barabari kaise ho.",
+    "hi": "मेरा दिल शीशे सा, तुम्हारा पत्थर सा। बराबरी कैसे हो।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "aatish-1",
+   "mood": "tareef",
+   "text": {
+    "hg": "Ai sanam jis ne tujhe chaand si soorat di hai\nUsi Allah ne mujh ko bhi mohabbat di hai",
+    "hi": "ऐ सनम जिस ने तुझे चाँद सी सूरत दी है\nउसी अल्लाह ने मुझ को भी मोहब्बत दी है"
+   },
+   "meaning": {
+    "hg": "Jisne tumhe chaand sa chehra diya, usi ne mujhe tumse pyar diya.",
+    "hi": "जिसने तुम्हें चाँद सा चेहरा दिया, उसी ने मुझे तुमसे प्यार दिया।"
+   },
+   "poet": {
+    "hg": "Haidar Ali Aatish",
+    "hi": "हैदर अली आतिश"
+   },
+   "died": 1847,
+   "source": {
+    "hg": "Deewan-e-Aatish",
+    "hi": "दीवान-ए-आतिश"
+   }
+  },
+  {
+   "id": "aatish-2",
+   "mood": "tareef",
+   "text": {
+    "hg": "Ye aarzoo thi tujhe gul ke rubaru karte\nHum aur bulbul-e-betaab guftugu karte",
+    "hi": "ये आरज़ू थी तुझे गुल के रू-ब-रू करते\nहम और बुलबुल-ए-बेताब गुफ़्तुगू करते"
+   },
+   "meaning": {
+    "hg": "Mann tha tumhe phool ke saamne bithate, phir bulbul se poochhte kaun zyada pyara.",
+    "hi": "मन था तुम्हें फूल के सामने बिठाते, फिर बुलबुल से पूछते कौन ज़्यादा प्यारा।"
+   },
+   "poet": {
+    "hg": "Haidar Ali Aatish",
+    "hi": "हैदर अली आतिश"
+   },
+   "died": 1847,
+   "source": {
+    "hg": "Deewan-e-Aatish",
+    "hi": "दीवान-ए-आतिश"
+   }
+  },
+  {
+   "id": "dard-1",
+   "mood": "pyar",
+   "text": {
+    "hg": "Jag mein aa kar idhar udhar dekha\nTu hi aaya nazar jidhar dekha",
+    "hi": "जग में आ कर इधर उधर देखा\nतू ही आया नज़र जिधर देखा"
+   },
+   "meaning": {
+    "hg": "Jahan bhi dekha, tum hi nazar aaye.",
+    "hi": "जहाँ भी देखा, तुम ही नज़र आए।"
+   },
+   "poet": {
+    "hg": "Khwaja Mir Dard",
+    "hi": "ख़्वाजा मीर दर्द"
+   },
+   "died": 1785,
+   "source": {
+    "hg": "Deewan-e-Dard",
+    "hi": "दीवान-ए-दर्द"
+   }
+  },
+  {
+   "id": "nazeer-1",
+   "mood": "masti",
+   "text": {
+    "hg": "Tha iraada tiri fariyaad karein haakim se\nWo bhi ai shokh tira chaahne waala nikla",
+    "hi": "था इरादा तिरी फ़रियाद करें हाकिम से\nवो भी ऐ शोख़ तिरा चाहने वाला निकला"
+   },
+   "meaning": {
+    "hg": "Socha tha tumhari shikayat karein, par sunne wala bhi tumhara deewana nikla.",
+    "hi": "सोचा था तुम्हारी शिकायत करें, पर सुनने वाला भी तुम्हारा दीवाना निकला।"
+   },
+   "poet": {
+    "hg": "Nazeer Akbarabadi",
+    "hi": "नज़ीर अकबराबादी"
+   },
+   "died": 1830,
+   "source": {
+    "hg": "Nazeer ki ghazal",
+    "hi": "नज़ीर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "jaleel-1",
+   "mood": "tareef",
+   "text": {
+    "hg": "Nigaah barq nahin chehra aaftaab nahin\nWo aadmi hai magar dekhne ki taab nahin",
+    "hi": "निगाह बर्क़ नहीं चेहरा आफ़्ताब नहीं\nवो आदमी है मगर देखने की ताब नहीं"
+   },
+   "meaning": {
+    "hg": "Na bijli, na sooraj, phir bhi tumhe nazar bhar kar dekhna mushkil hai.",
+    "hi": "न बिजली, न सूरज, फिर भी तुम्हें नज़र भर कर देखना मुश्किल है।"
+   },
+   "poet": {
+    "hg": "Jaleel Manikpuri",
+    "hi": "जलील मानिकपूरी"
+   },
+   "died": 1946,
+   "source": {
+    "hg": "Jaleel ki ghazal",
+    "hi": "जलील की ग़ज़ल"
+   }
+  },
+  {
+   "id": "bekhud-1",
+   "mood": "masti",
+   "text": {
+    "hg": "Adaayein dekhne baithe ho kya aaine mein apni\nDiya hai jis ne tum jaise ko dil us ka jigar dekho",
+    "hi": "अदाएँ देखने बैठे हो क्या आईने में अपनी\nदिया है जिस ने तुम जैसे को दिल उस का जिगर देखो"
+   },
+   "meaning": {
+    "hg": "Aaina baad me dekhna. Pehle uski himmat dekho jisne tumhe dil diya.",
+    "hi": "आईना बाद में देखना। पहले उसकी हिम्मत देखो जिसने तुम्हें दिल दिया।"
+   },
+   "poet": {
+    "hg": "Bekhud Dehlvi",
+    "hi": "बेख़ुद देहलवी"
+   },
+   "died": 1955,
+   "source": {
+    "hg": "Bekhud ki ghazal",
+    "hi": "बेख़ुद की ग़ज़ल"
+   }
+  },
+  {
+   "id": "shad-1",
+   "mood": "masti",
+   "text": {
+    "hg": "Dhoondoge agar mulkon mulkon milne ke nahin nayaab hain hum\nJo yaad na aaye bhool ke phir ai hum-nafaso wo khwaab hain hum",
+    "hi": "ढूँडोगे अगर मुल्कों मुल्कों मिलने के नहीं नायाब हैं हम\nजो याद न आए भूल के फिर ऐ हम-नफ़सो वो ख़्वाब हैं हम"
+   },
+   "meaning": {
+    "hg": "Desh desh dhoondo, hum jaisa phir nahi milega.",
+    "hi": "देश देश ढूँढो, हम जैसा फिर नहीं मिलेगा।"
+   },
+   "poet": {
+    "hg": "Shad Azimabadi",
+    "hi": "शाद अज़ीमाबादी"
+   },
+   "died": 1927,
+   "source": {
+    "hg": "Shad ki ghazal",
+    "hi": "शाद की ग़ज़ल"
+   }
+  },
+  {
+   "id": "shad-2",
+   "mood": "masti",
+   "text": {
+    "hg": "Tamannaon mein uljhaaya gaya hoon\nKhilaune de ke behlaaya gaya hoon",
+    "hi": "तमन्नाओं में उलझाया गया हूँ\nखिलौने दे के बहलाया गया हूँ"
+   },
+   "meaning": {
+    "hg": "Bade arman the, chhoti cheezon se bahla diya gaya.",
+    "hi": "बड़े अरमान थे, छोटी चीज़ों से बहला दिया गया।"
+   },
+   "poet": {
+    "hg": "Shad Azimabadi",
+    "hi": "शाद अज़ीमाबादी"
+   },
+   "died": 1927,
+   "source": {
+    "hg": "Shad ki ghazal",
+    "hi": "शाद की ग़ज़ल"
+   }
+  },
+  {
+   "id": "shirani-1",
+   "mood": "yaad",
+   "text": {
+    "hg": "Kuchh to tanhaai ki raaton ka sahaara hota\nTum na hote na sahi zikr tumhaara hota",
+    "hi": "कुछ तो तन्हाई की रातों का सहारा होता\nतुम न होते न सही ज़िक्र तुम्हारा होता"
+   },
+   "meaning": {
+    "hg": "Tum paas nahi ho to tumhari baat hi ho jaye, raat kat jayegi.",
+    "hi": "तुम पास नहीं हो तो तुम्हारी बात ही हो जाए, रात कट जाएगी।"
+   },
+   "poet": {
+    "hg": "Akhtar Shirani",
+    "hi": "अख़्तर शीरानी"
+   },
+   "died": 1948,
+   "source": {
+    "hg": "Akhtar Shirani ki ghazal",
+    "hi": "अख़्तर शीरानी की ग़ज़ल"
+   }
+  },
+  {
+   "id": "majaz-1",
+   "mood": "himmat",
+   "text": {
+    "hg": "Tire maathe pe ye aanchal bahut hi khoob hai lekin\nTu is aanchal se ik parcham bana leti to achchha tha",
+    "hi": "तिरे माथे पे ये आँचल बहुत ही ख़ूब है लेकिन\nतू इस आँचल से इक परचम बना लेती तो अच्छा था"
+   },
+   "meaning": {
+    "hg": "Tum sundar to ho hi, par tumhari himmat usse bhi badi hai.",
+    "hi": "तुम सुंदर तो हो ही, पर तुम्हारी हिम्मत उससे भी बड़ी है।"
+   },
+   "poet": {
+    "hg": "Asrar-ul-Haq Majaz",
+    "hi": "असरार-उल-हक़ मजाज़"
+   },
+   "died": 1955,
+   "source": {
+    "hg": "Majaz ki shayari",
+    "hi": "मजाज़ की शायरी"
+   }
+  },
+  {
+   "id": "majaz-2",
+   "mood": "tareef",
+   "text": {
+    "hg": "Ishq ka zauq-e-nazaara muft mein badnaam hai\nHusn khud betaab hai jalwa dikhaane ke liye",
+    "hi": "इश्क़ का ज़ौक़-ए-नज़ारा मुफ़्त में बदनाम है\nहुस्न ख़ुद बेताब है जल्वा दिखाने के लिए"
+   },
+   "meaning": {
+    "hg": "Dekhne wale yun hi badnaam hain, tum ho hi aise ki nazar thehar jaye.",
+    "hi": "देखने वाले यूँ ही बदनाम हैं, तुम हो ही ऐसे कि नज़र ठहर जाए।"
+   },
+   "poet": {
+    "hg": "Asrar-ul-Haq Majaz",
+    "hi": "असरार-उल-हक़ मजाज़"
+   },
+   "died": 1955,
+   "source": {
+    "hg": "Majaz ki shayari",
+    "hi": "मजाज़ की शायरी"
+   }
+  },
+  {
+   "id": "asghar-1",
+   "mood": "himmat",
+   "text": {
+    "hg": "Chala jaata hoon hansta khelta mauj-e-hawadis se\nAgar aasaniyaan hon zindagi dushwaar ho jaye",
+    "hi": "चला जाता हूँ हँसता खेलता मौज-ए-हवादिस से\nअगर आसानियाँ हों ज़िंदगी दुश्वार हो जाए"
+   },
+   "meaning": {
+    "hg": "Mushkilon se hans kar guzarna hi zindagi hai.",
+    "hi": "मुश्किलों से हँस कर गुज़रना ही ज़िंदगी है।"
+   },
+   "poet": {
+    "hg": "Asghar Gondvi",
+    "hi": "असग़र गोंडवी"
+   },
+   "died": 1936,
+   "source": {
+    "hg": "Asghar ki ghazal",
+    "hi": "असग़र की ग़ज़ल"
+   }
+  },
+  {
+   "id": "jigar-3",
+   "mood": "pyar",
+   "text": {
+    "hg": "Dil mein kisi ke raah kiye ja raha hoon main\nKitna haseen gunaah kiye ja raha hoon main",
+    "hi": "दिल में किसी के राह किए जा रहा हूँ मैं\nकितना हसीं गुनाह किए जा रहा हूँ मैं"
+   },
+   "meaning": {
+    "hg": "Kisi ke dil me jagah bana lena, sabse pyari sharaarat hai.",
+    "hi": "किसी के दिल में जगह बना लेना, सबसे प्यारी शरारत है।"
+   },
+   "poet": {
+    "hg": "Jigar Moradabadi",
+    "hi": "जिगर मुरादाबादी"
+   },
+   "died": 1960,
+   "source": {
+    "hg": "Jigar ki ghazal",
+    "hi": "जिगर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "jigar-4",
+   "mood": "pyar",
+   "text": {
+    "hg": "Un ka jo farz hai wo ahl-e-siyasat jaanein\nMera paighaam mohabbat hai jahaan tak pahunche",
+    "hi": "उन का जो फ़र्ज़ है वो अहल-ए-सियासत जानें\nमेरा पैग़ाम मोहब्बत है जहाँ तक पहुँचे"
+   },
+   "meaning": {
+    "hg": "Baaki log apna kaam jaanein, mera to bas ek hi paighaam hai: pyar.",
+    "hi": "बाक़ी लोग अपना काम जानें, मेरा तो बस एक ही पैग़ाम है: प्यार।"
+   },
+   "poet": {
+    "hg": "Jigar Moradabadi",
+    "hi": "जिगर मुरादाबादी"
+   },
+   "died": 1960,
+   "source": {
+    "hg": "Jigar ki ghazal",
+    "hi": "जिगर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "jigar-5",
+   "mood": "pyar",
+   "text": {
+    "hg": "Hum ishq ke maaron ka itna hi fasaana hai\nRone ko nahin koi hansne ko zamaana hai",
+    "hi": "हम इश्क़ के मारों का इतना ही फ़साना है\nरोने को नहीं कोई हँसने को ज़माना है"
+   },
+   "meaning": {
+    "hg": "Pyar walon ki kahani chhoti si hai. Isliye saath rehna zaroori hai.",
+    "hi": "प्यार वालों की कहानी छोटी सी है। इसलिए साथ रहना ज़रूरी है।"
+   },
+   "poet": {
+    "hg": "Jigar Moradabadi",
+    "hi": "जिगर मुरादाबादी"
+   },
+   "died": 1960,
+   "source": {
+    "hg": "Jigar ki ghazal",
+    "hi": "जिगर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "hasrat-3",
+   "mood": "yaad",
+   "text": {
+    "hg": "Bhulaata laakh hoon lekin baraabar yaad aate hain\nIlaahi tark-e-ulfat par wo kyun kar yaad aate hain",
+    "hi": "भुलाता लाख हूँ लेकिन बराबर याद आते हैं\nइलाही तर्क-ए-उल्फ़त पर वो क्यूँ कर याद आते हैं"
+   },
+   "meaning": {
+    "hg": "Lakh koshish kar lo, yaad rukti nahi.",
+    "hi": "लाख कोशिश कर लो, याद रुकती नहीं।"
+   },
+   "poet": {
+    "hg": "Hasrat Mohani",
+    "hi": "हसरत मोहानी"
+   },
+   "died": 1951,
+   "source": {
+    "hg": "Hasrat ki ghazal",
+    "hi": "हसरत की ग़ज़ल"
+   }
+  },
+  {
+   "id": "iqbal-4",
+   "mood": "himmat",
+   "text": {
+    "hg": "Khudi ko kar buland itna ki har taqdeer se pehle\nKhuda bande se khud poochhe bata teri raza kya hai",
+    "hi": "ख़ुदी को कर बुलंद इतना कि हर तक़दीर से पहले\nख़ुदा बंदे से ख़ुद पूछे बता तेरी रज़ा क्या है"
+   },
+   "meaning": {
+    "hg": "Khud ko itna mazboot banao ki kismat bhi tumse poochhe.",
+    "hi": "ख़ुद को इतना मज़बूत बनाओ कि क़िस्मत भी तुमसे पूछे।"
+   },
+   "poet": {
+    "hg": "Allama Iqbal",
+    "hi": "अल्लामा इक़बाल"
+   },
+   "died": 1938,
+   "source": {
+    "hg": "Iqbal ka kalaam",
+    "hi": "इक़बाल का कलाम"
+   }
+  },
+  {
+   "id": "iqbal-5",
+   "mood": "pyar",
+   "text": {
+    "hg": "Dil se jo baat nikalti hai asar rakhti hai\nPar nahin taaqat-e-parwaaz magar rakhti hai",
+    "hi": "दिल से जो बात निकलती है असर रखती है\nपर नहीं ताक़त-ए-परवाज़ मगर रखती है"
+   },
+   "meaning": {
+    "hg": "Dil se nikli baat dil tak pahunch hi jaati hai.",
+    "hi": "दिल से निकली बात दिल तक पहुँच ही जाती है।"
+   },
+   "poet": {
+    "hg": "Allama Iqbal",
+    "hi": "अल्लामा इक़बाल"
+   },
+   "died": 1938,
+   "source": {
+    "hg": "Iqbal ka kalaam",
+    "hi": "इक़बाल का कलाम"
+   }
+  },
+  {
+   "id": "iqbal-6",
+   "mood": "masti",
+   "text": {
+    "hg": "Achha hai dil ke saath rahe paasbaan-e-aql\nLekin kabhi kabhi ise tanha bhi chhod de",
+    "hi": "अच्छा है दिल के साथ रहे पासबान-ए-अक़्ल\nलेकिन कभी कभी इसे तन्हा भी छोड़ दे"
+   },
+   "meaning": {
+    "hg": "Hamesha dimaag mat lagao, kabhi dil ki bhi suno.",
+    "hi": "हमेशा दिमाग़ मत लगाओ, कभी दिल की भी सुनो।"
+   },
+   "poet": {
+    "hg": "Allama Iqbal",
+    "hi": "अल्लामा इक़बाल"
+   },
+   "died": 1938,
+   "source": {
+    "hg": "Iqbal ka kalaam",
+    "hi": "इक़बाल का कलाम"
+   }
+  },
+  {
+   "id": "akbar-3",
+   "mood": "masti",
+   "text": {
+    "hg": "Hum aah bhi karte hain to ho jaate hain badnaam\nWo qatl bhi karte hain to charcha nahin hota",
+    "hi": "हम आह भी करते हैं तो हो जाते हैं बदनाम\nवो क़त्ल भी करते हैं तो चर्चा नहीं होता"
+   },
+   "meaning": {
+    "hg": "Meri ek der par charcha, tumhari roz ki der par kuch nahi.",
+    "hi": "मेरी एक देर पर चर्चा, तुम्हारी रोज़ की देर पर कुछ नहीं।"
+   },
+   "poet": {
+    "hg": "Akbar Allahabadi",
+    "hi": "अकबर इलाहाबादी"
+   },
+   "died": 1921,
+   "source": {
+    "hg": "Akbar ki ghazal",
+    "hi": "अकबर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "akbar-4",
+   "mood": "masti",
+   "text": {
+    "hg": "Duniya mein hoon duniya ka talabgaar nahin hoon\nBaazaar se guzra hoon khareedaar nahin hoon",
+    "hi": "दुनिया में हूँ दुनिया का तलबगार नहीं हूँ\nबाज़ार से गुज़रा हूँ ख़रीदार नहीं हूँ"
+   },
+   "meaning": {
+    "hg": "Bazaar gaye the, par liya kuch nahi. Mujhe bas tum chahiye.",
+    "hi": "बाज़ार गए थे, पर लिया कुछ नहीं। मुझे बस तुम चाहिए।"
+   },
+   "poet": {
+    "hg": "Akbar Allahabadi",
+    "hi": "अकबर इलाहाबादी"
+   },
+   "died": 1921,
+   "source": {
+    "hg": "Akbar ki ghazal",
+    "hi": "अकबर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "akbar-5",
+   "mood": "pyar",
+   "text": {
+    "hg": "Ishq naazuk-mizaaj hai behad\nAql ka bojh utha nahin sakta",
+    "hi": "इश्क़ नाज़ुक-मिज़ाज है बेहद\nअक़्ल का बोझ उठा नहीं सकता"
+   },
+   "meaning": {
+    "hg": "Pyar me hisaab kitaab nahi chalta.",
+    "hi": "प्यार में हिसाब-किताब नहीं चलता।"
+   },
+   "poet": {
+    "hg": "Akbar Allahabadi",
+    "hi": "अकबर इलाहाबादी"
+   },
+   "died": 1921,
+   "source": {
+    "hg": "Akbar ki ghazal",
+    "hi": "अकबर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "kabir-5",
+   "mood": "sorry",
+   "text": {
+    "hg": "Bura jo dekhan main chala, bura na miliya koy\nJo dil khoja aapna, mujhse bura na koy",
+    "hi": "बुरा जो देखन मैं चला, बुरा न मिलिया कोय।\nजो दिल खोजा आपना, मुझसे बुरा न कोय॥"
+   },
+   "meaning": {
+    "hg": "Galti dhoondne nikle to apni hi mili.",
+    "hi": "ग़लती ढूँढने निकले तो अपनी ही मिली।"
+   },
+   "poet": {
+    "hg": "Kabir",
+    "hi": "कबीर"
+   },
+   "died": 1518,
+   "source": {
+    "hg": "Kabir ke dohe",
+    "hi": "कबीर के दोहे"
+   }
+  },
+  {
+   "id": "kabir-6",
+   "mood": "himmat",
+   "text": {
+    "hg": "Kaal kare so aaj kar, aaj kare so ab\nPal mein parlay hoegi, bahuri karega kab",
+    "hi": "काल करे सो आज कर, आज करे सो अब।\nपल में परलय होएगी, बहुरि करेगा कब॥"
+   },
+   "meaning": {
+    "hg": "Jo kal karna hai, aaj hi kar lete hain.",
+    "hi": "जो कल करना है, आज ही कर लेते हैं।"
+   },
+   "poet": {
+    "hg": "Kabir",
+    "hi": "कबीर"
+   },
+   "died": 1518,
+   "source": {
+    "hg": "Kabir ke dohe",
+    "hi": "कबीर के दोहे"
+   }
+  },
+  {
+   "id": "rahim-4",
+   "mood": "himmat",
+   "text": {
+    "hg": "Rahiman vipda hu bhali, jo thore din hoy\nHit anhit ya jagat mein, jaani parat sab koy",
+    "hi": "रहिमन विपदा हू भली, जो थोरे दिन होय।\nहित अनहित या जगत में, जानि परत सब कोय॥"
+   },
+   "meaning": {
+    "hg": "Mushkil ke din bhi bata dete hain ki apna kaun hai.",
+    "hi": "मुश्किल के दिन भी बता देते हैं कि अपना कौन है।"
+   },
+   "poet": {
+    "hg": "Rahim",
+    "hi": "रहीम"
+   },
+   "died": 1627,
+   "source": {
+    "hg": "Rahim ke dohe",
+    "hi": "रहीम के दोहे"
+   }
+  },
+  {
+   "id": "hd-pyar-09",
+   "mood": "pyar",
+   "text": {
+    "hg": "Tum se mil kar ye jaana ki ghar deewaron se nahi\nGhar to wo aawaz hai, jo poochhe \"aa gaye?\"",
+    "hi": "तुम से मिल कर ये जाना कि घर दीवारों से नहीं\nघर तो वो आवाज़ है, जो पूछे \"आ गए?\""
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-10",
+   "mood": "pyar",
+   "text": {
+    "hg": "Do cup, ek tray, aur baaton ka silsila\nItni si duniya hai, is me sab kuch mila",
+    "hi": "दो कप, एक ट्रे, और बातों का सिलसिला\nइतनी सी दुनिया है, इस में सब कुछ मिला"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-11",
+   "mood": "pyar",
+   "text": {
+    "hg": "Na vaadon ki fehrist, na kasmon ka shor\nBas mera haath, aur tumhare haath ki dor",
+    "hi": "न वादों की फ़ेहरिस्त, न क़समों का शोर\nबस मेरा हाथ, और तुम्हारे हाथ की डोर"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-tareef-06",
+   "mood": "tareef",
+   "text": {
+    "hg": "Aaine ne aaj dheere se ye kaha\nItni raunaq hai, koi dil se muskura raha",
+    "hi": "आईने ने आज धीरे से ये कहा\nइतनी रौनक़ है, कोई दिल से मुस्कुरा रहा"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-tareef-07",
+   "mood": "tareef",
+   "text": {
+    "hg": "Log poochhte hain khushboo kahan se aati hai\nBas tumhara naam le lo, baat ban jaati hai",
+    "hi": "लोग पूछते हैं ख़ुशबू कहाँ से आती है\nबस तुम्हारा नाम ले लो, बात बन जाती है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-tareef-08",
+   "mood": "tareef",
+   "text": {
+    "hg": "Thaki shaam me bhi jo ujala sa lage\nWo chehra tumhara, ghar wala sa lage",
+    "hi": "थकी शाम में भी जो उजाला सा लगे\nवो चेहरा तुम्हारा, घर वाला सा लगे"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-yaad-07",
+   "mood": "yaad",
+   "text": {
+    "hg": "Daftar ki ghadi aaj kuch sust chalti hai\nHar sui tumhari or hi mudti hai",
+    "hi": "दफ़्तर की घड़ी आज कुछ सुस्त चलती है\nहर सुई तुम्हारी ओर ही मुड़ती है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-yaad-08",
+   "mood": "yaad",
+   "text": {
+    "hg": "Takiye pe tumhari jagah khaali rahi\nRaat bhar neend bhi sawaali rahi",
+    "hi": "तकिए पे तुम्हारी जगह ख़ाली रही\nरात भर नींद भी सवाली रही"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-sorry-06",
+   "mood": "sorry",
+   "text": {
+    "hg": "Lafz mere tez the, dil magar naram tha\nMaan jao, galti meri, tumhara kam tha",
+    "hi": "लफ़्ज़ मेरे तेज़ थे, दिल मगर नरम था\nमान जाओ, ग़लती मेरी, तुम्हारा कम था"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-sorry-07",
+   "mood": "sorry",
+   "text": {
+    "hg": "Chai bhi bana li, biscuit bhi hain saath\nAb to idhar dekho, ab to kar lo baat",
+    "hi": "चाय भी बना ली, बिस्कुट भी हैं साथ\nअब तो इधर देखो, अब तो कर लो बात"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-shukriya-06",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Jo dikhta nahi, wo kaam bhi tumhare hain\nIs ghar ke sab kone, tum ne sanwaare hain",
+    "hi": "जो दिखता नहीं, वो काम भी तुम्हारे हैं\nइस घर के सब कोने, तुम ने सँवारे हैं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-shukriya-07",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Meri har adhoori baat poori tum ne ki\nShukriya chhota hai, par dil se hai ye bhi",
+    "hi": "मेरी हर अधूरी बात पूरी तुम ने की\nशुक्रिया छोटा है, पर दिल से है ये भी"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-himmat-06",
+   "mood": "himmat",
+   "text": {
+    "hg": "Aaj thoda ruk lo, raasta wahin rahega\nMera haath thaamo, hausla yahin rahega",
+    "hi": "आज थोड़ा रुक लो, रास्ता वहीं रहेगा\nमेरा हाथ थामो, हौसला यहीं रहेगा"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-subah-06",
+   "mood": "subah",
+   "text": {
+    "hg": "Sooraj se pehle tumhara naam aaya\nSubah ne yun hi khud ko khaas paaya",
+    "hi": "सूरज से पहले तुम्हारा नाम आया\nसुबह ने यूँ ही ख़ुद को ख़ास पाया"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-subah-07",
+   "mood": "subah",
+   "text": {
+    "hg": "Alarm se nahi, is khayal se uthe\nKi aaj bhi tum saath ho, hum kamaal se uthe",
+    "hi": "अलार्म से नहीं, इस ख़याल से उठे\nकि आज भी तुम साथ हो, हम कमाल से उठे"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-raat-06",
+   "mood": "raat",
+   "text": {
+    "hg": "Din ki sab baatein takiye pe rakh do\nNeend ko aane do, fikrein kal pe rakh do",
+    "hi": "दिन की सब बातें तकिए पे रख दो\nनींद को आने दो, फ़िक्रें कल पे रख दो"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-raat-07",
+   "mood": "raat",
+   "text": {
+    "hg": "Chaand bhi duty pe hai, taare bhi jaage hain\nTum so jao aaram se, hum sab yahin aage hain",
+    "hi": "चाँद भी ड्यूटी पे है, तारे भी जागे हैं\nतुम सो जाओ आराम से, हम सब यहीं आगे हैं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-masti-07",
+   "mood": "masti",
+   "text": {
+    "hg": "Ishq ka pehla usool: aakhri pakoda tumhara\nDoosra usool: pehla bhool jao, wo bhi hamara",
+    "hi": "इश्क़ का पहला उसूल: आख़िरी पकौड़ा तुम्हारा\nदूसरा उसूल: पहला भूल जाओ, वो भी हमारा"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
   }
  ],
  "game": [
@@ -5157,7 +7728,8 @@
    "b": {
     "hg": "Coffee",
     "hi": "कॉफ़ी"
-   }
+   },
+   "group": "khana"
   },
   {
    "id": "g-02",
@@ -5172,7 +7744,8 @@
    "b": {
     "hg": "Samandar",
     "hi": "समंदर"
-   }
+   },
+   "group": "ghoom"
   },
   {
    "id": "g-03",
@@ -5187,7 +7760,8 @@
    "b": {
     "hg": "Bheegna",
     "hi": "भीगना"
-   }
+   },
+   "group": "khana"
   },
   {
    "id": "g-04",
@@ -5202,7 +7776,8 @@
    "b": {
     "hg": "Theatre me",
     "hi": "थिएटर में"
-   }
+   },
+   "group": "pasand"
   },
   {
    "id": "g-05",
@@ -5217,7 +7792,8 @@
    "b": {
     "hg": "Raat der tak",
     "hi": "रात देर तक"
-   }
+   },
+   "group": "ghar"
   },
   {
    "id": "g-06",
@@ -5232,7 +7808,8 @@
    "b": {
     "hg": "Namkeen",
     "hi": "नमकीन"
-   }
+   },
+   "group": "khana"
   },
   {
    "id": "g-07",
@@ -5247,7 +7824,8 @@
    "b": {
     "hg": "Walk",
     "hi": "वॉक"
-   }
+   },
+   "group": "ghoom"
   },
   {
    "id": "g-08",
@@ -5262,7 +7840,8 @@
    "b": {
     "hg": "Chitthi",
     "hi": "चिट्ठी"
-   }
+   },
+   "group": "hum"
   },
   {
    "id": "g-09",
@@ -5277,7 +7856,8 @@
    "b": {
     "hg": "Garmi",
     "hi": "गर्मी"
-   }
+   },
+   "group": "pasand"
   },
   {
    "id": "g-10",
@@ -5292,7 +7872,8 @@
    "b": {
     "hg": "Naye",
     "hi": "नए"
-   }
+   },
+   "group": "pasand"
   },
   {
    "id": "g-11",
@@ -5307,7 +7888,8 @@
    "b": {
     "hg": "Momos",
     "hi": "मोमोज़"
-   }
+   },
+   "group": "khana"
   },
   {
    "id": "g-12",
@@ -5322,7 +7904,8 @@
    "b": {
     "hg": "Achanak",
     "hi": "अचानक"
-   }
+   },
+   "group": "ghoom"
   },
   {
    "id": "g-13",
@@ -5337,7 +7920,8 @@
    "b": {
     "hg": "Kutta",
     "hi": "कुत्ता"
-   }
+   },
+   "group": "ghar"
   },
   {
    "id": "g-14",
@@ -5352,7 +7936,8 @@
    "b": {
     "hg": "Bartan",
     "hi": "बर्तन"
-   }
+   },
+   "group": "ghar"
   },
   {
    "id": "g-15",
@@ -5367,7 +7952,8 @@
    "b": {
     "hg": "Milna",
     "hi": "मिलना"
-   }
+   },
+   "group": "hum"
   },
   {
    "id": "g-16",
@@ -5382,7 +7968,8 @@
    "b": {
     "hg": "Thriller",
     "hi": "थ्रिलर"
-   }
+   },
+   "group": "pasand"
   },
   {
    "id": "g-17",
@@ -5397,7 +7984,8 @@
    "b": {
     "hg": "Flight",
     "hi": "फ़्लाइट"
-   }
+   },
+   "group": "ghoom"
   },
   {
    "id": "g-18",
@@ -5412,7 +8000,8 @@
    "b": {
     "hg": "Bada garden",
     "hi": "बड़ा गार्डन"
-   }
+   },
+   "group": "ghar"
   },
   {
    "id": "g-19",
@@ -5427,7 +8016,8 @@
    "b": {
     "hg": "Ghoomna",
     "hi": "घूमना"
-   }
+   },
+   "group": "ghoom"
   },
   {
    "id": "g-20",
@@ -5442,7 +8032,8 @@
    "b": {
     "hg": "Pizza",
     "hi": "पिज़्ज़ा"
-   }
+   },
+   "group": "khana"
   },
   {
    "id": "g-21",
@@ -5457,7 +8048,8 @@
    "b": {
     "hg": "Hum dono",
     "hi": "हम दोनों"
-   }
+   },
+   "group": "hum"
   },
   {
    "id": "g-22",
@@ -5472,7 +8064,8 @@
    "b": {
     "hg": "Aane wala kal",
     "hi": "आने वाला कल"
-   }
+   },
+   "group": "sapne"
   },
   {
    "id": "g-23",
@@ -5487,7 +8080,8 @@
    "b": {
     "hg": "Film",
     "hi": "फ़िल्म"
-   }
+   },
+   "group": "pasand"
   },
   {
    "id": "g-24",
@@ -5502,7 +8096,904 @@
    "b": {
     "hg": "Gaana",
     "hi": "गाना"
-   }
+   },
+   "group": "pasand"
+  },
+  {
+   "id": "g-25",
+   "text": {
+    "hg": "Roti ya chawal?",
+    "hi": "रोटी या चावल?"
+   },
+   "a": {
+    "hg": "Roti",
+    "hi": "रोटी"
+   },
+   "b": {
+    "hg": "Chawal",
+    "hi": "चावल"
+   },
+   "group": "khana"
+  },
+  {
+   "id": "g-26",
+   "text": {
+    "hg": "Teekha ya halka?",
+    "hi": "तीखा या हल्का?"
+   },
+   "a": {
+    "hg": "Teekha",
+    "hi": "तीखा"
+   },
+   "b": {
+    "hg": "Halka",
+    "hi": "हल्का"
+   },
+   "group": "khana"
+  },
+  {
+   "id": "g-27",
+   "text": {
+    "hg": "Aam ya tarbooz?",
+    "hi": "आम या तरबूज़?"
+   },
+   "a": {
+    "hg": "Aam",
+    "hi": "आम"
+   },
+   "b": {
+    "hg": "Tarbooz",
+    "hi": "तरबूज़"
+   },
+   "group": "khana"
+  },
+  {
+   "id": "g-28",
+   "text": {
+    "hg": "Raat ke 12 baje kya?",
+    "hi": "रात के 12 बजे क्या?"
+   },
+   "a": {
+    "hg": "Noodles",
+    "hi": "नूडल्स"
+   },
+   "b": {
+    "hg": "Ice cream",
+    "hi": "आइसक्रीम"
+   },
+   "group": "khana"
+  },
+  {
+   "id": "g-29",
+   "text": {
+    "hg": "Dosa ya paratha?",
+    "hi": "डोसा या पराठा?"
+   },
+   "a": {
+    "hg": "Dosa",
+    "hi": "डोसा"
+   },
+   "b": {
+    "hg": "Paratha",
+    "hi": "पराठा"
+   },
+   "group": "khana"
+  },
+  {
+   "id": "g-30",
+   "text": {
+    "hg": "Hotel ya homestay?",
+    "hi": "होटल या होमस्टे?"
+   },
+   "a": {
+    "hg": "Hotel",
+    "hi": "होटल"
+   },
+   "b": {
+    "hg": "Homestay",
+    "hi": "होमस्टे"
+   },
+   "group": "ghoom"
+  },
+  {
+   "id": "g-31",
+   "text": {
+    "hg": "Suitcase kaise?",
+    "hi": "सूटकेस कैसे?"
+   },
+   "a": {
+    "hg": "Ek hafta pehle",
+    "hi": "एक हफ़्ता पहले"
+   },
+   "b": {
+    "hg": "Aakhri raat",
+    "hi": "आख़िरी रात"
+   },
+   "group": "ghoom"
+  },
+  {
+   "id": "g-32",
+   "text": {
+    "hg": "Ghoomne me kya zyada?",
+    "hi": "घूमने में क्या ज़्यादा?"
+   },
+   "a": {
+    "hg": "Photos",
+    "hi": "फ़ोटो"
+   },
+   "b": {
+    "hg": "Khana",
+    "hi": "खाना"
+   },
+   "group": "ghoom"
+  },
+  {
+   "id": "g-33",
+   "text": {
+    "hg": "Purana kila ya jungle safari?",
+    "hi": "पुराना क़िला या जंगल सफ़ारी?"
+   },
+   "a": {
+    "hg": "Kila",
+    "hi": "क़िला"
+   },
+   "b": {
+    "hg": "Jungle",
+    "hi": "जंगल"
+   },
+   "group": "ghoom"
+  },
+  {
+   "id": "g-34",
+   "text": {
+    "hg": "Khidki wali seat kiski?",
+    "hi": "खिड़की वाली सीट किसकी?"
+   },
+   "a": {
+    "hg": "Meri",
+    "hi": "मेरी"
+   },
+   "b": {
+    "hg": "Tumhari",
+    "hi": "तुम्हारी"
+   },
+   "group": "ghoom"
+  },
+  {
+   "id": "g-35",
+   "text": {
+    "hg": "Pankha ya AC?",
+    "hi": "पंखा या AC?"
+   },
+   "a": {
+    "hg": "Pankha",
+    "hi": "पंखा"
+   },
+   "b": {
+    "hg": "AC",
+    "hi": "AC"
+   },
+   "group": "ghar"
+  },
+  {
+   "id": "g-36",
+   "text": {
+    "hg": "Chaadar kaisi?",
+    "hi": "चादर कैसी?"
+   },
+   "a": {
+    "hg": "Phoolon wali",
+    "hi": "फूलों वाली"
+   },
+   "b": {
+    "hg": "Saadi",
+    "hi": "सादी"
+   },
+   "group": "ghar"
+  },
+  {
+   "id": "g-37",
+   "text": {
+    "hg": "Safai kab?",
+    "hi": "सफ़ाई कब?"
+   },
+   "a": {
+    "hg": "Roz thodi",
+    "hi": "रोज़ थोड़ी"
+   },
+   "b": {
+    "hg": "Sunday ko poori",
+    "hi": "संडे को पूरी"
+   },
+   "group": "ghar"
+  },
+  {
+   "id": "g-38",
+   "text": {
+    "hg": "Balcony me kya?",
+    "hi": "बालकनी में क्या?"
+   },
+   "a": {
+    "hg": "Paudhe",
+    "hi": "पौधे"
+   },
+   "b": {
+    "hg": "Jhoola",
+    "hi": "झूला"
+   },
+   "group": "ghar"
+  },
+  {
+   "id": "g-39",
+   "text": {
+    "hg": "Mehman kab achhe?",
+    "hi": "मेहमान कब अच्छे?"
+   },
+   "a": {
+    "hg": "Bata kar",
+    "hi": "बता कर"
+   },
+   "b": {
+    "hg": "Achanak",
+    "hi": "अचानक"
+   },
+   "group": "ghar"
+  },
+  {
+   "id": "g-40",
+   "text": {
+    "hg": "Alarm ek ya paanch?",
+    "hi": "अलार्म एक या पाँच?"
+   },
+   "a": {
+    "hg": "Ek",
+    "hi": "एक"
+   },
+   "b": {
+    "hg": "Paanch",
+    "hi": "पाँच"
+   },
+   "group": "ghar"
+  },
+  {
+   "id": "g-41",
+   "text": {
+    "hg": "Hug ya haath pakadna?",
+    "hi": "हग या हाथ पकड़ना?"
+   },
+   "a": {
+    "hg": "Hug",
+    "hi": "हग"
+   },
+   "b": {
+    "hg": "Haath pakadna",
+    "hi": "हाथ पकड़ना"
+   },
+   "group": "hum"
+  },
+  {
+   "id": "g-42",
+   "text": {
+    "hg": "Sorry kaise achha lagta hai?",
+    "hi": "सॉरी कैसे अच्छा लगता है?"
+   },
+   "a": {
+    "hg": "Bol kar",
+    "hi": "बोल कर"
+   },
+   "b": {
+    "hg": "Kuch kar ke",
+    "hi": "कुछ कर के"
+   },
+   "group": "hum"
+  },
+  {
+   "id": "g-43",
+   "text": {
+    "hg": "Udaas ho to kya chahiye?",
+    "hi": "उदास हो तो क्या चाहिए?"
+   },
+   "a": {
+    "hg": "Baat karna",
+    "hi": "बात करना"
+   },
+   "b": {
+    "hg": "Chup saath baithna",
+    "hi": "चुप साथ बैठना"
+   },
+   "group": "hum"
+  },
+  {
+   "id": "g-44",
+   "text": {
+    "hg": "Tareef sabke saamne ya akele me?",
+    "hi": "तारीफ़ सबके सामने या अकेले में?"
+   },
+   "a": {
+    "hg": "Sabke saamne",
+    "hi": "सबके सामने"
+   },
+   "b": {
+    "hg": "Akele me",
+    "hi": "अकेले में"
+   },
+   "group": "hum"
+  },
+  {
+   "id": "g-45",
+   "text": {
+    "hg": "Anniversary kaise?",
+    "hi": "एनिवर्सरी कैसे?"
+   },
+   "a": {
+    "hg": "Dhoom se",
+    "hi": "धूम से"
+   },
+   "b": {
+    "hg": "Chupchaap, bas hum",
+    "hi": "चुपचाप, बस हम"
+   },
+   "group": "hum"
+  },
+  {
+   "id": "g-46",
+   "text": {
+    "hg": "Din me baat kaise?",
+    "hi": "दिन में बात कैसे?"
+   },
+   "a": {
+    "hg": "Chhote message",
+    "hi": "छोटे मैसेज"
+   },
+   "b": {
+    "hg": "Ek lamba call",
+    "hi": "एक लंबा कॉल"
+   },
+   "group": "hum"
+  },
+  {
+   "id": "g-47",
+   "text": {
+    "hg": "Gift me kya?",
+    "hi": "गिफ़्ट में क्या?"
+   },
+   "a": {
+    "hg": "Cheez",
+    "hi": "चीज़"
+   },
+   "b": {
+    "hg": "Saath bitaya din",
+    "hi": "साथ बिताया दिन"
+   },
+   "group": "hum"
+  },
+  {
+   "id": "g-48",
+   "text": {
+    "hg": "Cricket ya koi serial?",
+    "hi": "क्रिकेट या कोई सीरियल?"
+   },
+   "a": {
+    "hg": "Cricket",
+    "hi": "क्रिकेट"
+   },
+   "b": {
+    "hg": "Serial",
+    "hi": "सीरियल"
+   },
+   "group": "pasand"
+  },
+  {
+   "id": "g-49",
+   "text": {
+    "hg": "Saree-kurta ya jeans?",
+    "hi": "साड़ी-कुर्ता या जींस?"
+   },
+   "a": {
+    "hg": "Saree-kurta",
+    "hi": "साड़ी-कुर्ता"
+   },
+   "b": {
+    "hg": "Jeans",
+    "hi": "जींस"
+   },
+   "group": "pasand"
+  },
+  {
+   "id": "g-50",
+   "text": {
+    "hg": "Phool ya paudha?",
+    "hi": "फूल या पौधा?"
+   },
+   "a": {
+    "hg": "Phool",
+    "hi": "फूल"
+   },
+   "b": {
+    "hg": "Paudha",
+    "hi": "पौधा"
+   },
+   "group": "pasand"
+  },
+  {
+   "id": "g-51",
+   "text": {
+    "hg": "Holi ya Diwali?",
+    "hi": "होली या दिवाली?"
+   },
+   "a": {
+    "hg": "Holi",
+    "hi": "होली"
+   },
+   "b": {
+    "hg": "Diwali",
+    "hi": "दिवाली"
+   },
+   "group": "pasand"
+  },
+  {
+   "id": "g-52",
+   "text": {
+    "hg": "Chhota sheher ya bada?",
+    "hi": "छोटा शहर या बड़ा?"
+   },
+   "a": {
+    "hg": "Chhota",
+    "hi": "छोटा"
+   },
+   "b": {
+    "hg": "Bada",
+    "hi": "बड़ा"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-53",
+   "text": {
+    "hg": "Lottery lage to pehle?",
+    "hi": "लॉटरी लगे तो पहले?"
+   },
+   "a": {
+    "hg": "Ghar",
+    "hi": "घर"
+   },
+   "b": {
+    "hg": "Duniya ghoomna",
+    "hi": "दुनिया घूमना"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-54",
+   "text": {
+    "hg": "60 ki umar me?",
+    "hi": "60 की उम्र में?"
+   },
+   "a": {
+    "hg": "Pahaad me ghar",
+    "hi": "पहाड़ में घर"
+   },
+   "b": {
+    "hg": "Bachchon ke paas",
+    "hi": "बच्चों के पास"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-55",
+   "text": {
+    "hg": "Apna cafe ya apna khet?",
+    "hi": "अपना कैफ़े या अपना खेत?"
+   },
+   "a": {
+    "hg": "Cafe",
+    "hi": "कैफ़े"
+   },
+   "b": {
+    "hg": "Khet",
+    "hi": "खेत"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-56",
+   "text": {
+    "hg": "Ek superpower?",
+    "hi": "एक सुपरपावर?"
+   },
+   "a": {
+    "hg": "Udna",
+    "hi": "उड़ना"
+   },
+   "b": {
+    "hg": "Gayab hona",
+    "hi": "ग़ायब होना"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-57",
+   "text": {
+    "hg": "Nayi bhasha ya naya saaz?",
+    "hi": "नई भाषा या नया साज़?"
+   },
+   "a": {
+    "hg": "Bhasha",
+    "hi": "भाषा"
+   },
+   "b": {
+    "hg": "Saaz",
+    "hi": "साज़"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-58",
+   "text": {
+    "hg": "Naukri ya apna kaam?",
+    "hi": "नौकरी या अपना काम?"
+   },
+   "a": {
+    "hg": "Naukri",
+    "hi": "नौकरी"
+   },
+   "b": {
+    "hg": "Apna kaam",
+    "hi": "अपना काम"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-59",
+   "text": {
+    "hg": "Ek mahine ki chhutti mile to?",
+    "hi": "एक महीने की छुट्टी मिले तो?"
+   },
+   "a": {
+    "hg": "Ek hi jagah",
+    "hi": "एक ही जगह"
+   },
+   "b": {
+    "hg": "Das jagah",
+    "hi": "दस जगह"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-60",
+   "text": {
+    "hg": "Mashhoor hona ya sukoon?",
+    "hi": "मशहूर होना या सुकून?"
+   },
+   "a": {
+    "hg": "Mashhoor",
+    "hi": "मशहूर"
+   },
+   "b": {
+    "hg": "Sukoon",
+    "hi": "सुकून"
+   },
+   "group": "sapne"
+  },
+  {
+   "id": "g-61",
+   "text": {
+    "hg": "Ek hafte bina phone ya bina chai?",
+    "hi": "एक हफ़्ते बिना फ़ोन या बिना चाय?"
+   },
+   "a": {
+    "hg": "Bina phone",
+    "hi": "बिना फ़ोन"
+   },
+   "b": {
+    "hg": "Bina chai",
+    "hi": "बिना चाय"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-62",
+   "text": {
+    "hg": "Sabke saamne naachna ya gaana?",
+    "hi": "सबके सामने नाचना या गाना?"
+   },
+   "a": {
+    "hg": "Naachna",
+    "hi": "नाचना"
+   },
+   "b": {
+    "hg": "Gaana",
+    "hi": "गाना"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-63",
+   "text": {
+    "hg": "Chhipkali ya cockroach?",
+    "hi": "छिपकली या कॉकरोच?"
+   },
+   "a": {
+    "hg": "Chhipkali",
+    "hi": "छिपकली"
+   },
+   "b": {
+    "hg": "Cockroach",
+    "hi": "कॉकरोच"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-64",
+   "text": {
+    "hg": "Thanda paani se nahana ya bina nahaye?",
+    "hi": "ठंडे पानी से नहाना या बिना नहाए?"
+   },
+   "a": {
+    "hg": "Thanda paani",
+    "hi": "ठंडा पानी"
+   },
+   "b": {
+    "hg": "Bina nahaye",
+    "hi": "बिना नहाए"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-65",
+   "text": {
+    "hg": "Ek din ke liye kya ban jao?",
+    "hi": "एक दिन के लिए क्या बन जाओ?"
+   },
+   "a": {
+    "hg": "Billi",
+    "hi": "बिल्ली"
+   },
+   "b": {
+    "hg": "Bachcha",
+    "hi": "बच्चा"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-66",
+   "text": {
+    "hg": "Poore din ulte kapde ya do alag joote?",
+    "hi": "पूरे दिन उल्टे कपड़े या दो अलग जूते?"
+   },
+   "a": {
+    "hg": "Ulte kapde",
+    "hi": "उल्टे कपड़े"
+   },
+   "b": {
+    "hg": "Alag joote",
+    "hi": "अलग जूते"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-67",
+   "text": {
+    "hg": "Bhoot dikhe to?",
+    "hi": "भूत दिखे तो?"
+   },
+   "a": {
+    "hg": "Bhaagna",
+    "hi": "भागना"
+   },
+   "b": {
+    "hg": "Dosti karna",
+    "hi": "दोस्ती करना"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-68",
+   "text": {
+    "hg": "Meri kaun si aadat badlein?",
+    "hi": "मेरी कौन सी आदत बदलें?"
+   },
+   "a": {
+    "hg": "Kharrate",
+    "hi": "खर्राटे"
+   },
+   "b": {
+    "hg": "Der karna",
+    "hi": "देर करना"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-69",
+   "text": {
+    "hg": "Hamesha 10 minute late ya 1 ghanta jaldi?",
+    "hi": "हमेशा 10 मिनट लेट या 1 घंटा जल्दी?"
+   },
+   "a": {
+    "hg": "Late",
+    "hi": "लेट"
+   },
+   "b": {
+    "hg": "Jaldi",
+    "hi": "जल्दी"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-70",
+   "text": {
+    "hg": "Karele ka juice ya mirchi ka halwa?",
+    "hi": "करेले का जूस या मिर्ची का हलवा?"
+   },
+   "a": {
+    "hg": "Karele ka juice",
+    "hi": "करेले का जूस"
+   },
+   "b": {
+    "hg": "Mirchi ka halwa",
+    "hi": "मिर्ची का हलवा"
+   },
+   "group": "masti"
+  },
+  {
+   "id": "g-71",
+   "text": {
+    "hg": "Pehle sorry kaun bolta hai?",
+    "hi": "पहले सॉरी कौन बोलता है?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-72",
+   "text": {
+    "hg": "Zyada phone kaun dekhta hai?",
+    "hi": "ज़्यादा फ़ोन कौन देखता है?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-73",
+   "text": {
+    "hg": "Kambal kaun kheenchta hai?",
+    "hi": "कंबल कौन खींचता है?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-74",
+   "text": {
+    "hg": "Rasta kaun bhoolta hai?",
+    "hi": "रास्ता कौन भूलता है?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-75",
+   "text": {
+    "hg": "Zyada kharcha kaun karta hai?",
+    "hi": "ज़्यादा ख़र्चा कौन करता है?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-76",
+   "text": {
+    "hg": "Taiyaar hone me kaun der karta hai?",
+    "hi": "तैयार होने में कौन देर करता है?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-77",
+   "text": {
+    "hg": "Film me pehle kaun sota hai?",
+    "hi": "फ़िल्म में पहले कौन सोता है?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-78",
+   "text": {
+    "hg": "Zyada ziddi kaun?",
+    "hi": "ज़्यादा ज़िद्दी कौन?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-79",
+   "text": {
+    "hg": "Pehle pyar kise hua?",
+    "hi": "पहले प्यार किसे हुआ?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
+  },
+  {
+   "id": "g-80",
+   "text": {
+    "hg": "Achhi chai kaun banata hai?",
+    "hi": "अच्छी चाय कौन बनाता है?"
+   },
+   "a": {
+    "hg": "Main",
+    "hi": "मैं"
+   },
+   "b": {
+    "hg": "Tum",
+    "hi": "तुम"
+   },
+   "group": "kaun"
   }
  ],
  "page": [

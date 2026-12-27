@@ -75,9 +75,9 @@ class Shayari {
 
 /// Two answers to a light question; both partners pick one.
 class Pair2 {
-  final String id;
+  final String id, group;
   final Tx text, a, b;
-  Pair2(Map j) : id = j['id'], text = Tx.of(j['text']), a = Tx.of(j['a']), b = Tx.of(j['b']);
+  Pair2(Map j) : id = j['id'], group = j['group'] ?? 'pasand', text = Tx.of(j['text']), a = Tx.of(j['a']), b = Tx.of(j['b']);
 }
 
 class AppPage {

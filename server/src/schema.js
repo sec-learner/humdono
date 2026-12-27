@@ -31,6 +31,8 @@ export const PRINCIPLES = {
 export const MOODS = { pyar: 'Love', yaad: 'Missing you', tareef: 'Praise', shukriya: 'Thanks', sorry: 'Making up', himmat: 'Encouragement', subah: 'Morning', raat: 'Night', masti: 'Fun', raasta: 'Coming and going', fikar: 'Caring', coupon: 'Love coupon' };
 // Photos that ship inside the app. A new one needs an app update; without one the emoji shows.
 const PHOTOS = Object.fromEntries(['none', 'paneer', 'biryani', 'dal', 'rajma', 'chole', 'kadhi', 'palak', 'bhindi', 'khichdi', 'butterchicken', 'egg', 'fish', 'thali', 'paratha', 'poha', 'dosa', 'idli', 'puri', 'pavbhaji', 'pakora', 'chowmein', 'pasta', 'chai', 'halwa', 'kheer', 'chocolate', 'icecream', 'cake', 'gulabjamun', 'jalebi', 'rasmalai', 'samosa', 'golgappa', 'momos', 'pizza', 'chips', 'rose', 'gajra', 'fruits'].map((k) => [k, k === 'none' ? 'No photo, show the emoji' : k]));
+// In “Who is it?” the app puts the two names in place of the answers.
+export const GAME_ROUNDS = { khana: 'Food', ghoom: 'Travel', ghar: 'Home', hum: 'The two of us', pasand: 'Favourites', sapne: 'Dreams', masti: 'Silly', kaun: 'Who is it?' };
 const f = (name, label, type, extra = {}) => ({ name, label, type, ...extra });
 export const KINDS = {
   task: { label: 'Care tasks', hint: 'One task a day on the home screen. “When to show” matches it to how the partner is doing.', fields: [
@@ -61,13 +63,14 @@ export const KINDS = {
     f('text', 'Message', 'text2', { max: 160 }), f('mood', 'Occasion', 'select', { options: MOODS })] },
   wish: { label: 'Food and requests', hint: 'The lists for “What shall we eat?” and “Please bring”. Choose older emoji: new ones show as empty boxes on old phones. No brand names.', fields: [
     f('name', 'Name', 'text2', { max: 40 }), f('type', 'Which list', 'select', { options: { cook: 'What shall we eat?', bring: 'Please bring' } }),
-    f('group', 'Section', 'select', { options: { khana: 'Meals', nashta: 'Snacks', meetha: 'Sweets', pyar: 'Love', ghar: 'For the home' } }),
+    f('group', 'Section', 'select', { options: { khana: 'Meals', nonveg: 'Meat, fish and egg', nashta: 'Snacks', halka: 'Light food', peena: 'Drinks', meetha: 'Sweets', sabzi: 'Vegetables and fruit', kirana: 'Groceries', ghar: 'For the home', pyar: 'Love' } }),
     f('emoji', 'Emoji', 'text', { max: 8 }), f('photo', 'Photo', 'select', { options: PHOTOS })] },
   shayari: { label: 'Shayari', hint: 'Your own lines: set the year of death to 0. Otherwise only add poets who died more than 60 years ago. Check the text against a printed book. No living poets, film songs or “unknown” verses from the internet.', fields: [
     f('text', 'Shayari', 'text2', { max: 240 }), f('meaning', 'Simple meaning', 'text2', { max: 160, optional: true }), f('poet', 'Poet', 'text2', { max: 40 }),
     f('died', 'Year of death (0 = written by us)', 'number', { min: 0, max: 2100 }), f('source', 'Source', 'text2', { max: 60, optional: true }),
     f('mood', 'Occasion', 'select', { options: Object.fromEntries(Object.entries(MOODS).filter(([k]) => !['coupon', 'raasta', 'fikar'].includes(k))) })] },
-  game: { label: 'This or that', hint: 'A light question with two answers. Both partners pick, and then both picks show. No question that could start a fight.', fields: [
+  game: { label: 'This or that', hint: 'A light question with two answers. Questions of one round are sent together, so keep about ten in each. No question that could start a fight.', fields: [
+    f('group', 'Round', 'select', { options: GAME_ROUNDS }),
     f('text', 'Question', 'text2', { max: 90 }), f('a', 'First answer', 'text2', { max: 30 }), f('b', 'Second answer', 'text2', { max: 30 })] },
   page: { label: 'Privacy and terms', fixed: true, hint: 'Shown on the website and in the app. Have a lawyer check them before launch.', fields: [
     f('title', 'Title', 'text2', { max: 80 }), f('body', 'Text', 'long2', { max: 20000 })] },

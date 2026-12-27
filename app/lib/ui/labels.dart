@@ -36,16 +36,34 @@ const Lab openWhen = {
   'sad': ('Jab mann udaas ho', 'When you feel low'), 'miss': ('Jab meri yaad aaye', 'When you miss me'), 'angry': ('Jab mujh par gussa aaye', 'When you are angry with me'),
   'sleep': ('Jab neend na aaye', 'When you can\'t sleep'), 'proud': ('Jab khud par shak ho', 'When you doubt yourself'),
 };
-const Lab ways = {
-  'left': ('Nikal gaye', 'Just left'), 'late': ('Aaj der hogi', 'Running late'), 'near': ('Bas pahunchne wale', 'Almost there'), 'safe': ('Pahunch gaye', 'Reached safely'),
-};
 /// Answers to a request, by kind. Saying "not today" is always one of them.
 const Map<String, Lab> replies = {
   'cook': {'yes': ('Haan, zaroor', 'Yes, sure'), 'tog': ('Saath me banayein', 'Let\'s make it together'), 'ord': ('Bahar se mangwa lein', 'Let\'s order in'), 'later': ('Aaj nahi, kal?', 'Not today, tomorrow?')},
   'bring': {'ok': ('Theek hai, le aate hain', 'Okay, will bring it'), 'got': ('Le liya', 'Got it'), 'no': ('Nahi mila, kal?', 'Couldn\'t find it, tomorrow?')},
-  'way': {'wait': ('Intezaar hai', 'Waiting for you'), 'care': ('Sambhal kar aana', 'Come safely')},
+  'way': {'wait': ('Intezaar hai', 'Waiting for you'), 'care': ('Sambhal kar aana', 'Come safely'), 'chai': ('Chai chadha di', 'Tea is on'), 'khana': ('Khana garam hai', 'Food is hot'), 'hug': ('Hug taiyaar hai', 'A hug is ready')},
+  'arrived': {'good': ('Achha hua', 'Good to know'), 'love': ('Dhyan rakhna', 'Take care')},
+  'ask': {'15': ('15 minute me', 'In 15 minutes'), '30': ('Aadhe ghante me', 'In half an hour'), '60': ('Ek ghante me', 'In an hour'), 'late': ('Aaj der hogi', 'Late today'), 'tell': ('Bata denge', 'Will let you know')},
 };
-const Lab groups = {'khana': ('Khana', 'Meals'), 'nashta': ('Nashta', 'Snacks'), 'meetha': ('Meetha', 'Sweets'), 'pyar': ('Pyar', 'Romance'), 'ghar': ('Ghar ka saamaan', 'For the house')};
+Lab? repliesTo(J x) => replies[x['k'] != 'way' ? x['k'] : x['st'] == 'ask' ? 'ask' : const {'safe', 'work'}.contains(x['st']) ? 'arrived' : 'way'];
+/// The answer in words. A half-done list says how far it is.
+String? replyText(AppState a, J x) {
+  final r = x['r'];
+  if (r is! String) return null;
+  if (r.startsWith('got:') && x['o'] is List) return a.tr('${(x['o'] as List).length} me se ${r.substring(4).split(',').length} le liya', 'Got ${r.substring(4).split(',').length} of ${(x['o'] as List).length}');
+  final l = repliesTo(x);
+  return l == null ? reactionOf(r) : say(a, l)[r];
+}
+/// Kinds whose bubble has buttons of its own.
+const ownButtons = {'game', 'choose', 'round', 'picks'};
+const Lab groups = {
+  'khana': ('Khana', 'Meals'), 'nonveg': ('Non-veg', 'Non-veg'), 'nashta': ('Nashta', 'Snacks'), 'halka': ('Halka khana', 'Light food'), 'peena': ('Peene ko', 'Drinks'), 'meetha': ('Meetha', 'Sweets'),
+  'sabzi': ('Sabzi aur phal', 'Vegetables and fruit'), 'kirana': ('Kirana', 'Groceries'), 'ghar': ('Ghar ka saamaan', 'For the house'), 'pyar': ('Pyar', 'Romance'),
+};
+/// Rounds of "Ye ya wo": emoji, Hinglish, English, Hindi.
+const rounds = {
+  'khana': ('🍛', 'Khana-peena', 'Food', 'खाना-पीना'), 'ghoom': ('🧳', 'Ghoomna-phirna', 'Travel', 'घूमना-फिरना'), 'hum': ('💞', 'Hum dono', 'The two of us', 'हम दोनों'), 'kaun': ('🤭', 'Hum me se kaun?', 'Which one of us?', 'हम में से कौन?'),
+  'masti': ('🤪', 'Ajeeb sawaal', 'Silly questions', 'अजीब सवाल'), 'pasand': ('⭐', 'Pasand apni apni', 'Favourites', 'पसंद अपनी अपनी'), 'ghar': ('🏡', 'Ghar ki baat', 'At home', 'घर की बात'), 'sapne': ('🌠', 'Sapne', 'Dreams', 'सपने'),
+};
 /// The first versions sent these four as words, and still do not know others.
 const reactions = {'heart': '❤️', 'hug': '🤗', 'laugh': '😄', 'eyes': '😍'};
 String? reactionOf(String? r) => reactions[r] ?? r;

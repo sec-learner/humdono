@@ -96,6 +96,9 @@ Message partner tak usi locked update me jaata hai jisme baaki jaankari jaati ha
 
 ### Photo, emoji aur 3D
 
+- **Khel ka round** (`ui/round_page.dart`): poora round ya ek sawaal pehle bhej do, apna jawab dena zaroori nahi; dono ke jawab baad me milaye jaate hain.
+- **Raasta** (`ui/trip.dart`): ghar aane ka andaza sirf ghadi se chalta hai, location kabhi nahi li jaati.
+- Photo ke effect: rang aur kalakari `core/photo_looks.dart`, frame aur motion `core/photo_fx.dart`. Sab dot-dar-dot code se bante hain, koi bahari tasveer nahi.
 - **Photo** (`core/photo.dart`, `ui/photo_page.dart`): phone par hi chhoti hoti hai, GPS jaisi andar ki jaankari hat jaati hai, aur cartoon, pencil, painting wagairah ya GIF banti hai. Phir apni alag key se lock ho kar `/api/v1/blob/ID` par jaati hai. Saamne wale ke phone par pahunchte hi server se mit jaati hai, warna 30 din baad.
 - Phone par har photo alag encrypted file hai (`pics/`), gallery me tabhi jab user “Save” kare.
 - **Emoji** (`ui/emoji.dart`): list `assets/emoji.json` (emojibase, MIT). `actOf` batata hai ki kaunsi emoji kaise hilegi.

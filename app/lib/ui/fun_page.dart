@@ -1,44 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import '../app_state.dart';
-import '../core/content.dart';
 import '../core/dates.dart';
 import 'kit.dart';
 import 'love_page.dart';
-
-Future<void> _go(BuildContext context, String kind, String x, J extra) async {
-  final a = context.appNow, nav = Navigator.of(context), root = nav.context;
-  await a.sendLove(kind, x, extra: extra);
-  nav.popUntil((r) => r.isFirst);
-  a.showChat();
-  a.auto ? a.syncNow().ignore() : root.mounted ? await deliver(root) : null;
-}
-
-/// This or that: my pick goes along, hidden until the partner has picked too.
-class GamePage extends StatelessWidget {
-  const GamePage({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final a = context.app, h = a.hindi, sent = {for (final x in a.allLove) if (x['k'] == 'game') x['g']?['id']};
-    final all = [...a.content.games]..sort((x, y) => (sent.contains(x.id) ? 1 : 0) - (sent.contains(y.id) ? 1 : 0));
-    return SubPage(a.tr('Ye ya wo?', 'This or that?'), [
-      Text(a.tr('Apna jawab chuno. ${a.partner} ko pehle sawaal dikhega, aur jawab dene ke baad aapka jawab khulega.', 'Pick your answer. ${a.partner} sees the question first, and your answer opens after theirs.')),
-      const SizedBox(height: 14),
-      for (final Pair2 g in all)
-        Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(g.text.get(h), style: context.text.titleMedium),
-          if (sent.contains(g.id)) Text(a.tr('Khel chuke ho', 'Played before'), style: context.text.bodySmall),
-          const SizedBox(height: 10),
-          Row(children: [
-            for (final (i, t) in [g.a, g.b].indexed) ...[
-              if (i == 1) const SizedBox(width: 10),
-              Expanded(child: FilledButton.tonal(onPressed: !a.paired ? null : () => _go(context, 'game', g.text.get(h), {'g': {'id': g.id, 'a': g.a.get(h), 'b': g.b.get(h), 'm': i}}), child: Text(t.get(h), textAlign: TextAlign.center))),
-            ],
-          ]),
-        ])),
-      if (!a.paired) Text(a.tr('Khelne ke liye pehle partner se judo.', 'Connect with your partner to play.')),
-    ]);
-  }
-}
 
 /// The days that made the two of them, on one line. Both can add.
 class StoryPage extends StatefulWidget {
