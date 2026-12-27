@@ -1,15 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, generateKeyPairSync, createVerify } from 'node:crypto';
 import { openDb, addUser, sha, totpAt } from '../src/db.js';
 import { createApp, isoWeek, weeksSince } from '../src/app.js';
+import { openPush } from '../src/push.js';
 import { validate, publishProblems, KINDS } from '../src/schema.js';
 
 // Needs a MongoDB to talk to; uses its own throwaway database there.
 const db = await openDb(process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27017', `humdono_test_${randomBytes(4).toString('hex')}`);
 for (const r of ['owner', 'editor', 'viewer']) await addUser(db, `${r}@t`, 'correct horse 1', r);
-const srv = await createApp(db, { trustProxy: true, secureCookie: false, androidCert: 'AA:BB', pingMs: 300 });
+// Google, played by a function that writes down what it was asked.
+const google = { sent: [], logins: 0, answer: () => [200, {}] };
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048, publicKeyEncoding: { type: 'spki', format: 'pem' }, privateKeyEncoding: { type: 'pkcs8', format: 'pem' } });
+const enc = (o) => Buffer.from(JSON.stringify(o)).toString('base64');
+const appFile = { project_info: { project_id: 'hd', project_number: '42' }, client: [{ client_info: { mobilesdk_app_id: '1:42:android:x', android_client_info: { package_name: 'app.humdono.care' } }, api_key: [{ current_key: 'AIza' }] }] };
+const keyFile = { type: 'service_account', project_id: 'hd', client_email: 'a@hd', private_key: privateKey };
+const push = openPush({ app: enc(appFile), key: enc(keyFile), fetch: async (url, o) => {
+  if (url.includes('oauth2')) {
+    google.logins++; const [h, p, sig] = o.body.get('assertion').split('.');
+    assert.ok(createVerify('RSA-SHA256').update(`${h}.${p}`).verify(publicKey, sig, 'base64url'));
+    return Response.json({ access_token: 'T', expires_in: 3600 });
+  }
+  assert.equal(o.headers.authorization, 'Bearer T'); const b = JSON.parse(o.body); google.sent.push(b);
+  const [status, j] = google.answer(b); return Response.json(j, { status });
+} });
+const srv = await createApp(db, { push, trustProxy: true, secureCookie: false, androidCert: 'AA:BB', pingMs: 300 });
 await new Promise((r) => srv.listen(0, r));
 test.after(async () => { srv.closeAllConnections(); srv.close(); await db.mongo.dropDatabase(); await db.close(); });
 const base = `http://127.0.0.1:${srv.address().port}`;
@@ -204,4 +220,29 @@ test('chatting is not cut off, but one mailbox cannot be flooded', async () => {
 test('invitation page and app link file', async () => {
   const p = await call('GET', '/j'); assert.equal(p.s, 200); assert.match(p.j, /open\.js/);
   assert.deepEqual((await call('GET', '/.well-known/assetlinks.json')).j[0].target, { namespace: 'android_app', package_name: 'app.humdono.care', sha256_cert_fingerprints: ['AA:BB'] });
+});
+test('push says only that something came, to the phone that reads the box', async () => {
+  const b = hex(), t = 'tok:' + 'a'.repeat(140), put = (raw, path = b) => call('POST', `/api/v1/relay/${path}`, { raw });
+  const until = async (n) => { for (let i = 0; i < 100 && google.sent.length < n; i++) await new Promise((r) => setTimeout(r, 20)); assert.equal(google.sent.length, n); };
+  assert.deepEqual((await call('GET', '/api/v1/push')).j, { on: true, project: 'hd', sender: '42', app: '1:42:android:x', key: 'AIza' });
+  assert.equal((await call('PUT', `/api/v1/relay/${b}/push`, { body: { token: 'short' } })).s, 400);
+  assert.equal((await call('PUT', `/api/v1/relay/${b}/push`, { body: { token: t } })).s, 200);
+  assert.ok(!JSON.stringify(await db.phones.find().toArray()).includes(b)); // only a hash of the box is stored
+  await put(randomBytes(64)); await until(1);
+  const m = google.sent[0].message; assert.equal(m.token, t); assert.equal(m.android.priority, 'HIGH');
+  assert.deepEqual(Object.keys(m).sort(), ['android', 'data', 'token']); assert.deepEqual(m.data, { n: String((await call('GET', `/api/v1/relay/${b}?peek=1`)).j.last), b: sha(b).slice(0, 16) });
+  await call('POST', `/api/v1/relay/${b}?quiet=1`, { raw: randomBytes(64) }); await put(randomBytes(64), hex()); // a receipt, and a box nobody registered
+  await put(randomBytes(64)); await until(2); assert.equal(google.logins, 1);
+  google.answer = () => [404, { error: { details: [{ errorCode: 'UNREGISTERED' }] } }];
+  await put(randomBytes(64)); await until(3); await new Promise((r) => setTimeout(r, 100)); assert.equal(await db.phones.countDocuments(), 0);
+  google.answer = () => [200, {}];
+  await call('PUT', `/api/v1/relay/${b}/push`, { body: { token: t } }); await call('DELETE', `/api/v1/relay/${b}/push`);
+  await put(randomBytes(64)); await new Promise((r) => setTimeout(r, 200)); assert.equal(google.sent.length, 3);
+});
+test('push files are checked', () => {
+  assert.equal(openPush({}), null);
+  assert.throws(() => openPush({ app: enc(appFile) }), /both/);
+  assert.throws(() => openPush({ app: 'x', key: enc(keyFile) }), /not readable/);
+  assert.throws(() => openPush({ app: enc({ ...appFile, client: [] }), key: enc(keyFile) }), /not for app/);
+  assert.throws(() => openPush({ app: enc(appFile), key: enc({ ...keyFile, project_id: 'other' }) }), /different/);
 });

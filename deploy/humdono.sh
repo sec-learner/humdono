@@ -2,6 +2,7 @@
 # Runs Humdono on a server. Touches nothing but its own things.
 set -euo pipefail
 FILE=$([ -z "${2:-}" ] || readlink -f "$2" || true)
+FILE2=$([ -z "${3:-}" ] || readlink -f "$3" || true)
 cd "$(dirname "$(readlink -f "$0")")"
 die() { echo "STOPPED: $*" >&2; exit 1; }
 root() { [ "$(id -u)" = 0 ] || die "run this with sudo"; }
@@ -107,6 +108,28 @@ restore() {
   dc start app; echo "Restored."
 }
 
+push() { # the two files from the Firebase console, in either order
+  load; local f app="" key=""
+  for f in "$1" "$2"; do
+    [ -s "$f" ] || die "give both files: ./humdono.sh push google-services.json service-account-key.json"
+    if grep -q '"service_account"' "$f"; then key=$f; elif grep -q '"mobilesdk_app_id"' "$f"; then app=$f; else die "$f is not one of the two Firebase files"; fi
+  done
+  [ -n "$app" ] && [ -n "$key" ] || die "both files are of the same kind. One is google-services.json, the other is the service account key."
+  local PUSH_APP PUSH_KEY; PUSH_APP=$(base64 -w0 "$app"); PUSH_KEY=$(base64 -w0 "$key"); export PUSH_APP PUSH_KEY
+  dc build -q app
+  # Tried out first. Nothing is saved until Google accepts it.
+  dc run --rm --no-deps -T app node src/push.js || die "nothing was changed. See the line above."
+  local t; t=$(umask 077; mktemp ./.env.XXXXXX)
+  { grep -vE '^PUSH_(APP|KEY)=' .env; echo "PUSH_APP=$PUSH_APP"; echo "PUSH_KEY=$PUSH_KEY"; } > "$t"; mv "$t" .env
+  up
+  echo "Push is on. The key is now in $PWD/.env, so you can delete the file $key"
+}
+
+push_off() {
+  load; local t; t=$(umask 077; mktemp ./.env.XXXXXX)
+  grep -vE '^PUSH_(APP|KEY)=' .env > "$t"; mv "$t" .env; unset PUSH_APP PUSH_KEY; up; echo "Push is off."
+}
+
 cron() {
   root; local u; u=$(stat -c %U .)
   printf '# humdono-managed\n17 3 * * * %s %s/humdono.sh backup >/dev/null\n' "$u" "$PWD" > /etc/cron.d/humdono
@@ -116,8 +139,10 @@ cron() {
 case "${1:-}" in
   up|web|backup|cron) "$1" ;;
   web-off) web_off ;;
+  push) push "$FILE" "$FILE2" ;;
+  push-off) push_off ;;
   restore) restore "$FILE" ;;
   status) load; dc ps; dc logs --tail 20 app ;;
   stop) load; dc stop ;;
-  *) echo "Commands: up | web | status | backup | restore FILE | cron | web-off | stop"; exit 1 ;;
+  *) echo "Commands: up | web | status | backup | restore FILE | cron | push FILE FILE | push-off | web-off | stop"; exit 1 ;;
 esac

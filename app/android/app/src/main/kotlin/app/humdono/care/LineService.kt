@@ -55,7 +55,7 @@ class LineService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        if (!News.instant(this)) {
+        if (!News.line(this)) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -139,7 +139,7 @@ class LineService : Service() {
         /** Starts or stops the line to match what is wanted now. */
         fun sync(c: Context) {
             val i = Intent(c, LineService::class.java)
-            if (!News.instant(c)) {
+            if (!News.line(c)) {
                 url = null
                 // Never stopService(): a start still on its way would then crash the app.
                 // A service that is only now starting sees for itself that it is not wanted.

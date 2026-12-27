@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Android's side of "something came for you" while the app is closed: one quiet
-/// connection that reports at once, and a check every 15 minutes in case the
-/// phone cut it. Neither can open a message: only the mailbox name is handed
+/// Android's side of "something came for you" while the app is closed: a
+/// push through Google, or one quiet connection where that is not possible, and
+/// a check every 15 minutes behind both. None can open a message: only the mailbox name is handed
 /// over, never a key.
 class Watch {
   static const _ch = MethodChannel('humdono/watch');

@@ -57,10 +57,11 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 
 ## Partner ka update, app band ho tab bhi
 
-- `LineService.kt` ek foreground service hai jo server se ek connection khula rakhta hai (`/api/v1/relay/BOX/live`). Kuch aate hi server ek number likhta hai aur phone notification deta hai. Isi wajah se notification bar me ek chup “Connected” line rehti hai, jise lamba daba kar chhupaya ja sakta hai.
-- `PeekJob.kt` har 15 minute me ek baar khud dekhta hai, aur service band ho gayi ho to dobara chalata hai.
-- Dono ke paas sirf mailbox ka pata hota hai, key nahi. Firebase ya Google ka istemal nahi hai.
-- Phone so jaye tab bhi chale, iske liye user ko “battery ki rok hatao” dabana padta hai. App khud poochhta hai. Xiaomi, Vivo, Oppo, Realme me Autostart bhi chahiye.
+- **Google push (FCM)** pehla raasta hai, `Push.kt` aur `server/src/push.js`. Server Google se sirf “kuch aaya” kehta hai, Google phone ko jagata hai, aur app notification dikhati hai. Koi hamesha wali line nahi rehti. Firebase ki jaankari app me nahi, server par hai (`GET /api/v1/push`), isliye use badalne par nayi APK nahi chahiye.
+- **`LineService.kt`** tabhi chalta hai jab server par Firebase set na ho ya phone me Google services na hon. Ye ek connection khula rakhta hai (`/api/v1/relay/BOX/live`), aur Android iske liye “Connected” line dikhana zaroori karta hai.
+- `PeekJob.kt` har 15 minute me ek baar khud dekhta hai, aur dono raaston ko theek rakhta hai.
+- Kisi ke paas key nahi hoti, sirf mailbox ka pata. Google ko wo pata bhi nahi milta.
+- Sirf LineService ke liye: phone so jaye tab bhi chale, iske liye user ko “battery ki rok hatao” dabana padta hai. App khud poochhta hai. Xiaomi, Vivo, Oppo, Realme me Autostart bhi chahiye.
 
 ## Content ke naye hisse
 

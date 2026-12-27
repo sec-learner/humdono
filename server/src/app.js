@@ -24,7 +24,7 @@ function limiter() {
   };
 }
 
-export async function createApp(db, { trustProxy = false, secureCookie = true, androidCert = '', pingMs = 40e3 } = {}) {
+export async function createApp(db, { trustProxy = false, secureCookie = true, androidCert = '', push = null, pingMs = 40e3 } = {}) {
   const limit = limiter();
   const file = (n) => readFileSync(new URL(`../admin/${n}`, import.meta.url));
   const statics = {
@@ -39,7 +39,7 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
   const newest = await db.versions.findOne({}, { sort: { _id: -1 } }); setPub(newest._id, newest.bundle);
   const published = () => pub;
   const sweep = () => Promise.all([
-    db.relay.deleteMany({ at: { $lt: now() - RELAY_TTL } }), db.sessions.deleteMany({ expires_at: { $lt: now() } }), db.premium.deleteMany({ expires_at: { $lt: now() - 30 * DAY } }),
+    db.relay.deleteMany({ at: { $lt: now() - RELAY_TTL } }), db.sessions.deleteMany({ expires_at: { $lt: now() } }), db.phones.deleteMany({ at: { $lt: now() - 90 * DAY } }), db.premium.deleteMany({ expires_at: { $lt: now() - 30 * DAY } }),
   ]).catch((e) => console.error('sweep', e.message));
   await sweep(); const timer = setInterval(sweep, HOUR); timer.unref();
 
@@ -81,6 +81,19 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
   const tell = (b, line) => { for (const s of live.get(b) ?? []) s.write(line); };
   const pinger = setInterval(() => { for (const b of live.keys()) tell(b, '\n'); }, pingMs); pinger.unref();
 
+  // A mailbox is read by one phone, so it has at most one push address.
+  const wake = async (b, id) => {
+    const t = push && (await db.phones.findOne({ _id: b }))?.token;
+    if (t && await push.send(t, { n: String(id), b: b.slice(0, 16) }) === 'gone') await db.phones.deleteOne({ _id: b, token: t });
+  };
+  on('GET', '/api/v1/push', () => push ? push.config : { on: false });
+  on('PUT', '/api/v1/relay/:box/push', async (c) => {
+    limit(`pushreg:${c.ip}`, 6000, HOUR); limit(`pushregbox:${box(c)}`, 60, HOUR); need(push, 404, 'Push is not set up');
+    const { token } = await json(c, 8e3); need(typeof token === 'string' && /^[\w:-]{20,4096}$/.test(token), 400, 'Invalid token');
+    await db.phones.replaceOne({ _id: box(c) }, { token, at: now() }, { upsert: true }); return { ok: true };
+  });
+  on('DELETE', '/api/v1/relay/:box/push', async (c) => { await db.phones.deleteOne({ _id: box(c) }); return { ok: true }; });
+
   const box = (c) => { need(/^[a-f0-9]{64}$/.test(c.p.box), 400, 'Invalid mailbox'); return sha(c.p.box); };
   on('POST', '/api/v1/relay/:box', async (c) => {
     // Mobile networks put thousands of people behind one address, so the tight
@@ -93,6 +106,7 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     // so a lower number must never turn up after a higher one.
     const id = await db.lock('relay', async () => (await db.relay.insertOne({ _id: await db.next('relay'), box: b, body, at: now(), quiet })).insertedId);
     tell(b, `${quiet ? '~' : ''}${id}\n`);
+    if (!quiet) wake(b, id).catch((e) => console.error('push', e.message));
     const extra = await db.relay.find({ box: b }, { projection: { _id: 1 } }).sort({ _id: -1 }).skip(RELAY_MAX).limit(1).next();
     if (extra) await db.relay.deleteMany({ box: b, _id: { $lte: extra._id } });
     c.res.statusCode = 201; return { ok: true };

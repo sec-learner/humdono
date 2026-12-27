@@ -241,7 +241,7 @@ class SharePage extends StatelessWidget {
           ),
           if (a.auto) SwitchListTile(
             title: Text(a.tr('Turant notification', 'Instant notifications')),
-            subtitle: Text(a.tr('App band ho tab bhi. Iske liye phone ek chhota sa connection khula rakhta hai. Band karoge to 15 minute ya zyada lag sakte hain.', 'Even when the app is closed. The phone keeps one small connection open for this. If off, it can take 15 minutes or more.')),
+            subtitle: Text(a.tr('App band ho tab bhi. Google sirf phone ko jagata hai, message nahi dekhta. Band karoge to 15 minute ya zyada lag sakte hain.', 'Even when the app is closed. Google only wakes the phone and never sees the message. If off, it can take 15 minutes or more.')),
             value: a.setting('instant', true), onChanged: (v) => a.set('instant', v),
           ),
         ]),

@@ -10,15 +10,18 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 
 /**
- * What both the open line and the 15 minute check share: the mailbox to look
+ * What Google's push, the open line and the 15 minute check share: the mailbox to look
  * at, and the notification. Only the mailbox address is kept here, no key, so
- * neither of them can read anything.
+ * none of them can read anything.
  */
 object News {
     const val TAG = "partner"
     fun prefs(c: Context) = c.getSharedPreferences("peek", Context.MODE_PRIVATE)
     fun url(c: Context): String? = prefs(c).getString("url", null)?.substringBefore('?')
     fun instant(c: Context) = url(c) != null && prefs(c).getBoolean("instant", true)
+
+    /** The permanent notification is only there when Google cannot do the job. */
+    fun line(c: Context) = instant(c) && !Push.on(c)
 
     fun openApp(c: Context): PendingIntent = PendingIntent.getActivity(
         c, 0, Intent(Intent.ACTION_VIEW, Uri.parse("humdono://chat"), c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),

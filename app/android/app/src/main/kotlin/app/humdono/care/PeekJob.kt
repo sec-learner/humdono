@@ -17,6 +17,7 @@ import org.json.JSONObject
 class PeekJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         LineService.sync(applicationContext)
+        Push.keep(applicationContext)
         Thread {
             var retry = false
             try { peek() } catch (e: Exception) { retry = e is java.io.IOException }
@@ -57,7 +58,7 @@ class PeekJob : JobService() {
                 if (!same || js.allPendingJobs.none { it.id == ID }) js.schedule(JobInfo.Builder(ID, ComponentName(c, PeekJob::class.java))
                     .setPeriodic(15 * 60 * 1000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY).setPersisted(true).build())
             }
-            LineService.sync(c)
+            Push.sync(c) // then starts or stops the line
         }
     }
 }

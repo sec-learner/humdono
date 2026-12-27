@@ -22,7 +22,8 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "humdono/watch").setMethodCallHandler { call, result ->
             when (call.method) {
                 "set" -> { PeekJob.set(applicationContext, call.arguments as Map<*, *>?); result.success(null) }
-                "batteryFree" -> result.success(batteryFree())
+                // Google wakes the app by itself; only the line needs the exception.
+                "batteryFree" -> result.success(!News.line(applicationContext) || batteryFree())
                 "connected" -> result.success(LineService.connected)
                 "askBattery" -> { askBattery(); result.success(null) }
                 else -> result.notImplemented()

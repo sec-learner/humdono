@@ -71,7 +71,12 @@ Aakhri 14 backup `deploy/backups/` me rehte hain. Ye usi server par hain, isliye
   "Bot Fight Mode" (free plan) kisi rule se skip nahi hota. Wo on ho to use band karo, ya is record ko "DNS only" rakho.
 - **Cloudflare ke IP:** `nginx/cloudflare-ips.txt` me hain. Kabhi badlein to [cloudflare.com/ips](https://www.cloudflare.com/ips/) se file badal kar `web` dobara chalao.
 - **Nginx Docker me ho:** `web` command host ke Nginx ke liye hai. Us haal me Nginx ko is app ke network se jodna padega.
-- **Turant message:** har jude hue phone ka ek connection khula rehta hai. Nginx har connection par do ginta hai aur ye hadd (`worker_connections`, Ubuntu me 768 har worker) sabhi sites ki saanjhi hai. 500 se zyada log judne se pehle ise `/etc/nginx/nginx.conf` me badhao.
+- **Google push (notification bina “Connected” line ke):**
+  1. https://console.firebase.google.com par project banao (Google Analytics ki zaroorat nahi).
+  2. **Add app > Android**, package name `app.humdono.care`. `google-services.json` download karo. Aage ke steps chhod do.
+  3. **Project settings > Service accounts > Generate new private key**. Ye file raaz hai: kisi ko mat bhejo, GitHub par mat daalo.
+  4. Dono file server par le jao aur `./humdono.sh push google-services.json key-file.json` chalao. Pehle Google se jaancha jaata hai, phir save hota hai. Band karna ho to `./humdono.sh push-off`.
+- **Turant message, jab Google push na ho:** har jude hue phone ka ek connection khula rehta hai. Nginx har connection par do ginta hai aur ye hadd (`worker_connections`, Ubuntu me 768 har worker) sabhi sites ki saanjhi hai. 500 se zyada log judne se pehle ise `/etc/nginx/nginx.conf` me badhao.
 - **Link seedha app me khule:** server `/.well-known/assetlinks.json` deta hai. App kisi nayi key se sign ho to `.env` me `ANDROID_CERT` me uska SHA-256 likh kar `up` chalao.
 - **Ek hi app container chalao.** Rate limit aur message ka kram usi ek process me sambhalta hai.
 - **MongoDB 8** ko AVX wala CPU chahiye. `check.sh` bata deta hai.
