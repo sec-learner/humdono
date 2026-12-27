@@ -46,7 +46,10 @@ const Map<String, Lab> replies = {
   'way': {'wait': ('Intezaar hai', 'Waiting for you'), 'care': ('Sambhal kar aana', 'Come safely')},
 };
 const Lab groups = {'khana': ('Khana', 'Meals'), 'nashta': ('Nashta', 'Snacks'), 'meetha': ('Meetha', 'Sweets'), 'pyar': ('Pyar', 'Romance'), 'ghar': ('Ghar ka saamaan', 'For the house')};
+/// The first versions sent these four as words, and still do not know others.
 const reactions = {'heart': '❤️', 'hug': '🤗', 'laugh': '😄', 'eyes': '😍'};
+String? reactionOf(String? r) => reactions[r] ?? r;
+String reactionKey(String emoji) => reactions.entries.where((e) => e.value == emoji).firstOrNull?.key ?? emoji;
 const Lab shareNotes = {
   'meds': ('Sirf ginti, dawai ka naam nahi', 'Only the count, never the medicine name'), 'info': ('Blood group, allergy, doctor', 'Blood group, allergies, doctor'),
   'phase': ('Sirf “aaram ke din” jaisi baat, date nahi', 'Only words like “days of rest”, no dates'), 'range': ('3 se 5 din ki range, taaki tayyari ho sake', 'A 3 to 5 day range, so they can prepare'),

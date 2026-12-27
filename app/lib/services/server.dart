@@ -21,12 +21,12 @@ class Server {
   Server(this.base, {http.Client? client}) : client = client ?? http.Client();
   bool get on => base.isNotEmpty;
 
-  Future<http.Response> _go(String method, String path, {List<int>? body, Map<String, String> headers = const {}}) async {
+  Future<http.Response> _go(String method, String path, {List<int>? body, Map<String, String> headers = const {}, int wait = 20}) async {
     final req = http.Request(method, Uri.parse('$base/api/v1$path'))..headers.addAll({if (token != null) 'authorization': 'Bearer $token', ...headers});
     if (body != null) req.bodyBytes = body;
     final http.Response r;
     try {
-      r = await http.Response.fromStream(await client.send(req).timeout(const Duration(seconds: 20)));
+      r = await http.Response.fromStream(await client.send(req).timeout(Duration(seconds: wait))).timeout(Duration(seconds: wait));
     } catch (_) {
       throw ServerError(0, 'offline');
     }
@@ -66,9 +66,19 @@ class Server {
 
   Future<void> ack(String box, int upto) => _go('DELETE', '/relay/$box/$upto');
 
-  Future<void> putBackup(String id, String write, List<int> data) => _go('PUT', '/backup/$id', body: data, headers: {'x-write-token': write});
-  Future<Uint8List> getBackup(String id) async => (await _go('GET', '/backup/$id')).bodyBytes;
+  Future<void> putBackup(String id, String write, List<int> data) => _go('PUT', '/backup/$id', body: data, headers: {'x-write-token': write}, wait: 90);
+  Future<Uint8List> getBackup(String id) async => (await _go('GET', '/backup/$id', wait: 90)).bodyBytes;
   Future<void> deleteBackup(String id, String write) => _go('DELETE', '/backup/$id', headers: {'x-write-token': write});
+
+  Future<Set<String>> parts(String id, String write) async => {...List<String>.from(jsonDecode((await _go('GET', '/backup/$id/parts', headers: {'x-write-token': write})).body)['parts'])};
+  Future<void> putPart(String id, String write, String name, List<int> data) => _go('PUT', '/backup/$id/parts/$name', body: data, headers: {'x-write-token': write}, wait: 120);
+  Future<Uint8List> getPart(String id, String name) async => (await _go('GET', '/backup/$id/parts/$name', wait: 120)).bodyBytes;
+  Future<void> dropPart(String id, String write, String name) => _go('DELETE', '/backup/$id/parts/$name', headers: {'x-write-token': write});
+
+  /// A locked photo on its way to the partner's phone.
+  Future<void> putBlob(String id, List<int> data) => _go('PUT', '/blob/$id', body: data, wait: 120);
+  Future<Uint8List> getBlob(String id) async => (await _go('GET', '/blob/$id', wait: 120)).bodyBytes;
+  Future<void> dropBlob(String id) => _go('DELETE', '/blob/$id');
 
   Future<(String, int)> redeem(String code) async {
     final j = jsonDecode((await _go('POST', '/premium/redeem', body: utf8.encode(jsonEncode({'code': code})))).body);

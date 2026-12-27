@@ -3,11 +3,13 @@ import '../core/content.dart';
 import '../core/crypto.dart';
 import '../core/dates.dart';
 import 'kit.dart';
+import 'fun_page.dart';
 import 'ideas_page.dart';
 import 'info_page.dart';
 import 'love_page.dart';
 import 'month_page.dart';
 import 'pair_page.dart';
+import 'photo_page.dart';
 import 'premium_page.dart';
 import 'question.dart';
 
@@ -24,6 +26,8 @@ class UsPage extends StatelessWidget {
       const LoveCard(),
       Rows([
         ListTile(leading: const Icon(Icons.link), title: Text(a.paired ? a.tr('${a.partner} se jude ho', 'Connected with ${a.partner}') : a.tr('${a.partner} ko jodo', 'Connect ${a.partner}')), subtitle: Text(a.paired ? a.tr('Kya dikhe, ye aap chuno', 'You choose what they see') : a.tr('Ek link bhejo, bas', 'Just send one link')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(a.paired ? const SharePage() : const PairPage())),
+        ListTile(leading: const Icon(Icons.timeline), title: Text(a.tr('Hamari kahani', 'Our story')), subtitle: Text(a.tr('Khaas din, ek ke baad ek', 'The days that matter, in order')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const StoryPage())),
+        ListTile(leading: const Icon(Icons.photo_library_outlined), title: Text(a.tr('Hamari photos', 'Our photos')), subtitle: Text(a.tr('Chat me bheji hui sab', 'Everything sent in the chat')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const AlbumPage())),
         ListTile(leading: const Icon(Icons.bookmark_outline), title: Text(a.tr('${a.partner} ki pasand', 'What ${a.partner} likes')), subtitle: Text(a.tr('${a.list('likes').length} baatein likhi hain', '${a.list('likes').length} things written down')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const LikesPage())),
         ListTile(leading: const Icon(Icons.lightbulb_outline), title: Text(a.tr('Date aur gift planner', 'Date and gift planner')), trailing: Icon(a.premium ? Icons.chevron_right : Icons.lock_outline), onTap: () => context.go(a.premium ? const IdeasPage() : const PremiumPage())),
         ListTile(leading: const Icon(Icons.forum_outlined), title: Text(a.tr('Purane sawaal jawab', 'Past questions')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const AnswersPage())),

@@ -73,6 +73,13 @@ class Shayari {
   Shayari(Map j) : id = j['id'], mood = j['mood'], text = Tx.of(j['text']), meaning = Tx.of(j['meaning']), poet = Tx.of(j['poet']), source = Tx.of(j['source']), died = j['died'];
 }
 
+/// Two answers to a light question; both partners pick one.
+class Pair2 {
+  final String id;
+  final Tx text, a, b;
+  Pair2(Map j) : id = j['id'], text = Tx.of(j['text']), a = Tx.of(j['a']), b = Tx.of(j['b']);
+}
+
 class AppPage {
   final Tx title, body;
   AppPage(Map j) : title = Tx.of(j['title']), body = Tx.of(j['body']);
@@ -93,6 +100,7 @@ class Content {
   final List<LoveLine> love;
   final List<Shayari> shayari;
   final List<Wish> wishes;
+  List<Pair2> games;
   final Map<String, PhaseText> phases;
   final Map<String, AppPage> pages;
   Content(Map j)
@@ -111,6 +119,7 @@ class Content {
         love = [for (final x in j['love'] ?? const []) LoveLine(x)],
         shayari = [for (final x in j['shayari'] ?? const []) Shayari(x)],
         wishes = [for (final x in j['wish'] ?? const []) Wish(x)],
+        games = [for (final x in j['game'] ?? const []) Pair2(x)],
         phases = {for (final x in j['phase']) x['id'] as String: PhaseText(x)},
         pages = {for (final x in j['page']) x['id'] as String: AppPage(x)} {
     if (tasks.isEmpty || nudges.isEmpty || !['period', 'light', 'open', 'slow'].every(phases.containsKey) || !pages.containsKey('privacy')) {

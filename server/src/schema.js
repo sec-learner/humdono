@@ -63,10 +63,12 @@ export const KINDS = {
     f('name', 'Name', 'text2', { max: 40 }), f('type', 'Which list', 'select', { options: { cook: 'What shall we eat?', bring: 'Please bring' } }),
     f('group', 'Section', 'select', { options: { khana: 'Meals', nashta: 'Snacks', meetha: 'Sweets', pyar: 'Love', ghar: 'For the home' } }),
     f('emoji', 'Emoji', 'text', { max: 8 }), f('photo', 'Photo', 'select', { options: PHOTOS })] },
-  shayari: { label: 'Shayari', hint: 'Only add poets who died more than 60 years ago. Check the text against a printed book. No living poets, film songs or “unknown” verses from the internet.', fields: [
-    f('text', 'Shayari', 'text2', { max: 240 }), f('meaning', 'Simple meaning', 'text2', { max: 160 }), f('poet', 'Poet', 'text2', { max: 40 }),
-    f('died', 'Year of death', 'number', { min: 1000, max: 2100 }), f('source', 'Source', 'text2', { max: 60 }),
+  shayari: { label: 'Shayari', hint: 'Your own lines: set the year of death to 0. Otherwise only add poets who died more than 60 years ago. Check the text against a printed book. No living poets, film songs or “unknown” verses from the internet.', fields: [
+    f('text', 'Shayari', 'text2', { max: 240 }), f('meaning', 'Simple meaning', 'text2', { max: 160, optional: true }), f('poet', 'Poet', 'text2', { max: 40 }),
+    f('died', 'Year of death (0 = written by us)', 'number', { min: 0, max: 2100 }), f('source', 'Source', 'text2', { max: 60, optional: true }),
     f('mood', 'Occasion', 'select', { options: Object.fromEntries(Object.entries(MOODS).filter(([k]) => !['coupon', 'raasta', 'fikar'].includes(k))) })] },
+  game: { label: 'This or that', hint: 'A light question with two answers. Both partners pick, and then both picks show. No question that could start a fight.', fields: [
+    f('text', 'Question', 'text2', { max: 90 }), f('a', 'First answer', 'text2', { max: 30 }), f('b', 'Second answer', 'text2', { max: 30 })] },
   page: { label: 'Privacy and terms', fixed: true, hint: 'Shown on the website and in the app. Have a lawyer check them before launch.', fields: [
     f('title', 'Title', 'text2', { max: 80 }), f('body', 'Text', 'long2', { max: 20000 })] },
   config: { label: 'App settings', fixed: true, hint: 'Changes reach the app only after you publish.', fields: [
@@ -117,7 +119,8 @@ export function validate(kind, data) {
     }
   }
   // India: copyright lasts until 60 full calendar years after the poet's death.
-  if (kind === 'shayari' && out.died + 60 >= new Date().getUTCFullYear()) errors.push('This poet’s work may still be under copyright. 60 full years must have passed since their death.');
+  if (kind === 'shayari' && out.died && out.died < 1000) errors.push('Year of death: a four-digit year, or 0 for your own lines');
+  if (kind === 'shayari' && out.died && out.died + 60 >= new Date().getUTCFullYear()) errors.push('This poet’s work may still be under copyright. 60 full years must have passed since their death.');
   // Event titles also become notifications.
   if ((kind === 'nudge' || kind === 'event') && !errors.length) {
     const all = [out.title.hg, out.title.hi, out.body.hg, out.body.hi].join(' \n ');

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
@@ -7,6 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../app_state.dart';
 import '../core/content.dart';
 import '../core/dates.dart';
+import 'emoji.dart';
 import 'home.dart' show sendUpdate, ThankSheet;
 import 'kit.dart';
 import 'labels.dart';
@@ -26,7 +28,8 @@ Future<void> deliver(BuildContext context) async {
   }
 }
 
-String _poet(AppState a, Shayari s) => '${s.poet.get(a.hindi)}, ${s.source.get(a.hindi)}';
+/// Our own lines carry no name, so that they can be sent as one's own.
+String? _poet(AppState a, Shayari s) => s.died == 0 ? null : '${s.poet.get(a.hindi)}, ${s.source.get(a.hindi)}';
 
 /// The quick way in, on "Aaj" and "Hum dono".
 class LoveCard extends StatelessWidget {
@@ -85,7 +88,7 @@ class LoveSheet extends StatelessWidget {
   const LoveSheet(this.id, {super.key});
   @override
   Widget build(BuildContext context) {
-    final a = context.app, x = a.list('love').where((x) => x['id'] == id).firstOrNull;
+    final a = context.app, x = a.loveOf(id);
     if (x == null) return const SizedBox.shrink();
     final mine = x['out'] == true, coupon = x['k'] == 'coupon', answers = replies[x['k']];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -102,16 +105,14 @@ class LoveSheet extends StatelessWidget {
         }),
         const SizedBox(height: 12),
       ] else if (!mine) ...[
-        Wrap(spacing: 8, children: [
-          for (final r in reactions.entries)
-            ChoiceChip(label: Text(r.value, style: const TextStyle(fontSize: 22)), showCheckmark: false, selected: x['r'] == r.key, onSelected: (_) async {
-              await a.reactLove(id, r.key);
-              if (a.auto) a.syncNow().ignore();
-            }),
-        ]),
+        QuickRow(chosen: reactionOf(x['r']), onPick: (e) async {
+          if (e != null) burst(context, e);
+          await a.reactLove(id, e == null ? null : reactionKey(e));
+          if (a.auto) a.syncNow().ignore();
+        }),
         const SizedBox(height: 12),
       ] else if (x['r'] != null)
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${a.partner}: ${answers == null ? reactions[x['r']] ?? '' : say(a, answers)[x['r']] ?? ''}', style: context.text.titleMedium)),
+        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${a.partner}: ${answers == null ? reactionOf(x['r']) ?? '' : say(a, answers)[x['r']] ?? ''}', style: context.text.titleMedium)),
       if (mine && const {'yes', 'got'}.contains(x['r'])) Padding(padding: const EdgeInsets.only(bottom: 12), child: Doing(a.tr('Thank you bolo', 'Say thank you'), () => context.open(const ThankSheet()))),
       if (coupon && x['u'] != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(a.tr('${shortDate(x['u'])} ko istemal hua', 'Used on ${shortDate(x['u'])}'))),
       if (coupon && !mine && x['u'] == null)
@@ -201,7 +202,7 @@ class _SendSheetState extends State<SendSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.app, sticker = widget.extra['s'] as String?, poem = widget.kind == 'poem' || sticker != null, x = c.text.trim();
+    final a = context.app, sticker = widget.extra['s'] as String?, poem = widget.kind == 'poem' && widget.text.isNotEmpty || sticker != null, x = c.text.trim();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       RepaintBoundary(key: art, child: LoveArt(sticker: sticker, wishes: List<String>.from(widget.extra['i'] ?? const []), text: x.isEmpty ? '…' : x, by: widget.by, from: a.name, label: widget.kind == 'coupon' ? a.tr('Love coupon', 'Love coupon') : null)),
       const SizedBox(height: 14),
@@ -276,29 +277,53 @@ class ShayariPage extends StatefulWidget {
 
 class _ShayariPageState extends State<ShayariPage> {
   String? mood;
+  bool saved = false;
+  final find = TextEditingController();
+  @override
+  void initState() {
+    super.initState();
+    find.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    find.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final a = context.app, have = {for (final s in a.content.shayari) s.mood};
-    final all = a.content.shayari.where((s) => mood == null || s.mood == mood).toList();
+    final a = context.app, have = {for (final s in a.content.shayari) s.mood}, fav = List<String>.from(a.map('favs')['v'] ?? const []), q = find.text.trim().toLowerCase();
+    bool has(Tx t) => t.hg.toLowerCase().contains(q) || t.hi.contains(q);
+    final all = a.content.shayari.where((s) => (mood == null || s.mood == mood) && (!saved || fav.contains(s.id)) && (q.isEmpty || has(s.text) || has(s.poet) || has(s.meaning))).toList();
+    // Another order each day, so that something new is on top.
+    if (mood == null && q.isEmpty && !saved) all.shuffle(Random(a.today));
     if (all.isNotEmpty) {
       final k = a.today % all.length; // a different one on top each day
       all.addAll(all.sublist(0, k));
       all.removeRange(0, k);
     }
     return SubPage(a.tr('Shayari', 'Shayari'), [
+      TextField(controller: find, decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search), hintText: a.tr('Shabd ya shayar: chaand, Ghalib…', 'A word or a poet: chaand, Ghalib…'))),
+      const SizedBox(height: 10),
+      Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        FilterChip(avatar: const Icon(Icons.favorite, size: 18), label: Text(a.tr('Pasand ki hui', 'Saved')), selected: saved, onSelected: (v) => setState(() => saved = v)),
+        TextButton.icon(onPressed: () => context.open(SendSheet(kind: 'poem', hint: a.tr('Apni shayari yahan likho…', 'Write your own verse here…'))), icon: const Icon(Icons.edit_outlined, size: 18), label: Text(a.tr('Apni likho', 'Write yours'))),
+      ]),
+      const SizedBox(height: 10),
       Chips<String>(options: {for (final e in say(a, moods).entries) if (have.contains(e.key)) e.key: e.value}, selected: {?mood}, onTap: (k) => setState(() => mood = mood == k ? null : k)),
       const SizedBox(height: 14),
       for (final s in all)
         Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(s.text.get(a.hindi), style: context.text.titleMedium?.copyWith(height: 1.5)),
-          const SizedBox(height: 8),
-          Text(s.meaning.get(a.hindi)),
+          if (s.meaning.get(a.hindi).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.meaning.get(a.hindi))),
           Row(children: [
-            Expanded(child: Text(_poet(a, s), style: context.text.bodySmall)),
+            Expanded(child: Text(_poet(a, s) ?? a.tr('Humdono ki apni', 'Written for Humdono'), style: context.text.bodySmall)),
+            IconButton(tooltip: fav.contains(s.id) ? a.tr('Pasand se hatao', 'Remove from saved') : a.tr('Pasand me rakho', 'Save'), icon: Icon(fav.contains(s.id) ? Icons.favorite : Icons.favorite_border, color: context.pal.her), onPressed: () => a.put({'favs': {'v': fav.contains(s.id) ? (fav..remove(s.id)) : [s.id, ...fav]}})),
             TextButton.icon(onPressed: () => context.sheet(SendSheet(text: s.text.get(a.hindi), kind: 'poem', by: _poet(a, s))), icon: const Icon(Icons.send_outlined, size: 20), label: Text(a.tr('Bhejo', 'Send'))),
           ]),
         ])),
-      Text(a.tr('Ye shayari purane shayaron ki hai, jin par ab copyright nahi hai.', 'These verses are by poets of the past and are no longer under copyright.'), style: context.text.bodySmall),
+      Text(all.isEmpty ? a.tr('Kuch nahi mila.', 'Nothing found.') : a.tr('Jin par shayar ka naam hai, wo purane shayaron ki hain aur un par ab copyright nahi hai. Baaki Humdono ke liye likhi gayi hain.', 'Verses with a poet\'s name are by poets of the past and no longer under copyright. The rest were written for Humdono.'), style: context.text.bodySmall),
     ]);
   }
 }

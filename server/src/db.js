@@ -14,7 +14,7 @@ export function checkPassword(pw, stored) {
   return timingSafeEqual(Buffer.from(h, 'base64'), scryptSync(pw, Buffer.from(s, 'base64'), 32, { N: 32768, r: 8, p: 1, maxmem: 1 << 26 }));
 }
 
-const COLLECTIONS = ['users', 'sessions', 'items', 'versions', 'audit', 'codes', 'premium', 'relay', 'phones', 'backups', 'stats', 'feedback', 'counters'];
+const COLLECTIONS = ['users', 'sessions', 'items', 'versions', 'audit', 'codes', 'premium', 'relay', 'phones', 'blobs', 'backups', 'parts', 'stats', 'feedback', 'counters'];
 
 export async function openDb(url, name) {
   const client = await new MongoClient(url, { promoteBuffers: true, serverSelectionTimeoutMS: 8000, writeConcern: { w: 1, journal: true } }).connect();
@@ -28,13 +28,13 @@ export async function openDb(url, name) {
   db.lock = (key, fn) => { const r = (tails[key] ?? Promise.resolve()).then(fn); tails[key] = r.catch(() => {}); return r; };
   await Promise.all([
     db.users.createIndex({ email: 1 }, { unique: true }), db.sessions.createIndex({ expires_at: 1 }), db.items.createIndex({ kind: 1, id: 1 }, { unique: true }),
-    db.relay.createIndex({ box: 1, _id: 1 }), db.relay.createIndex({ at: 1 }), db.phones.createIndex({ at: 1 }), db.stats.createIndex({ event: 1, day: 1 }), db.premium.createIndex({ expires_at: 1 }),
+    db.relay.createIndex({ box: 1, _id: 1 }), db.relay.createIndex({ at: 1 }), db.phones.createIndex({ at: 1 }), db.blobs.createIndex({ at: 1 }), db.parts.createIndex({ backup: 1, size: 1 }), db.stats.createIndex({ event: 1, day: 1 }), db.premium.createIndex({ expires_at: 1 }),
   ]);
-  if (!await db.versions.findOne({}, { projection: { _id: 1 } })) await seed(db);
+  if (!await db.versions.findOne({}, { projection: { _id: 1 } })) await seed(db); else await topUp(db);
   return db;
 }
 
-export const KIND_LIST = ['task', 'nudge', 'lesson', 'phase', 'question', 'idea', 'event', 'love', 'wish', 'shayari', 'page'];
+export const KIND_LIST = ['task', 'nudge', 'lesson', 'phase', 'question', 'idea', 'event', 'love', 'wish', 'shayari', 'game', 'page'];
 
 export async function buildBundle(db) {
   const b = Object.fromEntries(KIND_LIST.map((k) => [k, []]));
@@ -63,6 +63,30 @@ async function seed(db) {
   const { version, ...b } = JSON.parse(readFileSync(new URL('../seed/content.json', import.meta.url), 'utf8'));
   await restoreItems(db, b, 'seed');
   await db.versions.insertOne({ _id: await db.next('versions'), bundle: JSON.stringify(await buildBundle(db)), note: 'Starting content', by: 'seed', at: now() });
+}
+
+/** A new release brings new lines. They join what is live; nothing a person
+ * wrote, changed, hid or deleted in the admin panel is touched. */
+export async function topUp(db, text = readFileSync(new URL('../seed/content.json', import.meta.url), 'utf8')) {
+  const hash = sha(text), done = await db.counters.findOne({ _id: 'seed' });
+  if (done?.hash === hash) return 0;
+  const fresh = JSON.parse(text), at = now(), writes = [], last = await db.versions.findOne({}, { sort: { _id: -1 } }), live = JSON.parse(last.bundle);
+  const have = new Map((await db.items.find({}).toArray()).map((x) => [x._id, x]));
+  const shown = new Set();
+  for await (const v of db.versions.find({}, { projection: { bundle: 1 } })) { const b = JSON.parse(v.bundle); for (const k of KIND_LIST) for (const x of b[k] ?? []) shown.add(`${k}/${x.id}`); }
+  for (const kind of KIND_LIST) for (const x of fresh[kind] ?? []) {
+    const { id, ...data } = x, key = `${kind}/${id}`, old = have.get(key), list = live[kind] ??= [], i = list.findIndex((y) => y.id === id);
+    if (!old && !shown.has(key)) { writes.push(putItem(kind, id, 'live', data, 'seed', at)); if (i < 0) list.push(x); }
+    // Our own wording, never edited by anyone, may be replaced by better wording.
+    else if (old?.updated_by === 'seed' && old.status === 'live' && i >= 0 && JSON.stringify(old.data) !== JSON.stringify(data)) { writes.push(putItem(kind, id, 'live', data, 'seed', at)); list[i] = x; }
+  }
+  if (writes.length) {
+    await db.items.bulkWrite(writes);
+    for (const k of KIND_LIST) live[k]?.sort((a, b) => (a.id < b.id ? -1 : 1));
+    await db.versions.insertOne({ _id: await db.next('versions'), bundle: JSON.stringify(live), note: `New built-in content (${writes.length})`, by: 'seed', at });
+  }
+  await db.counters.updateOne({ _id: 'seed' }, { $set: { hash } }, { upsert: true });
+  return writes.length;
 }
 
 export const addUser = async (db, email, pw, role) =>

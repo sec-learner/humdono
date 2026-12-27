@@ -67,7 +67,7 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 
 `question` (roz ka sawaal), `idea` (date aur gift), `event` (tyohaar). Diwali jaise din ki date har saal badalti hai: admin panel me “Same date every year” off rakh kar sahi date daalo.
 
-`love` (pyar ke message aur coupon) aur `shayari`. Shayari me shayar ke dehant ka saal zaroori hai: 60 saal poore na hue hon to server save nahi karta. Text hamesha kisi chhapi kitaab se milao.
+`love` (pyar ke message aur coupon) aur `shayari`. Shayari me shayar ke dehant ka saal zaroori hai: 60 saal poore na hue hon to server save nahi karta. Apni likhi line ke liye saal 0 daalo. Text hamesha kisi chhapi kitaab se milao.
 
 ## Bhasha
 
@@ -93,3 +93,20 @@ Message partner tak usi locked update me jaata hai jisme baaki jaankari jaati ha
 - Photo ka naam, photographer aur licence `app/assets/dish/credits.json` me hai. Ye Settings > Photo credits me aur bheje gaye card par dikhta hai. CC licence ki ye shart hai, ise mat hatao.
 - GIF stickers (`app/assets/gif/`) hamare banaye hue hain, emoji Noto Color Emoji (OFL) ke hain. Kisi GIF website se kuch nahi aata, isliye internet ya API key nahi lagti.
 - “Ghar aa rahe hain” me location kabhi nahi jaati, sirf user ka chuna hua waqt.
+
+### Photo, emoji aur 3D
+
+- **Photo** (`core/photo.dart`, `ui/photo_page.dart`): phone par hi chhoti hoti hai, GPS jaisi andar ki jaankari hat jaati hai, aur cartoon, pencil, painting wagairah ya GIF banti hai. Phir apni alag key se lock ho kar `/api/v1/blob/ID` par jaati hai. Saamne wale ke phone par pahunchte hi server se mit jaati hai, warna 30 din baad.
+- Phone par har photo alag encrypted file hai (`pics/`), gallery me tabhi jab user “Save” kare.
+- **Emoji** (`ui/emoji.dart`): list `assets/emoji.json` (emojibase, MIT). `actOf` batata hai ki kaunsi emoji kaise hilegi.
+- **3D surprise** (`shaders/gift.frag`, `ui/gift.dart`): ek hi shader me sab kuch, koi model file nahi. Dheere phone par khud chhota ho jaata hai.
+
+### Chat ka backup
+
+- **Phone par:** Backup > file, ya har hafte chune hue folder me (aakhri 2 rehte hain). File me message, photo, sab kuch hai, password se lock.
+- **Server par (premium):** har 6 ghante me ek baar tak. Message ek bundle me, photo alag alag (`/api/v1/backup/ID/parts`) taaki dobara na jaayein. Ek couple member ke liye 400 MB. Bhar jaye to message phir bhi jaate hain, app bata deta hai.
+- Purane message apne aap kabhi nahi mitte.
+
+### Naya content purane server par
+
+Seed me jo naya hai wo `up` par live server me apne aap jud jaata hai (`topUp` in `server/src/db.js`). Admin ne jo badla ya mitaya hai use nahi chhuta.

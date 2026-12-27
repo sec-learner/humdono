@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { randomBytes, generateKeyPairSync, createVerify } from 'node:crypto';
-import { openDb, addUser, sha, totpAt } from '../src/db.js';
+import { openDb, addUser, sha, totpAt, topUp } from '../src/db.js';
 import { createApp, isoWeek, weeksSince } from '../src/app.js';
 import { openPush } from '../src/push.js';
 import { validate, publishProblems, KINDS } from '../src/schema.js';
@@ -41,7 +41,7 @@ const hex = () => randomBytes(32).toString('hex');
 
 test('seed content is valid and publishable', () => {
   const s = JSON.parse(readFileSync(new URL('../seed/content.json', import.meta.url)));
-  for (const k of ['task', 'nudge', 'lesson', 'phase', 'question', 'idea', 'event', 'love', 'shayari', 'page']) for (const { id, ...d } of s[k]) {
+  for (const k of ['task', 'nudge', 'lesson', 'phase', 'question', 'idea', 'event', 'love', 'shayari', 'game', 'page']) for (const { id, ...d } of s[k]) {
     const v = validate(k, d); assert.deepEqual(v.errors, [], `${k} ${id}`); assert.deepEqual(v.warnings, [], `${k} ${id}`); assert.deepEqual(v.data, d);
   }
   assert.deepEqual(publishProblems(s), []);
@@ -150,9 +150,10 @@ test('export and import: round trip, all or nothing', async () => {
 });
 test('shayari still under copyright cannot be saved', async () => {
   const L = { hg: 'x', hi: 'x' }, d = { text: L, meaning: L, poet: L, source: L, mood: 'pyar' };
-  const put = (died) => call('PUT', '/admin/api/items/shayari/naya-1', { cookie: editor, body: { status: 'draft', data: { ...d, died } } });
+  let k = 0; const put = (died) => call('PUT', `/admin/api/items/shayari/naya-${++k}`, { cookie: editor, body: { status: 'draft', data: { ...d, died } } });
   assert.equal((await put(new Date().getUTCFullYear() - 60)).s, 422);
   assert.equal((await put(1869)).s, 200);
+  assert.equal((await put(0)).s, 200); assert.equal((await put(12)).s, 422);
 });
 test('peek tells only whether something waits', async () => {
   const b = hex(); assert.deepEqual((await call('GET', `/api/v1/relay/${b}?peek=1`)).j, { last: 0 });
@@ -245,4 +246,47 @@ test('push files are checked', () => {
   assert.throws(() => openPush({ app: 'x', key: enc(keyFile) }), /not readable/);
   assert.throws(() => openPush({ app: enc({ ...appFile, client: [] }), key: enc(keyFile) }), /not for app/);
   assert.throws(() => openPush({ app: enc(appFile), key: enc({ ...keyFile, project_id: 'other' }) }), /different/);
+});
+
+test('a photo waits locked, is taken once, and only its name opens it', async () => {
+  const id = hex(), body = randomBytes(900e3), at = `/api/v1/blob/${id}`;
+  assert.equal((await call('GET', at)).s, 404);
+  assert.equal((await call('PUT', at, { raw: body })).s, 201);
+  assert.equal((await call('PUT', at, { raw: randomBytes(100) })).s, 201); // a repeat does not replace it
+  assert.deepEqual(Buffer.from(await (await fetch(base + at)).arrayBuffer()), body);
+  assert.equal(await db.blobs.countDocuments({ _id: id }), 0); assert.equal(await db.blobs.countDocuments({ _id: sha(id) }), 1);
+  await call('DELETE', at); assert.equal((await call('GET', at)).s, 404);
+  assert.equal((await call('PUT', `/api/v1/blob/${hex()}`, { raw: Buffer.alloc(3 * 1024 * 1024 + 1) })).s, 413);
+  assert.equal((await call('PUT', '/api/v1/blob/abc', { raw: body })).s, 400);
+});
+test('backup parts belong to the backup and go with it', async () => {
+  const id = 'PARTSPARTS234567', H = { 'x-write-token': hex() }, name = hex().slice(0, 32), at = `/api/v1/backup/${id}/parts`, body = randomBytes(2000);
+  assert.equal((await call('PUT', `${at}/${name}`, { raw: body, headers: H })).s, 403); // no backup yet
+  await call('PUT', `/api/v1/backup/${id}`, { raw: randomBytes(100), headers: H });
+  assert.equal((await call('PUT', `${at}/${name}`, { raw: body, headers: H })).s, 200);
+  assert.equal((await call('PUT', `${at}/${name}`, { raw: randomBytes(99), headers: { 'x-write-token': hex() } })).s, 403);
+  assert.deepEqual((await call('GET', at, { headers: H })).j.parts, [name]); assert.equal((await call('GET', at, { headers: { 'x-write-token': hex() } })).s, 403);
+  assert.deepEqual(Buffer.from(await (await fetch(`${base}${at}/${name}`)).arrayBuffer()), body);
+  await db.parts.insertOne({ _id: 'big', backup: sha(id), name: 'big', size: 400 * 1024 * 1024 });
+  assert.equal((await call('PUT', `${at}/${name.replace(/^./, name[0] === 'a' ? 'b' : 'a')}`, { raw: body, headers: H })).s, 507);
+  await call('DELETE', `/api/v1/backup/${id}`, { headers: { 'x-write-token': hex() } }); assert.equal(await db.parts.countDocuments({ backup: sha(id) }), 2);
+  await call('DELETE', `/api/v1/backup/${id}`, { headers: H }); assert.equal(await db.parts.countDocuments({ backup: sha(id) }), 0);
+});
+test('a new release adds its lines and leaves the owner\u2019s work alone', async () => {
+  const d2 = await openDb(process.env.MONGO_URL ?? 'mongodb://127.0.0.1:27017', `humdono_test_${randomBytes(4).toString('hex')}`);
+  try {
+    const s = JSON.parse(readFileSync(new URL('../seed/content.json', import.meta.url))), L = (x) => ({ hg: x, hi: x });
+    await topUp(d2); const before = await d2.versions.countDocuments();
+    assert.equal(await topUp(d2), 0); assert.equal(await d2.versions.countDocuments(), before);
+    const [a, b, c, e] = s.love;
+    await d2.items.updateOne({ _id: `love/${a.id}` }, { $set: { 'data.text': L('mine'), updated_by: 'owner@t' } }); // edited, not published yet
+    await d2.items.deleteOne({ _id: `love/${b.id}` });
+    await d2.items.updateOne({ _id: `love/${c.id}` }, { $set: { status: 'draft' } });
+    const next = structuredClone(s); next.love[0].text = L('theirs'); next.love[1].text = L('theirs'); next.love[2].text = L('theirs'); next.love[3].text = L('better'); next.love.push({ id: 'zz-new', mood: 'pyar', text: L('new') });
+    assert.equal(await topUp(d2, JSON.stringify(next)), 2);
+    const live = JSON.parse((await d2.versions.findOne({}, { sort: { _id: -1 } })).bundle).love, get = (id) => live.find((x) => x.id === id)?.text.hg;
+    assert.equal(get('zz-new'), 'new'); assert.equal(get(e.id), 'better'); assert.equal(get(a.id), a.text.hg);
+    assert.equal((await d2.items.findOne({ _id: `love/${a.id}` })).data.text.hg, 'mine'); assert.equal(await d2.items.findOne({ _id: `love/${b.id}` }), null);
+    assert.equal((await d2.items.findOne({ _id: `love/${c.id}` })).status, 'draft');
+  } finally { await d2.mongo.dropDatabase(); await d2.close(); }
 });

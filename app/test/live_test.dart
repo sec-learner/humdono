@@ -1,5 +1,6 @@
 // Talks to a running server: SERVER=http://127.0.0.1:8099 flutter test test/live_test.dart
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:humdono/app_state.dart';
 import 'package:humdono/core/store.dart';
@@ -64,12 +65,23 @@ void main() {
     await w.syncNow();
     expect(w.list('love').single['r'], 'heart');
 
+    final bytes = Uint8List.fromList(List.generate(300000, (i) => i * 13 % 251));
+    await w.sendPhoto(bytes, type: 'jpg', w: 30, h: 40, caption: 'Chhat');
+    await w.syncNow();
+    await h.syncNow();
+    await h.fetchPics();
+    expect(await h.pic(h.album.single), bytes, reason: 'the photo arrives whole');
+    await w.syncNow();
+    expect(w.album.single['ok'], true);
+
     await w.makeVault('meri chai 123');
     await w.cloudBackup();
     final id = w.map('cloud')['id'] as String;
     final fresh = await person('husband', 'X');
-    await fresh.restore(await fresh.server.getBackup(id), 'meri chai 123');
+    await fresh.restoreCloud(id, 'meri chai 123');
     expect(fresh.name, 'Priya');
+    await until(() => fresh.album.isNotEmpty, 'the photo comes back from the server');
+    expect(await fresh.pic(fresh.album.single), bytes);
     await fresh.cloudDelete(); // the restored phone may delete it
     await expectLater(fresh.server.getBackup(id), throwsA(isA<ServerError>().having((e) => e.status, 'status', 404)));
 

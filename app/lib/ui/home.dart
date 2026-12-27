@@ -88,7 +88,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
       if (!mounted || tab == 1 && ModalRoute.of(context)?.isCurrent == true) return;
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(app.tr('${app.partner} ka naya message', 'New message from ${app.partner}')), action: SnackBarAction(label: app.tr('Kholo', 'Open'), onPressed: () {
+        ..showSnackBar(SnackBar(persist: false, content: Text(app.tr('${app.partner} ka naya message', 'New message from ${app.partner}')), action: SnackBarAction(label: app.tr('Kholo', 'Open'), onPressed: () {
           if (!mounted) return;
           Navigator.of(context).popUntil((r) => r.isFirst);
           app.showChat();
@@ -101,6 +101,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     if (openedDay != a.today) {
       openedDay = a.today;
       await a.opened();
+      folderBackup(a).ignore();
     } else {
       if (a.auto) a.syncNow().ignore();
       if (a.inviting) a.checkInvite().ignore();
@@ -168,7 +169,10 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     final pages = [const TodayTab(), const ChatPage(), preg ? const PregnancyPage() : cycleTab ? const CyclePage() : const DayPage(), const RemindersPage(), const UsPage()];
     return Scaffold(
       body: SafeArea(child: pages[tab]),
-      bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (i) => setState(() => tab = i), destinations: [
+      bottomNavigationBar: NavigationBar(selectedIndex: tab, onDestinationSelected: (i) => setState(() {
+        tab = i;
+        if (i == 1) ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      }), destinations: [
         NavigationDestination(icon: const Icon(Icons.wb_sunny_outlined), selectedIcon: const Icon(Icons.wb_sunny), label: a.tr('Aaj', 'Today')),
         NavigationDestination(icon: Badge(isLabelVisible: a.newLove.isNotEmpty, label: Text('${a.newLove.length}'), child: const Icon(Icons.chat_bubble_outline)), selectedIcon: const Icon(Icons.chat_bubble), label: a.tr('Chat', 'Chat')),
         preg
@@ -266,7 +270,7 @@ class TodayTab extends StatelessWidget {
     if (!a.paired || a.shares(key)) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
+      ..showSnackBar(SnackBar(persist: false,
           content: Text(a.tr('Ye abhi sirf aapko dikhta hai.', 'Only you can see this right now.')),
           action: SnackBarAction(label: a.tr('Partner ko dikhao', 'Show my partner'), onPressed: () => a.share(key, true))));
   }

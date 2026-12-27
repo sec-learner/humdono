@@ -1,9 +1,13 @@
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:humdono/core/photo.dart';
+import 'package:image/image.dart' as img;
 import 'package:humdono/app_state.dart';
 import 'package:humdono/core/alarms.dart';
 import 'package:humdono/core/content.dart';
@@ -28,10 +32,23 @@ class FakeRelay {
   int n = 0;
   final quiet = <bool>[];
   Future<void> Function()? onPush;
-  bool down = false;
+  bool down = false, full = false;
+  final files = <String, List<int>>{};
+  int puts = 0;
   late final client = MockClient((r) async {
     final s = r.url.pathSegments;
     if (down) throw http.ClientException('no internet');
+    if (s[2] == 'blob' || s[2] == 'backup') {
+      final k = s.skip(2).join('/');
+      if (r.method == 'PUT') {
+        if (full && s.contains('parts')) return http.Response('{}', 507);
+        files[k] = r.bodyBytes;
+        puts++;
+      }
+      if (r.method == 'DELETE') files.remove(k);
+      if (s.length == 5 && r.method == 'GET') return http.Response(jsonEncode({'parts': [for (final x in files.keys) if (x.startsWith('$k/')) x.split('/').last]}), 200);
+      return r.method == 'GET' && files[k] == null ? http.Response('{}', 404) : http.Response.bytes(r.method == 'GET' ? files[k]! : utf8.encode('{}'), 200);
+    }
     if (s[2] != 'relay') return http.Response('{}', 304);
     final b = boxes.putIfAbsent(s[3], () => []);
     if (r.method == 'POST') {
@@ -598,6 +615,159 @@ void main() {
       expect(w.timeline.where((x) => x['k'] == 'answer' && x['out'] == false).single['hide'], null);
       await w.markSeen();
       expect(w.newLove, isEmpty);
+    });
+  });
+
+  group('photos', () {
+    late FakeRelay relay;
+    late AppState w, h;
+    final jpg = Uint8List.fromList(List.generate(40000, (i) => i * 7 % 256));
+    Future<void> rest() async {
+      for (var i = 0; i < 3; i++) {
+        await w.syncNow();
+        await h.syncNow();
+        await w.fetchPics();
+        await h.fetchPics();
+      }
+    }
+
+    setUp(() async {
+      relay = FakeRelay();
+      w = await person('wife', 'Priya', relay: relay);
+      h = await person('husband', 'Rahul', relay: relay);
+      final s = b64u(randomBytes(32));
+      await w.put({'pair': {'s': s, 'side': 'A', 'seen': 0, 'since': 0}, 'settings': {'autoSync': true}});
+      await h.put({'pair': {'s': s, 'side': 'B', 'seen': 0, 'since': 0}, 'settings': {'autoSync': true}});
+    });
+
+    test('arrives whole, the server sees only locked bytes and then nothing', () async {
+      await w.sendPhoto(jpg, type: 'jpg', w: 30, h: 40, caption: 'Chhat');
+      await w.syncNow();
+      expect(relay.files.length, 1);
+      expect(relay.files.values.first.length, jpg.length + 28);
+      expect(listEquals(relay.files.values.first.sublist(12, 60), jpg.sublist(0, 48)), false);
+      await rest();
+      final got = h.allLove.single;
+      expect(got['x'], 'Chhat');
+      expect(await h.pic(got), jpg);
+      expect(relay.files, isEmpty);
+      expect(w.allLove.single['ok'], true);
+      await h.dropLove(got['id']);
+      expect(await h.store.pics(), isEmpty);
+    });
+
+    test('without internet it waits, and words written after it do not get lost', () async {
+      relay.down = true;
+      await w.sendPhoto(jpg, type: 'gif', w: 30, h: 40);
+      await w.sendLove('note', 'dekho');
+      await w.syncNow();
+      expect(h.allLove, isEmpty);
+      relay.down = false;
+      await rest();
+      expect([for (final x in h.timeline) x['x']], ['📷', 'dekho']);
+      expect(await h.pic(h.allLove.first), jpg);
+    });
+
+    test('gone from the server: says so once, does not ask forever', () async {
+      await w.sendPhoto(jpg, type: 'jpg', w: 30, h: 40);
+      await w.syncNow();
+      relay.files.clear();
+      await rest();
+      expect(h.allLove.single['lost'], true);
+    });
+
+    test('a photo with a made up name is only its words', () async {
+      await w.put({'love': [{'id': 'z', 'd': w.today, 'at': 5, 'k': 'pic', 'x': 'hm', 'p': {'i': '../../x', 'k': 'k', 'w': 1, 'h': 1}, 'out': true}]});
+      await rest();
+      expect(h.allLove.single['p'], null);
+    });
+
+    test('taking a reaction back reaches the other phone', () async {
+      await w.sendLove('note', 'hi');
+      await rest();
+      await h.reactLove(h.allLove.single['id'], '🦋');
+      await rest();
+      expect(w.allLove.single['r'], '🦋');
+      await h.reactLove(h.allLove.single['id'], null);
+      await rest();
+      expect(w.allLove.single['r'], null);
+    });
+
+    Future<void> fill() async {
+      await w.sendPhoto(jpg, type: 'jpg', w: 30, h: 40, caption: 'ek');
+      await w.sendPhoto(Uint8List.fromList(jpg.reversed.toList()), type: 'jpg', w: 30, h: 40, caption: 'do');
+      await rest();
+      await w.put({'love:0': [for (var i = 0; i < 200; i++) {'id': 'o$i', 'd': 1, 'at': i, 'k': 'note', 'x': 'purani baat $i', 'out': true, 'ok': true}]});
+      await w.makeVault('meri chai 123');
+    }
+
+    test('a file on the phone brings every word and photo back', () async {
+      await fill();
+      final dir = await Directory.systemTemp.createTemp('hd'), path = '${dir.path}/x.backup';
+      await w.writeBackup(path);
+      expect(utf8.decode(await File(path).readAsBytes(), allowMalformed: true), isNot(contains('purani')));
+      final n = await person('wife', 'Naya');
+      await expectLater(n.readBackup(path, 'galat'), throwsA(isA<WrongPassword>()));
+      expect(n.name, 'Naya');
+      await n.readBackup(path, 'meri chai 123');
+      expect([n.name, n.allLove.length], ['Priya', 202]);
+      for (final x in n.album) {
+        expect(await n.pic(x), await w.pic(w.loveOf(x['id'])!));
+      }
+      expect(n.album.length, 2);
+      // Cut off in the last photo: everything before it is still there.
+      final all = await File(path).readAsBytes();
+      await File(path).writeAsBytes(all.sublist(0, all.length - 100));
+      final m = await person('wife', 'Aur');
+      await m.readBackup(path, 'meri chai 123');
+      expect([m.allLove.length, m.album.length], [202, 1]);
+      await dir.delete(recursive: true);
+    });
+
+    test('the server backup sends each photo once and brings all back', () async {
+      await fill();
+      await w.cloudBackup();
+      final first = relay.puts;
+      for (final v in relay.files.values) {
+        expect(utf8.decode(v, allowMalformed: true), isNot(contains('purani')));
+      }
+      await w.cloudBackup();
+      expect(relay.puts - first, 1, reason: 'nothing new: only the words go again');
+      await w.dropLove(w.album.first['id']);
+      await w.cloudBackup();
+      expect(relay.files.keys.where((k) => k.contains('/parts/')).length, 2, reason: 'one photo and one bundle of old messages');
+      final n = await person('wife', 'Naya', relay: relay);
+      await n.restoreCloud(w.map('cloud')['id'], 'meri chai 123');
+      await n.fetchPics();
+      while (n.album.isEmpty) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect([n.allLove.length, n.album.length], [201, 1]);
+      expect(await n.pic(n.album.single), await w.pic(w.album.single));
+    });
+
+    test('a full server keeps the words safe and says that photos did not fit', () async {
+      await fill();
+      await w.put({'love:0': null});
+      relay.full = true;
+      await w.cloudBackup();
+      expect(w.map('cloud')['err'], 'full');
+      expect(w.map('cloud')['at'], isNotNull);
+      relay.full = false;
+      await w.cloudBackup();
+      expect(w.map('cloud')['err'], null);
+    });
+
+    test('every look, motion and frame gives a real picture', () async {
+      final r = Raster(Uint8List.fromList([for (var i = 0; i < 90 * 70; i++) ...[i % 256, i * 3 % 256, i ~/ 90 * 3, 255]]), 90, 70);
+      for (final (l, m, f) in [for (final l in looks) (l, 'none', 'none'), for (final m in motions) ('cartoon', m, 'none'), for (final f in frames) ('none', 'hearts', f)]) {
+        final p = await makePhoto(r, look: l, motion: m, frame: f);
+        expect(p.type, m == 'none' ? 'jpg' : 'gif');
+        final d = img.decodeImage(p.data)!;
+        expect([d.width, d.height, d.numFrames], [p.w, p.h, m == 'none' ? 1 : 12], reason: '$l $m $f');
+        expect(base64.decode(p.thumb).length, lessThan(1200));
+      }
+      expect((await makeShow([r, r, r])).type, 'gif');
     });
   });
 

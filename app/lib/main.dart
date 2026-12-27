@@ -19,6 +19,7 @@ Future<void> main() async {
   await PhotoCredit.load();
   LicenseRegistry.addLicense(() async* {
     yield const LicenseEntryWithLineBreaks(['Noto Color Emoji'], 'The GIF stickers show emoji from Noto Color Emoji, Copyright Google Inc., SIL Open Font License 1.1.');
+    yield LicenseEntryWithLineBreaks(const ['emojibase'], await rootBundle.loadString('assets/emojibase-LICENSE.txt'));
     for (final f in ['Mukta', 'Baloo2']) {
       yield LicenseEntryWithLineBreaks([f], await rootBundle.loadString('assets/fonts/OFL-$f.txt'));
     }

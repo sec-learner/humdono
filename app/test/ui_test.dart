@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:humdono/app_state.dart';
@@ -6,6 +7,11 @@ import 'package:humdono/core/dates.dart';
 import 'package:humdono/core/store.dart';
 import 'package:humdono/services/notify.dart';
 import 'package:humdono/services/server.dart';
+import 'package:humdono/ui/emoji.dart';
+import 'package:humdono/ui/fun_page.dart';
+import 'package:humdono/ui/gift.dart';
+import 'package:humdono/ui/photo_page.dart';
+import 'package:humdono/ui/wall.dart';
 import 'package:humdono/ui/backup_page.dart';
 import 'package:humdono/ui/calendar_page.dart';
 import 'package:humdono/ui/chat_page.dart';
@@ -56,6 +62,7 @@ Future<void> done(WidgetTester t, AppState a) async {
 
 void main() {
   setUpAll(() async {
+    GiftScene.frozen = true;
     for (final (f, files) in [('Mukta', ['Mukta-Regular', 'Mukta-SemiBold', 'Mukta-Bold']), ('Baloo', ['Baloo2'])]) {
       final l = FontLoader(f);
       for (final x in files) {
@@ -198,6 +205,71 @@ void main() {
     await done(t, a);
   });
 
+  testWidgets('emoji: my own row, all of them behind the plus, and each moves in its way', (t) async {
+    expect(emojiOnly('❤️'), ['❤️']);
+    expect(emojiOnly('👍🏽 🇮🇳 👨‍👩‍👧')?.length, 3);
+    for (final x in ['', 'ok ❤️', '123', '😀😀😀😀😀😀😀']) {
+      expect(emojiOnly(x), null, reason: x);
+    }
+    expect([for (final e in ['❤️', '😂', '😭', '🔥', '🎉', '👋🏽', '🦋', '🚗', '🍕', '🐶', '🧵']) actOf(e)], [Act.beat, Act.laugh, Act.cry, Act.fire, Act.party, Act.wave, Act.fly, Act.drive, Act.eat, Act.jump, Act.pop]);
+    for (final x in Act.values) {
+      for (final at in [0.0, 1.0]) {
+        final p = poseOf(x, at);
+        expect(p.x.abs() + p.y.abs() + sin(p.turn).abs() + (p.sx - 1).abs() + (p.sy - 1).abs(), lessThan(.12), reason: '$x must start and end at rest');
+      }
+    }
+    final a = await make(mode: 'wife');
+    await a.put({
+      'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0},
+      'love': [{'id': 'l', 'd': a.today, 'at': 5, 'k': 'note', 'x': 'RAAZ', 'out': false, 'seen': a.today}],
+    });
+    await t.runAsync(Emoji.all);
+    await show(t, a, const ChatPage());
+    await t.longPress(find.text('RAAZ'));
+    await t.pumpAndSettle();
+    await t.tap(find.byIcon(Icons.add));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).last, 'butterfly');
+    await t.pumpAndSettle();
+    await t.tap(find.text('🦋'));
+    await t.pumpAndSettle();
+    expect(a.loveOf('l')!['r'], '🦋');
+    expect(a.recentEmoji, ['🦋']);
+    await t.longPress(find.text('RAAZ'));
+    await t.pumpAndSettle();
+    await t.tap(find.descendant(of: find.byType(QuickRow), matching: find.text('🦋')));
+    await t.pumpAndSettle();
+    expect(a.loveOf('l')!['r'], null, reason: 'the same one again takes it back');
+    await t.longPress(find.text('RAAZ'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Ye emoji badlo'));
+    await t.pumpAndSettle();
+    await t.tap(find.descendant(of: find.byType(InputChip), matching: find.text('🔥')));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField).last, 'तितली');
+    await t.pumpAndSettle();
+    await t.tap(find.text('🦋').last);
+    await t.pumpAndSettle();
+    expect(a.quick, contains('🦋'));
+    expect(a.quick, isNot(contains('🔥')));
+    await done(t, a);
+  });
+
+  testWidgets('this or that: my pick stays hidden until theirs', (t) async {
+    final a = await make(mode: 'wife');
+    await a.put({
+      'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0},
+      'love': [{'id': 'q', 'd': a.today, 'at': 5, 'k': 'game', 'x': 'Chai ya coffee?', 'g': {'id': 'g-01', 'a': 'Chai', 'b': 'Coffee', 'm': 1}, 'out': false, 'seen': a.today}],
+    });
+    await show(t, a, const ChatPage());
+    expect(find.textContaining('Priyadarshini', findRichText: true).evaluate().length, 1, reason: 'only the title');
+    await t.tap(find.text('Coffee'));
+    await t.pumpAndSettle();
+    expect(a.loveOf('q')!['r'], '1');
+    expect(find.text('Coffee  ·  aap  ·  Priyadarshini'), findsOneWidget);
+    await done(t, a);
+  });
+
   testWidgets('a locked app does not mark messages as read', (t) async {
     final a = await make(mode: 'wife');
     await a.put({'lock': {'salt': 's', 'hash': 'x'}, 'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'love': [{'id': 'l', 'd': a.today, 'at': 1, 'k': 'note', 'x': 'RAAZ', 'out': false}]});
@@ -262,6 +334,10 @@ void main() {
             {'id': 'k1', 'd': d, 'at': 7, 'k': 'cook', 'x': 'Aaj ye khane ka mann hai: Biryani', 'i': ['w-biryani'], 'out': true, 'r': 'yes'},
             {'id': 'y1', 'd': d, 'at': 8, 'k': 'way', 'x': 'Raaste me hoon, lagbhag 7:10 pm tak ghar. Kuch laana hai?', 'eta': 1150, 'out': false, 'seen': d},
             {'id': 's1', 'd': d, 'at': 9, 'k': 'sticker', 'x': 'Pyar wali jhappi', 's': 'hug', 'out': false, 'seen': d},
+            for (final (i, x) in ['❤️', '😂🔥', '🚗🦋🎉😴'].indexed) {'id': 'e$i', 'd': d, 'at': 10 + i, 'k': 'note', 'x': x, 'out': i.isEven, 'seen': d},
+            {'id': 'p1', 'd': d, 'at': 20, 'k': 'pic', 'x': 'Chhat par', 'p': {'i': 'a' * 64, 'k': 'k', 'm': 'jpg', 'w': 300, 'h': 400, 't': ''}, 'out': false, 'seen': d}, {'id': 'p2', 'd': d, 'at': 21, 'k': 'pic', 'x': '📷', 'lost': true, 'p': {'i': 'b' * 64, 'k': 'k', 'm': 'gif', 'w': 900, 'h': 300, 't': 'zz'}, 'out': true},
+            {'id': 'g1', 'd': d, 'at': 22, 'k': 'gift', 'x': 'Ye sirf tumhare liye', 's': 'moon', 'out': false, 'seen': d}, {'id': 'm1', 'd': d, 'at': 23, 'k': 'mile', 'x': 'Pehli mulaqat, station ke bahar wali chai ki dukaan', 'dt': d - 2000, 'out': true},
+            {'id': 'q1', 'd': d, 'at': 24, 'k': 'game', 'x': 'Doston ki party ya sirf hum dono?', 'g': {'id': 'g-01', 'a': 'Party', 'b': 'Hum dono', 'm': 1}, 'out': true, 'r': '1'}, {'id': 'q2', 'd': d, 'at': 25, 'k': 'game', 'x': 'Chai ya coffee?', 'g': {'id': 'g-02', 'a': 'Chai', 'b': 'Coffee', 'm': 1}, 'out': false, 'seen': d},
             {'id': 'l5', 'd': d, 'at': 5, 'k': 'coupon', 'x': 'Ek date', 'out': true, 'r': 'hug', 'u': d},
           ],
           'info': {'blood': 'B+'}, 'gifts': [{'id': 'g', 'x': 'Haath ki ghadi', 'p': 125000, 'got': false}],
@@ -275,7 +351,7 @@ void main() {
           const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const Onboarding(),
           const IdeasPage(), const MonthPage(), const BreathPage(), const InfoPage(), const AnswersPage(), const CalendarPage(), const InsightsPage(), DaySheet(d - 26).scaffold,
           const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const ChatPage(), const JoinedPage(), const MoreSheet().scaffold, const ActSheet({'id': 'l1', 'k': 'note', 'x': 'x', 'out': false}).scaffold, const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,
-          const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(),
+          const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(), const GamePage(), const StoryPage(), const GiftMaker(), const AlbumPage(), const PhotoSheet().scaffold, const WallSheet().scaffold, const QuickEdit().scaffold, const ChatSearch(), const PhotoPage('p1'), GiftPage(a.loveOf('g1')!),
           const SendSheet(text: 'x', kind: 'sticker', extra: {'s': 'way'}).scaffold,
           SendSheet(text: a.content.shayari.first.text.get(a.hindi), kind: 'poem', by: 'Ghalib').scaffold, const SendSheet(kind: 'coupon').scaffold,
         ];

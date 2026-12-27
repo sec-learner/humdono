@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'core/alarms.dart';
 import 'core/content.dart';
@@ -20,7 +21,7 @@ typedef J = Map<String, dynamic>;
 const shareKeys = ['phase', 'range', 'symptoms', 'need', 'work', 'day', 'preg', 'chores', 'shop', 'dates', 'meds', 'info', 'care'];
 
 /// Never leaves the phone in any backup or update.
-const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link'};
+const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link', 'gl'};
 
 class LinkProblem implements Exception {
   final String code; // bad | self | old | nopair | used | offline | premium
@@ -84,21 +85,27 @@ class AppState extends ChangeNotifier {
   Future<void> load(String bundledContent) async {
     (await store.readAll()).forEach((k, v) => _d[k] = jsonDecode(v));
     final seed = Content(jsonDecode(bundledContent));
+    _games = seed.games;
+    _pics = await store.pics();
     content = seed;
     if (_d['content'] != null) {
       try {
-        content = Content(map('content'));
+        content = _filled(Content(map('content')));
       } catch (_) {}
     }
     server.token = map('premium')['token'];
   }
+
+  /// A server that has not been updated yet knows no games.
+  List<Pair2> _games = const [];
+  Content _filled(Content c) => c.games.isEmpty ? (c..games = _games) : c;
 
   Future<void> refreshContent() async {
     if (!server.on) return;
     try {
       final j = await server.content(content.version);
       if (j == null) return;
-      content = Content(j);
+      content = _filled(Content(j));
       await put({'content': j});
     } catch (_) {/* keep the last good copy */}
   }
@@ -296,7 +303,7 @@ class AppState extends ChangeNotifier {
     refreshContent().then((_) => sendStats()).ignore();
     if (auto) syncNow().ignore();
     if (inviting) checkInvite().ignore();
-    if (setting('autoBackup', false) && ui['backup'] != today) cloudBackup().ignore();
+    backupIfDue();
   }
 
   String fill(Tx t) => fillText(t.get(hindi), partner: contentPartner, name: name, count: careCount, week: weekCount);
@@ -472,7 +479,7 @@ class AppState extends ChangeNotifier {
       if (shares('chores')) 'chores': list('chores'),
       if (shares('care')) 'care': _doneDays.where((d) => d > today - 14).toList()..sort(),
       if (list('thanks').any((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) 'thanks': [for (final t in list('thanks').where((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) {for (final k in ['id', 'd', 'x', 'at']) if (t[k] != null) k: t[k]}],
-      if (_loveOut(since).isNotEmpty) 'love': [for (final x in _loveOut(since)) {for (final k in ['id', 'd', 'at', 'k', 'x', 'by', 'op', 'w', 's', 'i', 'eta', 're']) if (x[k] != null) k: x[k]}],
+      if (_loveOut(since).isNotEmpty) 'love': [for (final x in _loveOut(since)) {for (final k in ['id', 'd', 'at', 'k', 'x', 'by', 'op', 'w', 's', 'i', 'eta', 're', 'p', 'g', 'dt']) if (x[k] != null) k: x[k]}],
       // "Got it" for each, so the sender's phone stops repeating it. The
       // sender is never told: only a reaction, which is a choice, is shown.
       if (_loveIn(since).isNotEmpty) 'lb': [for (final x in _loveIn(since)) [x['id'], x['r'], x['u']]],
@@ -495,7 +502,7 @@ class AppState extends ChangeNotifier {
   /// Mine, and not yet known to have reached the partner's phone.
   List<J> _unconfirmed(int since) {
     final at = map('pair')['sat'] as int? ?? 0;
-    return [for (final x in list('love')) if (x['out'] == true && x['ok'] != true && (at > 0 ? x['at'] >= at : x['d'] >= since) && x['d'] > today - 30 && !_stale(x)) x];
+    return [for (final x in list('love')) if (x['out'] == true && x['ok'] != true && x['hold'] != true && (at > 0 ? x['at'] >= at : x['d'] >= since) && x['d'] > today - 30 && !_stale(x)) x];
   }
 
   /// What fits in one update. New ones go first, in the order they were
@@ -506,7 +513,7 @@ class AppState extends ChangeNotifier {
     var room = _loveBytes;
     final pick = <String>{};
     for (final x in [...all.where((x) => x['up'] != true), ...all.reversed.where((x) => x['up'] == true)]) {
-      room -= utf8.encode(x['x'] as String).length + 200;
+      room -= utf8.encode(x['x'] as String).length + 200 + (x['p'] == null ? 0 : jsonEncode(x['p']).length);
       if (room < 0 && pick.isNotEmpty) break;
       pick.add(x['id']);
     }
@@ -588,6 +595,7 @@ class AppState extends ChangeNotifier {
         } catch (_) {/* unreadable or old: drop it */}
       }
       if (got.isNotEmpty) await server.ack(k.readBox, got.last.$1);
+      if (auto) await _uploadPics();
       for (var i = 0; paired && updateWaiting && i < 40; i++) {
         final p = _print, l = _loud, s = snapshot(), ids = {for (final x in s['love'] as List? ?? const []) x['id']};
         await server.push(k.sendBox, await _locked(s), quiet: map('pair')['loud'] == l || s.keys.every(const {'n', 'm', 'lb'}.contains) && !list('love').any((x) => x['rat'] != null));
@@ -596,6 +604,7 @@ class AppState extends ChangeNotifier {
           if (ids.isNotEmpty) 'love': [for (final x in list('love')) ids.contains(x['id']) ? {...x, 'up': true} : x],
         });
       }
+      fetchPics().ignore();
       if (syncError != null) {
         syncError = null;
         notifyListeners();
@@ -605,6 +614,100 @@ class AppState extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // ---------- photos ----------
+  Set<String> _pics = {};
+  /// The name of a photo on this phone. The server's name for it is longer.
+  static String picId(J x) {
+    final i = '${x['p']['i']}';
+    return i.length < 32 ? 'none' : i.substring(0, 32);
+  }
+
+  bool hasPic(J x) => _pics.contains(picId(x));
+  final _seen = <String, Future<Uint8List?>>{}; // the last few that were opened
+  Future<Uint8List?> pic(J x) {
+    final id = picId(x);
+    if (!_pics.contains(id)) return Future.value();
+    if (_seen.length > 24) _seen.remove(_seen.keys.first);
+    return _seen[id] ??= store.getPic(id);
+  }
+
+  List<J> get album => [for (final x in allLove) if (x['k'] == 'pic' && hasPic(x)) x];
+
+  /// Kept here first and sent when there is internet. It has a key of its own,
+  /// which travels only inside the locked message.
+  Future<void> sendPhoto(Uint8List data, {required String type, required int w, required int h, String thumb = '', String caption = '', String? re}) async {
+    final id = hex(randomBytes(32));
+    await store.putPic(id.substring(0, 32), data);
+    _pics.add(id.substring(0, 32));
+    // A partner whose app is older sees the camera instead of an empty line.
+    await sendLove('pic', caption.isEmpty ? '📷' : caption, extra: {'p': {'i': id, 'k': b64u(randomBytes(32)), 'm': type, 'w': w, 'h': h, 't': thumb}, 'hold': true, 're': ?re});
+  }
+
+  /// The photo goes up before the message that opens it. One that cannot go
+  /// now does not stop the words around it.
+  Future<void> _uploadPics() async {
+    final since = map('pair')['since'] as int? ?? 0, at = map('pair')['sat'] as int? ?? 0;
+    for (final x in list('love')) {
+      if (x['hold'] != true || (at > 0 ? x['at'] < at : x['d'] < since)) continue;
+      final data = await pic(x);
+      if (data == null) {
+        await _love(x['id'], {'hold': null, 'lost': true, 'ok': true});
+        continue;
+      }
+      try {
+        await server.putBlob(x['p']['i'], await sealFar(unb64u(x['p']['k']), data, 'photo'));
+      } on ServerError catch (e) {
+        if (e.offline || e.status == 402) rethrow;
+        return; // the server is full or too old: tried again with the next message
+      }
+      await _love(x['id'], {'hold': null});
+    }
+  }
+
+  /// Changes one message without waking everything that follows a [put].
+  Future<void> _love(String id, J change) async {
+    final doc = _docOf(id);
+    await _quiet({doc: [for (final x in list(doc)) x['id'] == id ? ({...x, ...change}..removeWhere((_, v) => v == null)) : x]});
+    notifyListeners();
+  }
+
+  Future<void>? _fetching;
+  /// Brings the photos that are talked about but not on this phone yet: from
+  /// the partner, or after a restore from my own cloud backup.
+  Future<void> fetchPics() => _fetching ??= _fetchPics().whenComplete(() => _fetching = null);
+  Future<void> _fetchPics() async {
+    if (!server.on) return;
+      for (final x in allLove.reversed.toList()) {
+        if (x['k'] != 'pic' || x['p'] == null || x['lost'] == true || hasPic(x)) continue;
+        Uint8List? data;
+        try {
+          if (x['out'] == false) data = await unsealFar(unb64u(x['p']['k']), await server.getBlob(x['p']['i']), 'photo');
+        } on ServerError catch (e) {
+          if (e.status != 404) return; // later
+        } catch (_) {/* damaged */}
+        final fromPartner = data != null;
+        if (data == null && hasVault && map('cloud').isNotEmpty) {
+          try {
+            final key = Vault.fromJson(map('vault')).key;
+            data = await unsealFar(key, await server.getPart(map('cloud')['id'], await Vault.partName(key, picId(x))), 'part');
+          } on ServerError catch (e) {
+            if (e.status != 404) return;
+          } catch (_) {}
+        }
+        if (data == null) {
+          await _love(x['id'], {'lost': true});
+          continue;
+        }
+        await store.putPic(picId(x), data);
+        _pics.add(picId(x));
+        notifyListeners();
+        if (fromPartner) server.dropBlob(x['p']['i']).ignore();
+      }
+  }
+
+  /// A picture that is only for this phone, such as the chat background.
+  Future<void> setOwnPic(String name, Uint8List? data) => store.putPic(name, data);
 
   // ---------- the open line while the app is on screen ----------
   bool _listening = false, online = false;
@@ -835,8 +938,8 @@ class AppState extends ChangeNotifier {
     final have = {for (final x in allLove) x['id']}, now = clockNow().millisecondsSinceEpoch;
     final gone = {...List<String>.from(map('lovegone')['v'] ?? const [])};
     final love = [
-      for (final x in list('love')) x['out'] == true && back.containsKey(x['id']) ? {...x, 'ok': true, 'r': ?back[x['id']]![1], 'u': ?back[x['id']]![2]} : x,
-      for (final x in s['love'] as List? ?? const []) if (!have.contains(x['id']) && !gone.contains(x['id'])) {...(x as Map).cast<String, dynamic>(), 'at': (x['at'] as int? ?? now).clamp(0, now), 'got': now, 'out': false},
+      for (final x in list('love')) x['out'] == true && back.containsKey(x['id']) ? {...x, 'ok': true, 'r': back[x['id']]![1], 'u': ?back[x['id']]![2]} : x,
+      for (final x in s['love'] as List? ?? const []) if (!have.contains(x['id']) && !gone.contains(x['id'])) {..._known((x as Map).cast<String, dynamic>()), 'at': (x['at'] as int? ?? now).clamp(0, now), 'got': now, 'out': false},
     ];
     final theirs = (s['premium'] as Map?)?.cast<String, dynamic>();
     final takePremium = theirs != null && (theirs['until'] as int) > premiumUntil;
@@ -852,6 +955,13 @@ class AppState extends ChangeNotifier {
       if (s['shop'] != null) 'shop': mergeChores(list('shop'), [for (final c in s['shop']) (c as Map).cast<String, dynamic>()]),
       if (takePremium) 'premium': theirs,
     });
+  }
+
+  /// A photo without a proper name and key is shown as its words only.
+  static J _known(J x) {
+    final p = x['p'];
+    final ok = p is Map && p['i'] is String && RegExp(r'^[a-f0-9]{64}$').hasMatch(p['i']) && p['k'] is String && p['w'] is int && p['h'] is int && p['w'] > 0 && p['h'] > 0;
+    return ok ? x : ({...x}..remove('p'));
   }
 
   /// Latest edit of each chore wins. "Mine" on their phone is "partner's" here.
@@ -942,11 +1052,27 @@ class AppState extends ChangeNotifier {
     if (ids.isNotEmpty) await put({'love': [for (final x in list('love')) ids.contains(x['id']) ? {...x, 'seen': today} : x]});
   }
   /// Removed ids are remembered, or a repeated link would bring them back.
-  Future<void> dropLove(String id) => put({
+  Future<void> dropLove(String id) async {
+    final x = loveOf(id);
+    await _dropLove(id);
+    if (x?['k'] == 'pic' && x?['p'] != null) {
+      await store.putPic(picId(x!), null);
+      _pics.remove(picId(x));
+    }
+  }
+
+  Future<void> _dropLove(String id) => put({
         _docOf(id): list(_docOf(id)).where((x) => x['id'] != id).toList(),
         'lovegone': {'v': [...(map('lovegone')['v'] as List? ?? const []), id].reversed.take(400).toList().reversed.toList()},
       });
-  Future<void> reactLove(String id, String r) => editLove(id, {'r': r, 'rat': clockNow().millisecondsSinceEpoch});
+  // ---------- emoji ----------
+  /// The row that opens on a long press. Up to eight, chosen by the person.
+  List<String> get quick => List<String>.from(map('emoji')['quick'] ?? const ['❤️', '🤗', '😄', '😍', '😘', '😢', '🔥']);
+  List<String> get recentEmoji => List<String>.from(map('emoji')['recent'] ?? const []);
+  Future<void> setQuick(List<String>? l) => put({'emoji': {...map('emoji'), 'quick': l}});
+  Future<void> usedEmoji(String e) => _quiet({'emoji': {...map('emoji'), 'recent': [e, ...recentEmoji.where((x) => x != e)].take(32).toList()}});
+
+  Future<void> reactLove(String id, String? r) => editLove(id, {'r': r, 'rat': clockNow().millisecondsSinceEpoch});
   Future<void> useCoupon(String id) => editLove(id, {'u': today, 'rat': clockNow().millisecondsSinceEpoch});
   bool sealed(J x) => x['op'] != null && (x['op'] as int) > today;
 
@@ -981,14 +1107,142 @@ class AppState extends ChangeNotifier {
 
   bool get backupDue => careCount + periods.length >= 3 && today - (map('ui')['backup'] as int? ?? map('ui')['first'] as int? ?? today) >= 30;
 
-  Future<void> cloudBackup() async {
+  /// Everything in one file on this phone, photos included.
+  Future<void> writeBackup(String path) async {
+    final f = await File(path).open(mode: FileMode.write), key = Vault.fromJson(map('vault')).key;
+    Future<void> block(List<int> b) async {
+      await f.writeFrom((ByteData(4)..setUint32(0, b.length)).buffer.asUint8List());
+      await f.writeFrom(b);
+    }
+
+    try {
+      await f.writeFrom(utf8.encode(_magic));
+      await block(await Vault.fromJson(map('vault')).pack(_backupDocs()));
+      for (final id in {for (final x in album) picId(x)}) {
+        final p = await store.getPic(id);
+        if (p == null) continue;
+        await f.writeFrom(utf8.encode(id));
+        await block(await sealFar(key, p, 'pic $id'));
+      }
+    } finally {
+      await f.close();
+    }
+    await _quiet({'ui': {...map('ui'), 'backup': today}});
+    notifyListeners();
+  }
+
+  static const _magic = 'HUMDONO2';
+
+  /// Opens a file of [writeBackup], or an older one without photos.
+  Future<void> readBackup(String path, String secret) async {
+    final f = await File(path).open();
+    try {
+      final size = await f.length();
+      Future<Uint8List> take(int n) async {
+        final b = n < 0 || n > size ? Uint8List(0) : await f.read(n);
+        return b.length == n ? b : throw const FormatException('cut short');
+      }
+
+      Future<Uint8List> block() async => take(ByteData.sublistView(await take(4)).getUint32(0));
+      if (size < 8 || utf8.decode(await take(8), allowMalformed: true) != _magic) {
+        await f.setPosition(0);
+        return await restore(await take(size), secret);
+      }
+      await restore(await block(), secret);
+      final key = Vault.fromJson(map('vault')).key;
+      while (await f.position() < size) {
+        final String id;
+        final Uint8List data;
+        try {
+          id = utf8.decode(await take(32));
+          data = await unsealFar(key, await block(), 'pic $id');
+        } catch (_) {
+          break; // the words are safe; the rest of a damaged file is not worth losing them
+        }
+        await store.putPic(id, data);
+        _pics.add(id);
+      }
+      notifyListeners();
+    } finally {
+      await f.close();
+    }
+  }
+
+  /// Several times a day at most, and only while the owner wants it.
+  void backupIfDue() {
+    final at = map('cloud')['at'] as int? ?? 0, now = clockNow().millisecondsSinceEpoch;
+    if (setting('autoBackup', false) && hasVault && premium && (now - at).abs() > 6 * 3600000) cloudBackup().catchError((_) {}).ignore();
+  }
+
+  Future<void>? _backing;
+  Future<void> cloudBackup() => _backing ??= _cloudBackup().whenComplete(() => _backing = null);
+
+  /// The words go up whole. Photos and older messages go up once each.
+  Future<void> _cloudBackup() async {
     var c = map('cloud');
     if (c.isEmpty) {
       c = {'id': randomCode(16), 'w': hex(randomBytes(32))};
       await _quiet({'cloud': c});
     }
-    await server.putBackup(c['id'], c['w'], await backupFile());
-    await _quiet({'cloud': {...c, 'at': clockNow().millisecondsSinceEpoch}});
+    final String id = c['id'], w = c['w'];
+    final vault = Vault.fromJson(map('vault'));
+    String? problem;
+    try {
+      if (c['at'] == null) await server.putBackup(id, w, await vault.pack({..._backupDocs()}..removeWhere((k, _) => k.startsWith('love:'))));
+      Set<String>? there;
+      try {
+        there = await server.parts(id, w);
+      } on ServerError catch (e) {
+        if (e.status != 404) rethrow; // an older server takes one file only
+      }
+      final docs = _backupDocs(), keep = <String>{}, names = <String, String>{};
+      if (there != null) {
+        for (final k in _oldDocs) {
+          final text = jsonEncode(docs.remove(k)), name = names[k] = await Vault.partName(vault.key, '$k ${hex(await hkdf(utf8.encode(text), 'text'))}');
+          keep.add(name);
+          if (!there.contains(name)) await server.putPart(id, w, name, await sealFar(vault.key, utf8.encode(text), 'part'));
+        }
+      }
+      await server.putBackup(id, w, await vault.pack({...docs, if (names.isNotEmpty) 'parts': names}));
+      if (there != null) {
+        for (final x in album.reversed) {
+          final name = await Vault.partName(vault.key, picId(x));
+          keep.add(name);
+          if (there.contains(name) || problem != null) continue;
+          final data = await pic(x);
+          if (data == null) continue;
+          try {
+            await server.putPart(id, w, name, await sealFar(vault.key, data, 'part'));
+          } on ServerError catch (e) {
+            if (e.status != 507) rethrow;
+            problem = 'full'; // the words and the newest photos are safe
+          }
+        }
+        // A photo that is not on this phone may live only there: after a
+        // restore nothing is thrown away until all of them are back.
+        final waiting = allLove.any((x) => x['k'] == 'pic' && x['p'] != null && !hasPic(x) && x['lost'] != true);
+        for (final name in waiting ? const <String>{} : there.difference(keep)) {
+          await server.dropPart(id, w, name);
+        }
+      }
+      await _quiet({'cloud': {...map('cloud'), 'at': clockNow().millisecondsSinceEpoch, 'err': ?problem}..removeWhere((k, _) => k == 'err' && problem == null), 'ui': {...map('ui'), 'backup': today}});
+      notifyListeners();
+    } on ServerError catch (e) {
+      if (!e.offline) await _quiet({'cloud': {...map('cloud'), 'err': '${e.status}'}});
+      notifyListeners();
+      rethrow;
+    }
+  }
+
+  Future<void> restoreCloud(String id, String secret) async {
+    final main = await server.getBackup(id), docs = await Vault.unpack(main, secret);
+    final key = Vault.fromJson((docs['vault'] as Map).cast<String, dynamic>()).key;
+    final older = <String, dynamic>{};
+    for (final e in (docs['parts'] as Map? ?? const {}).entries) {
+      older[e.key] = jsonDecode(utf8.decode(await unsealFar(key, await server.getPart(id, e.value), 'part')));
+    }
+    await _restored({...docs, ...older}..remove('parts'));
+    fetchPics().ignore();
   }
 
   Future<void> cloudDelete() async {
@@ -997,15 +1251,26 @@ class AppState extends ChangeNotifier {
     await put({'cloud': null, 'settings': {...map('settings'), 'autoBackup': false}});
   }
 
-  Future<void> restore(List<int> file, String secret) async {
-    final docs = await Vault.unpack(file, secret);
+  Future<void> restore(List<int> file, String secret) async => _restored(await Vault.unpack(file, secret));
+
+  Future<void> _restored(J docs) async {
     if (docs['profile'] is! Map) throw const FormatException('not a backup');
     docs.removeWhere((k, _) => _localOnly.contains(k));
+    // A folder chosen on another phone means nothing here.
+    docs['settings'] = {...?(docs['settings'] as Map?)?.cast<String, dynamic>()}..removeWhere((k, _) => k.startsWith('folder'));
     final keep = {for (final k in _localOnly) if (_d[k] != null) k: _d[k]};
-    await store.wipe();
+    // Photos stay until the new words are in: the same ones may be needed again.
+    for (final k in (await store.readAll()).keys.toSet().difference({...keep.keys, ...docs.keys})) {
+      await store.write({k: null});
+    }
     _d.clear();
     server.token = (docs['premium'] as Map?)?['token'];
     await put({...keep, ...docs});
+    final wanted = {for (final x in allLove) if (x['k'] == 'pic' && x['p'] != null) picId(x)};
+    for (final id in _pics.difference(wanted).where((x) => x.length == 32)) {
+      await store.putPic(id, null);
+    }
+    _pics = _pics.intersection(wanted);
     await reschedule();
   }
 
@@ -1013,6 +1278,8 @@ class AppState extends ChangeNotifier {
     _t?.cancel();
     _allLove = _timeline = null;
     _d.clear();
+    _pics = {};
+    _seen.clear();
     server.token = null;
     await store.wipe();
     await notify.replaceAll(const []);

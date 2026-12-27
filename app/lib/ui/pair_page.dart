@@ -5,6 +5,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import '../app_state.dart';
 import 'home.dart';
+import 'gift.dart';
 import 'kit.dart';
 import 'labels.dart';
 import 'premium_page.dart';
@@ -182,7 +183,7 @@ class _JoinedPageState extends State<JoinedPage> {
     final a = context.app;
     if (!a.paired) return const PairPage();
     return SubPage('', [
-      const Center(child: Padding(padding: EdgeInsets.only(bottom: 20), child: Mark(size: 110))),
+      Padding(padding: const EdgeInsets.only(bottom: 20), child: ClipRRect(borderRadius: BorderRadius.circular(24), child: const AspectRatio(aspectRatio: 1.15, child: GiftScene('heart')))),
       Text(a.tr('Aap aur ${a.partner} jud gaye', 'You and ${a.partner} are connected'), textAlign: TextAlign.center, style: context.text.headlineMedium),
       const SizedBox(height: 22),
       Doing(a.tr('Pehla message bhejo', 'Send the first message'), () async {

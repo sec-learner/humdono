@@ -1194,6 +1194,90 @@
     "hg": "Kis baat ke liye aaj shukriya bolna hai?",
     "hi": "किस बात के लिए आज शुक्रिया बोलना है?"
    }
+  },
+  {
+   "id": "q-29",
+   "text": {
+    "hg": "Meri kaun si photo tumhe sabse pyari lagti hai?",
+    "hi": "मेरी कौन सी फ़ोटो तुम्हें सबसे प्यारी लगती है?"
+   }
+  },
+  {
+   "id": "q-30",
+   "text": {
+    "hg": "Bachpan me kya banna tha?",
+    "hi": "बचपन में क्या बनना था?"
+   }
+  },
+  {
+   "id": "q-31",
+   "text": {
+    "hg": "Kaun si khushboo tumhe ghar yaad dilati hai?",
+    "hi": "कौन सी ख़ुशबू तुम्हें घर याद दिलाती है?"
+   }
+  },
+  {
+   "id": "q-32",
+   "text": {
+    "hg": "Mera kaun sa joke ab bhi hansata hai?",
+    "hi": "मेरा कौन सा जोक अब भी हँसाता है?"
+   }
+  },
+  {
+   "id": "q-33",
+   "text": {
+    "hg": "Agar hamari kahani ki film bane to naam kya ho?",
+    "hi": "अगर हमारी कहानी की फ़िल्म बने तो नाम क्या हो?"
+   }
+  },
+  {
+   "id": "q-34",
+   "text": {
+    "hg": "Aaj kis cheez ne thoda sa khush kiya?",
+    "hi": "आज किस चीज़ ने थोड़ा सा ख़ुश किया?"
+   }
+  },
+  {
+   "id": "q-35",
+   "text": {
+    "hg": "Kaun sa tyohaar tumhe sabse zyada pasand hai, aur kyun?",
+    "hi": "कौन सा त्योहार तुम्हें सबसे ज़्यादा पसंद है, और क्यों?"
+   }
+  },
+  {
+   "id": "q-36",
+   "text": {
+    "hg": "Hum dono me se zyada ziddi kaun? Sach sach.",
+    "hi": "हम दोनों में से ज़्यादा ज़िद्दी कौन? सच सच।"
+   }
+  },
+  {
+   "id": "q-37",
+   "text": {
+    "hg": "Ek aisi baat jo tumne mujhse seekhi?",
+    "hi": "एक ऐसी बात जो तुमने मुझसे सीखी?"
+   }
+  },
+  {
+   "id": "q-38",
+   "text": {
+    "hg": "Agle mahine ek nayi cheez saath karni ho to kya?",
+    "hi": "अगले महीने एक नई चीज़ साथ करनी हो तो क्या?"
+   }
+  },
+  {
+   "id": "q-39",
+   "text": {
+    "hg": "Tumhe kis tarah ka surprise pasand hai?",
+    "hi": "तुम्हें किस तरह का सरप्राइज़ पसंद है?"
+   }
+  },
+  {
+   "id": "q-40",
+   "text": {
+    "hg": "Barish me sabse pehle kya karne ka mann karta hai?",
+    "hi": "बारिश में सबसे पहले क्या करने का मन करता है?"
+   }
   }
  ],
  "idea": [
@@ -2017,6 +2101,278 @@
    "text": {
     "hg": "Bahar thand hai, kuch garam pehen lena.",
     "hi": "बाहर ठंड है, कुछ गरम पहन लेना।"
+   }
+  },
+  {
+   "id": "pyar-07",
+   "mood": "pyar",
+   "text": {
+    "hg": "Tumhara naam phone par dikhta hai to muskaan apne aap aa jaati hai.",
+    "hi": "तुम्हारा नाम फ़ोन पर दिखता है तो मुस्कान अपने आप आ जाती है।"
+   }
+  },
+  {
+   "id": "pyar-08",
+   "mood": "pyar",
+   "text": {
+    "hg": "Ek baat roz same rehti hai: tum pasand ho.",
+    "hi": "एक बात रोज़ वही रहती है: तुम पसंद हो।"
+   }
+  },
+  {
+   "id": "pyar-09",
+   "mood": "pyar",
+   "text": {
+    "hg": "Budhape me bhi tumse hi remote ke liye ladna hai.",
+    "hi": "बुढ़ापे में भी तुमसे ही रिमोट के लिए लड़ना है।"
+   }
+  },
+  {
+   "id": "pyar-10",
+   "mood": "pyar",
+   "text": {
+    "hg": "Mujhe hum dono ki aam si shaamein sabse zyada pasand hain.",
+    "hi": "मुझे हम दोनों की आम सी शामें सबसे ज़्यादा पसंद हैं।"
+   }
+  },
+  {
+   "id": "pyar-11",
+   "mood": "pyar",
+   "text": {
+    "hg": "Haath pakad kar chalna abhi bhi favourite hai.",
+    "hi": "हाथ पकड़ कर चलना अभी भी फ़ेवरेट है।"
+   }
+  },
+  {
+   "id": "yaad-06",
+   "mood": "yaad",
+   "text": {
+    "hg": "Tumhara chai ka cup dekha. Wo bhi tumhe yaad kar raha hai.",
+    "hi": "तुम्हारा चाय का कप देखा। वो भी तुम्हें याद कर रहा है।"
+   }
+  },
+  {
+   "id": "yaad-07",
+   "mood": "yaad",
+   "text": {
+    "hg": "Aaj tum hote to ye baat sabse pehle tumhe batani thi.",
+    "hi": "आज तुम होते तो ये बात सबसे पहले तुम्हें बतानी थी।"
+   }
+  },
+  {
+   "id": "yaad-08",
+   "mood": "yaad",
+   "text": {
+    "hg": "Ghar me sab hai, bas tumhari aawaaz kam hai.",
+    "hi": "घर में सब है, बस तुम्हारी आवाज़ कम है।"
+   }
+  },
+  {
+   "id": "yaad-09",
+   "mood": "yaad",
+   "text": {
+    "hg": "Ek photo bhejo na. Bas yunhi.",
+    "hi": "एक फ़ोटो भेजो ना। बस यूँ ही।"
+   }
+  },
+  {
+   "id": "tareef-06",
+   "mood": "tareef",
+   "text": {
+    "hg": "Tum mushkil baat bhi kitne pyar se samjhate ho.",
+    "hi": "तुम मुश्किल बात भी कितने प्यार से समझाते हो।"
+   }
+  },
+  {
+   "id": "tareef-07",
+   "mood": "tareef",
+   "text": {
+    "hg": "Is rang me tum bahut ache lagte ho.",
+    "hi": "इस रंग में तुम बहुत अच्छे लगते हो।"
+   }
+  },
+  {
+   "id": "tareef-08",
+   "mood": "tareef",
+   "text": {
+    "hg": "Tumhara khayal rakhne ka tareeka mujhe rozana kuch sikhata hai.",
+    "hi": "तुम्हारा ख़याल रखने का तरीक़ा मुझे रोज़ कुछ सिखाता है।"
+   }
+  },
+  {
+   "id": "tareef-09",
+   "mood": "tareef",
+   "text": {
+    "hg": "Aaj jo tumne sambhala, wo aasaan nahi tha.",
+    "hi": "आज जो तुमने सँभाला, वो आसान नहीं था।"
+   }
+  },
+  {
+   "id": "shukriya-05",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Subah ki chai ke liye shukriya. Din wahi se achha hua.",
+    "hi": "सुबह की चाय के लिए शुक्रिया। दिन वहीं से अच्छा हुआ।"
+   }
+  },
+  {
+   "id": "shukriya-06",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Mere ghar walon ka itna khayal rakhne ke liye shukriya.",
+    "hi": "मेरे घर वालों का इतना ख़याल रखने के लिए शुक्रिया।"
+   }
+  },
+  {
+   "id": "shukriya-07",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Mujhe mere jaisa rehne dene ke liye shukriya.",
+    "hi": "मुझे मेरे जैसा रहने देने के लिए शुक्रिया।"
+   }
+  },
+  {
+   "id": "sorry-05",
+   "mood": "sorry",
+   "text": {
+    "hg": "Us waqt chup rehna chahiye tha. Sorry.",
+    "hi": "उस वक़्त चुप रहना चाहिए था। सॉरी।"
+   }
+  },
+  {
+   "id": "sorry-06",
+   "mood": "sorry",
+   "text": {
+    "hg": "Tumhari baat beech me kaati, wo theek nahi tha. Phir se sunao?",
+    "hi": "तुम्हारी बात बीच में काटी, वो ठीक नहीं था। फिर से सुनाओ?"
+   }
+  },
+  {
+   "id": "sorry-07",
+   "mood": "sorry",
+   "text": {
+    "hg": "Pehle hug, phir baat. Chalega?",
+    "hi": "पहले हग, फिर बात। चलेगा?"
+   }
+  },
+  {
+   "id": "himmat-05",
+   "mood": "himmat",
+   "text": {
+    "hg": "Aaj bas utna karo jitna ho sake. Baaki kal.",
+    "hi": "आज बस उतना करो जितना हो सके। बाक़ी कल।"
+   }
+  },
+  {
+   "id": "himmat-06",
+   "mood": "himmat",
+   "text": {
+    "hg": "Pichhli baar bhi mushkil tha, aur tumne kar liya tha.",
+    "hi": "पिछली बार भी मुश्किल था, और तुमने कर लिया था।"
+   }
+  },
+  {
+   "id": "himmat-07",
+   "mood": "himmat",
+   "text": {
+    "hg": "Rona aaye to ro lo. Main yahin hoon.",
+    "hi": "रोना आए तो रो लो। मैं यहीं हूँ।"
+   }
+  },
+  {
+   "id": "subah-04",
+   "mood": "subah",
+   "text": {
+    "hg": "Good morning. Aaj ek cheez sirf apne liye bhi karna.",
+    "hi": "गुड मॉर्निंग। आज एक चीज़ सिर्फ़ अपने लिए भी करना।"
+   }
+  },
+  {
+   "id": "subah-05",
+   "mood": "subah",
+   "text": {
+    "hg": "Nashta skip mat karna. Ye pyar wala order hai.",
+    "hi": "नाश्ता मत छोड़ना। ये प्यार वाला ऑर्डर है।"
+   }
+  },
+  {
+   "id": "raat-04",
+   "mood": "raat",
+   "text": {
+    "hg": "Aaj ki ek achhi baat batao, phir sote hain.",
+    "hi": "आज की एक अच्छी बात बताओ, फिर सोते हैं।"
+   }
+  },
+  {
+   "id": "raat-05",
+   "mood": "raat",
+   "text": {
+    "hg": "Kal ki chinta kal. Aaj ki neend aaj.",
+    "hi": "कल की चिंता कल। आज की नींद आज।"
+   }
+  },
+  {
+   "id": "masti-05",
+   "mood": "masti",
+   "text": {
+    "hg": "Aaj ka mausam: thodi dhoop, thodi hawa, zyada tum.",
+    "hi": "आज का मौसम: थोड़ी धूप, थोड़ी हवा, ज़्यादा तुम।"
+   }
+  },
+  {
+   "id": "masti-06",
+   "mood": "masti",
+   "text": {
+    "hg": "Hum dono ki team ka captain tum, aur snacks manager bhi tum.",
+    "hi": "हम दोनों की टीम का कैप्टन तुम, और स्नैक्स मैनेजर भी तुम।"
+   }
+  },
+  {
+   "id": "masti-07",
+   "mood": "masti",
+   "text": {
+    "hg": "Sheeshe se poochha sabse pyara kaun. Usne tumhara naam liya.",
+    "hi": "शीशे से पूछा सबसे प्यारा कौन। उसने तुम्हारा नाम लिया।"
+   }
+  },
+  {
+   "id": "fikar-07",
+   "mood": "fikar",
+   "text": {
+    "hg": "Aankhon ko 5 minute aaram do. Screen kahin nahi ja rahi.",
+    "hi": "आँखों को 5 मिनट आराम दो। स्क्रीन कहीं नहीं जा रही।"
+   }
+  },
+  {
+   "id": "fikar-08",
+   "mood": "fikar",
+   "text": {
+    "hg": "Aaj kisi ne pareshan to nahi kiya?",
+    "hi": "आज किसी ने परेशान तो नहीं किया?"
+   }
+  },
+  {
+   "id": "coupon-09",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek walk, jahan tum bolo",
+    "hi": "एक वॉक, जहाँ तुम बोलो"
+   }
+  },
+  {
+   "id": "coupon-10",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek photo session, jitni photos tum chaho",
+    "hi": "एक फ़ोटो सेशन, जितनी फ़ोटो तुम चाहो"
+   }
+  },
+  {
+   "id": "coupon-11",
+   "mood": "coupon",
+   "text": {
+    "hg": "Ek din kitchen ki chhutti",
+    "hi": "एक दिन किचन की छुट्टी"
    }
   }
  ],
@@ -2979,6 +3335,2174 @@
     "hg": "Kabir ke dohe",
     "hi": "कबीर के दोहे"
    }
+  },
+  {
+   "id": "ghalib-7",
+   "mood": "pyar",
+   "text": {
+    "hg": "Mohabbat mein nahin hai farq jeene aur marne ka\nUsi ko dekh kar jeete hain jis kaafir pe dam nikle",
+    "hi": "मोहब्बत में नहीं है फ़र्क़ जीने और मरने का\nउसी को देख कर जीते हैं जिस काफ़िर पे दम निकले"
+   },
+   "meaning": {
+    "hg": "Jis par jaan jaati hai, use dekh kar hi to jeete hain.",
+    "hi": "जिस पर जान जाती है, उसे देख कर ही तो जीते हैं।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-8",
+   "mood": "masti",
+   "text": {
+    "hg": "Ishq ne 'Ghalib' nikamma kar diya\nWarna hum bhi aadmi the kaam ke",
+    "hi": "इश्क़ ने 'ग़ालिब' निकम्मा कर दिया\nवर्ना हम भी आदमी थे काम के"
+   },
+   "meaning": {
+    "hg": "Kaam me mann nahi lag raha. Wajah tum ho.",
+    "hi": "काम में मन नहीं लग रहा। वजह तुम हो।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-9",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Tum salaamat raho hazaar baras\nHar baras ke hon din pachaas hazaar",
+    "hi": "तुम सलामत रहो हज़ार बरस\nहर बरस के हों दिन पचास हज़ार"
+   },
+   "meaning": {
+    "hg": "Tum hazaar saal jiyo, aur har saal bahut lamba ho.",
+    "hi": "तुम हज़ार साल जियो, और हर साल बहुत लंबा हो।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-10",
+   "mood": "himmat",
+   "text": {
+    "hg": "Ranj se khoogar hua insaan to mit jaata hai ranj\nMushkilein mujh par padin itni ki aasaan ho gayin",
+    "hi": "रंज से ख़ूगर हुआ इंसाँ तो मिट जाता है रंज\nमुश्किलें मुझ पर पड़ीं इतनी कि आसाँ हो गईं"
+   },
+   "meaning": {
+    "hg": "Mushkilon ki aadat pad jaye to wo mushkil nahi rehti.",
+    "hi": "मुश्किलों की आदत पड़ जाए तो वो मुश्किल नहीं रहतीं।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-11",
+   "mood": "tareef",
+   "text": {
+    "hg": "Dil se tiri nigaah jigar tak utar gayi\nDonon ko ik ada mein razamand kar gayi",
+    "hi": "दिल से तिरी निगाह जिगर तक उतर गई\nदोनों को इक अदा में रज़ामंद कर गई"
+   },
+   "meaning": {
+    "hg": "Tumhari ek nazar seedhi dil me utar gayi.",
+    "hi": "तुम्हारी एक नज़र सीधी दिल में उतर गई।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-12",
+   "mood": "masti",
+   "text": {
+    "hg": "Is saadgi pe kaun na mar jaye ai khuda\nLadte hain aur haath mein talwaar bhi nahin",
+    "hi": "इस सादगी पे कौन न मर जाए ऐ ख़ुदा\nलड़ते हैं और हाथ में तलवार भी नहीं"
+   },
+   "meaning": {
+    "hg": "Ladte hue bhi itne pyare lagte ho.",
+    "hi": "लड़ते हुए भी इतने प्यारे लगते हो।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-13",
+   "mood": "yaad",
+   "text": {
+    "hg": "Dil-e-naadaan tujhe hua kya hai\nAakhir is dard ki dawa kya hai",
+    "hi": "दिल-ए-नादाँ तुझे हुआ क्या है\nआख़िर इस दर्द की दवा क्या है"
+   },
+   "meaning": {
+    "hg": "Dil ko samajh nahi aata ki use hua kya hai. Mujhe pata hai: tum.",
+    "hi": "दिल को समझ नहीं आता कि उसे हुआ क्या है। मुझे पता है: तुम।"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "ghalib-14",
+   "mood": "masti",
+   "text": {
+    "hg": "Hum hain mushtaaq aur wo bezaar\nYa ilaahi ye maajra kya hai",
+    "hi": "हम हैं मुश्ताक़ और वो बे-ज़ार\nया इलाही ये माजरा क्या है"
+   },
+   "meaning": {
+    "hg": "Main milne ko betaab, aur tum bore. Ye chakkar kya hai?",
+    "hi": "मैं मिलने को बेताब, और तुम बोर। ये चक्कर क्या है?"
+   },
+   "poet": {
+    "hg": "Mirza Ghalib",
+    "hi": "मिर्ज़ा ग़ालिब"
+   },
+   "died": 1869,
+   "source": {
+    "hg": "Deewan-e-Ghalib",
+    "hi": "दीवान-ए-ग़ालिब"
+   }
+  },
+  {
+   "id": "mir-4",
+   "mood": "pyar",
+   "text": {
+    "hg": "Phool gul shams-o-qamar saare hi the\nPar hamein un mein tumhin bhaaye bahut",
+    "hi": "फूल गुल शम्स ओ क़मर सारे ही थे\nपर हमें उन में तुम्हीं भाए बहुत"
+   },
+   "meaning": {
+    "hg": "Phool, sooraj, chaand, sab the. Pasand tum aaye.",
+    "hi": "फूल, सूरज, चाँद, सब थे। पसंद तुम आए।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "mir-5",
+   "mood": "tareef",
+   "text": {
+    "hg": "'Mir' un neem-baaz aankhon mein\nSaari masti sharaab ki si hai",
+    "hi": "'मीर' उन नीम-बाज़ आँखों में\nसारी मस्ती शराब की सी है"
+   },
+   "meaning": {
+    "hg": "Tumhari adhkhuli aankhon me nasha hai.",
+    "hi": "तुम्हारी अधखुली आँखों में नशा है।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "mir-6",
+   "mood": "himmat",
+   "text": {
+    "hg": "Raah-e-door-e-ishq mein rota hai kya\nAage aage dekhiye hota hai kya",
+    "hi": "राह-ए-दूर-ए-इश्क़ में रोता है क्या\nआगे आगे देखिए होता है क्या"
+   },
+   "meaning": {
+    "hg": "Abhi to shuruaat hai. Aage dekho kya kya hota hai.",
+    "hi": "अभी तो शुरुआत है। आगे देखो क्या क्या होता है।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "mir-7",
+   "mood": "tareef",
+   "text": {
+    "hg": "Dikhaai diye yun ki be-khud kiya\nHamein aap se bhi juda kar chale",
+    "hi": "दिखाई दिए यूँ कि बे-ख़ुद किया\nहमें आप से भी जुदा कर चले"
+   },
+   "meaning": {
+    "hg": "Tum aise dikhe ki apni sudh bhi na rahi.",
+    "hi": "तुम ऐसे दिखे कि अपनी सुध भी न रही।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "mir-8",
+   "mood": "yaad",
+   "text": {
+    "hg": "Yaad us ki itni khoob nahin 'Mir' baaz aa\nNaadaan phir wo jee se bhulaya na jayega",
+    "hi": "याद उस की इतनी ख़ूब नहीं 'मीर' बाज़ आ\nनादान फिर वो जी से भुलाया न जाएगा"
+   },
+   "meaning": {
+    "hg": "Itna yaad mat karo, phir bhoolna mushkil hoga. Ho hi gaya.",
+    "hi": "इतना याद मत करो, फिर भूलना मुश्किल होगा। हो ही गया।"
+   },
+   "poet": {
+    "hg": "Mir Taqi Mir",
+    "hi": "मीर तक़ी मीर"
+   },
+   "died": 1810,
+   "source": {
+    "hg": "Kulliyat-e-Mir",
+    "hi": "कुल्लियात-ए-मीर"
+   }
+  },
+  {
+   "id": "momin-1",
+   "mood": "yaad",
+   "text": {
+    "hg": "Tum mire paas hote ho goya\nJab koi doosra nahin hota",
+    "hi": "तुम मिरे पास होते हो गोया\nजब कोई दूसरा नहीं होता"
+   },
+   "meaning": {
+    "hg": "Jab koi paas nahi hota, tab lagta hai tum paas ho.",
+    "hi": "जब कोई पास नहीं होता, तब लगता है तुम पास हो।"
+   },
+   "poet": {
+    "hg": "Momin Khan Momin",
+    "hi": "मोमिन ख़ाँ मोमिन"
+   },
+   "died": 1852,
+   "source": {
+    "hg": "Momin ki ghazal",
+    "hi": "मोमिन की ग़ज़ल"
+   }
+  },
+  {
+   "id": "momin-2",
+   "mood": "yaad",
+   "text": {
+    "hg": "Wo jo hum mein tum mein qaraar tha tumhein yaad ho ki na yaad ho\nWahi yaani waada nibaah ka tumhein yaad ho ki na yaad ho",
+    "hi": "वो जो हम में तुम में क़रार था तुम्हें याद हो कि न याद हो\nवही यानी वादा निबाह का तुम्हें याद हो कि न याद हो"
+   },
+   "meaning": {
+    "hg": "Saath nibhane ka wo waada, mujhe aaj bhi yaad hai.",
+    "hi": "साथ निभाने का वो वादा, मुझे आज भी याद है।"
+   },
+   "poet": {
+    "hg": "Momin Khan Momin",
+    "hi": "मोमिन ख़ाँ मोमिन"
+   },
+   "died": 1852,
+   "source": {
+    "hg": "Momin ki ghazal",
+    "hi": "मोमिन की ग़ज़ल"
+   }
+  },
+  {
+   "id": "zauq-1",
+   "mood": "masti",
+   "text": {
+    "hg": "Ai 'Zauq' takalluf mein hai takleef sarasar\nAaraam mein hai wo jo takalluf nahin karta",
+    "hi": "ऐ 'ज़ौक़' तकल्लुफ़ में है तकलीफ़ सरासर\nआराम में है वो जो तकल्लुफ़ नहीं करता"
+   },
+   "meaning": {
+    "hg": "Mere saath formal mat bano. Aaram se raho.",
+    "hi": "मेरे साथ फ़ॉर्मल मत बनो। आराम से रहो।"
+   },
+   "poet": {
+    "hg": "Ibrahim Zauq",
+    "hi": "इब्राहीम ज़ौक़"
+   },
+   "died": 1854,
+   "source": {
+    "hg": "Zauq ki ghazal",
+    "hi": "ज़ौक़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "dagh-4",
+   "mood": "sorry",
+   "text": {
+    "hg": "Milaate ho usi ko khaak mein jo dil se milta hai\nMiri jaan chaahne wala badi mushkil se milta hai",
+    "hi": "मिलाते हो उसी को ख़ाक में जो दिल से मिलता है\nमिरी जाँ चाहने वाला बड़ी मुश्किल से मिलता है"
+   },
+   "meaning": {
+    "hg": "Dil se chaahne wala mushkil se milta hai. Maan jao.",
+    "hi": "दिल से चाहने वाला मुश्किल से मिलता है। मान जाओ।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "dagh-5",
+   "mood": "masti",
+   "text": {
+    "hg": "Hazaaron kaam mohabbat mein hain maze ke 'Dagh'\nJo log kuchh nahin karte kamaal karte hain",
+    "hi": "हज़ारों काम मोहब्बत में हैं मज़े के 'दाग़'\nजो लोग कुछ नहीं करते कमाल करते हैं"
+   },
+   "meaning": {
+    "hg": "Pyar me karne ko kitna kuch hai. Khaali baithne wale kamaal hain.",
+    "hi": "प्यार में करने को कितना कुछ है। ख़ाली बैठने वाले कमाल हैं।"
+   },
+   "poet": {
+    "hg": "Dagh Dehlvi",
+    "hi": "दाग़ देहलवी"
+   },
+   "died": 1905,
+   "source": {
+    "hg": "Dagh ki ghazal",
+    "hi": "दाग़ की ग़ज़ल"
+   }
+  },
+  {
+   "id": "ameer-1",
+   "mood": "pyar",
+   "text": {
+    "hg": "Ulfat mein baraabar hai wafa ho ki jafa ho\nHar baat mein lazzat hai agar dil mein maza ho",
+    "hi": "उल्फ़त में बराबर है वफ़ा हो कि जफ़ा हो\nहर बात में लज़्ज़त है अगर दिल में मज़ा हो"
+   },
+   "meaning": {
+    "hg": "Dil khush ho to pyar me rooth-na bhi achha lagta hai.",
+    "hi": "दिल ख़ुश हो तो प्यार में रूठना भी अच्छा लगता है।"
+   },
+   "poet": {
+    "hg": "Ameer Minai",
+    "hi": "अमीर मीनाई"
+   },
+   "died": 1900,
+   "source": {
+    "hg": "Ameer Minai ki ghazal",
+    "hi": "अमीर मीनाई की ग़ज़ल"
+   }
+  },
+  {
+   "id": "ameer-2",
+   "mood": "tareef",
+   "text": {
+    "hg": "Sarakti jaaye hai rukh se naqaab aahista aahista\nNikalta aa raha hai aaftaab aahista aahista",
+    "hi": "सरकती जाए है रुख़ से नक़ाब आहिस्ता आहिस्ता\nनिकलता आ रहा है आफ़्ताब आहिस्ता आहिस्ता"
+   },
+   "meaning": {
+    "hg": "Tumhara chehra dikhna, jaise dheere dheere sooraj nikalna.",
+    "hi": "तुम्हारा चेहरा दिखना, जैसे धीरे धीरे सूरज निकलना।"
+   },
+   "poet": {
+    "hg": "Ameer Minai",
+    "hi": "अमीर मीनाई"
+   },
+   "died": 1900,
+   "source": {
+    "hg": "Ameer Minai ki ghazal",
+    "hi": "अमीर मीनाई की ग़ज़ल"
+   }
+  },
+  {
+   "id": "hasrat-1",
+   "mood": "yaad",
+   "text": {
+    "hg": "Chupke chupke raat din aansoo bahaana yaad hai\nHum ko ab tak aashiqi ka wo zamaana yaad hai",
+    "hi": "चुपके चुपके रात दिन आँसू बहाना याद है\nहम को अब तक आशिक़ी का वो ज़माना याद है"
+   },
+   "meaning": {
+    "hg": "Hamare shuru ke din mujhe aaj bhi yaad hain.",
+    "hi": "हमारे शुरू के दिन मुझे आज भी याद हैं।"
+   },
+   "poet": {
+    "hg": "Hasrat Mohani",
+    "hi": "हसरत मोहानी"
+   },
+   "died": 1951,
+   "source": {
+    "hg": "Hasrat ki ghazal",
+    "hi": "हसरत की ग़ज़ल"
+   }
+  },
+  {
+   "id": "hasrat-2",
+   "mood": "yaad",
+   "text": {
+    "hg": "Nahin aati to yaad un ki maheenon tak nahin aati\nMagar jab yaad aate hain to aksar yaad aate hain",
+    "hi": "नहीं आती तो याद उन की महीनों तक नहीं आती\nमगर जब याद आते हैं तो अक्सर याद आते हैं"
+   },
+   "meaning": {
+    "hg": "Yaad jab aati hai to baar baar aati hai.",
+    "hi": "याद जब आती है तो बार बार आती है।"
+   },
+   "poet": {
+    "hg": "Hasrat Mohani",
+    "hi": "हसरत मोहानी"
+   },
+   "died": 1951,
+   "source": {
+    "hg": "Hasrat ki ghazal",
+    "hi": "हसरत की ग़ज़ल"
+   }
+  },
+  {
+   "id": "jigar-1",
+   "mood": "pyar",
+   "text": {
+    "hg": "Ye ishq nahin aasaan itna hi samajh leeje\nIk aag ka dariya hai aur doob ke jaana hai",
+    "hi": "ये इश्क़ नहीं आसाँ इतना ही समझ लीजे\nइक आग का दरिया है और डूब के जाना है"
+   },
+   "meaning": {
+    "hg": "Pyar aasaan nahi, phir bhi isme doobna manzoor hai.",
+    "hi": "प्यार आसान नहीं, फिर भी इसमें डूबना मंज़ूर है।"
+   },
+   "poet": {
+    "hg": "Jigar Moradabadi",
+    "hi": "जिगर मुरादाबादी"
+   },
+   "died": 1960,
+   "source": {
+    "hg": "Jigar ki ghazal",
+    "hi": "जिगर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "jigar-2",
+   "mood": "himmat",
+   "text": {
+    "hg": "Hum ko mita sake ye zamaane mein dam nahin\nHum se zamaana khud hai zamaane se hum nahin",
+    "hi": "हम को मिटा सके ये ज़माने में दम नहीं\nहम से ज़माना ख़ुद है ज़माने से हम नहीं"
+   },
+   "meaning": {
+    "hg": "Duniya hume hara nahi sakti. Duniya humse hai.",
+    "hi": "दुनिया हमें हरा नहीं सकती। दुनिया हमसे है।"
+   },
+   "poet": {
+    "hg": "Jigar Moradabadi",
+    "hi": "जिगर मुरादाबादी"
+   },
+   "died": 1960,
+   "source": {
+    "hg": "Jigar ki ghazal",
+    "hi": "जिगर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "iqbal-1",
+   "mood": "himmat",
+   "text": {
+    "hg": "Sitaaron se aage jahaan aur bhi hain\nAbhi ishq ke imtihaan aur bhi hain",
+    "hi": "सितारों से आगे जहाँ और भी हैं\nअभी इश्क़ के इम्तिहाँ और भी हैं"
+   },
+   "meaning": {
+    "hg": "Abhi bahut kuch baaki hai. Ruko mat.",
+    "hi": "अभी बहुत कुछ बाक़ी है। रुको मत।"
+   },
+   "poet": {
+    "hg": "Allama Iqbal",
+    "hi": "अल्लामा इक़बाल"
+   },
+   "died": 1938,
+   "source": {
+    "hg": "Iqbal ka kalaam",
+    "hi": "इक़बाल का कलाम"
+   }
+  },
+  {
+   "id": "iqbal-2",
+   "mood": "yaad",
+   "text": {
+    "hg": "Maana ki teri deed ke qaabil nahin hoon main\nTu mera shauq dekh mira intizaar dekh",
+    "hi": "माना कि तेरी दीद के क़ाबिल नहीं हूँ मैं\nतू मेरा शौक़ देख मिरा इंतिज़ार देख"
+   },
+   "meaning": {
+    "hg": "Bas itna dekho ki tumhara intezaar kitna hai.",
+    "hi": "बस इतना देखो कि तुम्हारा इंतज़ार कितना है।"
+   },
+   "poet": {
+    "hg": "Allama Iqbal",
+    "hi": "अल्लामा इक़बाल"
+   },
+   "died": 1938,
+   "source": {
+    "hg": "Iqbal ka kalaam",
+    "hi": "इक़बाल का कलाम"
+   }
+  },
+  {
+   "id": "iqbal-3",
+   "mood": "pyar",
+   "text": {
+    "hg": "Tire ishq ki intiha chaahta hoon\nMiri saadgi dekh kya chaahta hoon",
+    "hi": "तिरे इश्क़ की इंतिहा चाहता हूँ\nमिरी सादगी देख क्या चाहता हूँ"
+   },
+   "meaning": {
+    "hg": "Tumhare pyar ki koi hadd na ho, bas itni si maang hai.",
+    "hi": "तुम्हारे प्यार की कोई हद न हो, बस इतनी सी माँग है।"
+   },
+   "poet": {
+    "hg": "Allama Iqbal",
+    "hi": "अल्लामा इक़बाल"
+   },
+   "died": 1938,
+   "source": {
+    "hg": "Iqbal ka kalaam",
+    "hi": "इक़बाल का कलाम"
+   }
+  },
+  {
+   "id": "akbar-2",
+   "mood": "masti",
+   "text": {
+    "hg": "Jo kaha main ne ki pyaar aata hai mujh ko tum par\nHans ke kehne laga aur aap ko aata kya hai",
+    "hi": "जो कहा मैं ने कि प्यार आता है मुझ को तुम पर\nहँस के कहने लगा और आप को आता क्या है"
+   },
+   "meaning": {
+    "hg": "Maine kaha pyar aata hai. Jawab mila: aur aata kya hai?",
+    "hi": "मैंने कहा प्यार आता है। जवाब मिला: और आता क्या है?"
+   },
+   "poet": {
+    "hg": "Akbar Allahabadi",
+    "hi": "अकबर इलाहाबादी"
+   },
+   "died": 1921,
+   "source": {
+    "hg": "Akbar ki ghazal",
+    "hi": "अकबर की ग़ज़ल"
+   }
+  },
+  {
+   "id": "zafar-4",
+   "mood": "tareef",
+   "text": {
+    "hg": "Baat karni mujhe mushkil kabhi aisi to na thi\nJaisi ab hai tiri mehfil kabhi aisi to na thi",
+    "hi": "बात करनी मुझे मुश्किल कभी ऐसी तो न थी\nजैसी अब है तिरी महफ़िल कभी ऐसी तो न थी"
+   },
+   "meaning": {
+    "hg": "Tumhare saamne aate hi shabd kho jaate hain.",
+    "hi": "तुम्हारे सामने आते ही शब्द खो जाते हैं।"
+   },
+   "poet": {
+    "hg": "Bahadur Shah Zafar",
+    "hi": "बहादुर शाह ज़फ़र"
+   },
+   "died": 1862,
+   "source": {
+    "hg": "Zafar ki ghazal",
+    "hi": "ज़फ़र की ग़ज़ल"
+   }
+  },
+  {
+   "id": "kabir-3",
+   "mood": "himmat",
+   "text": {
+    "hg": "Dheere dheere re mana, dheere sab kuchh hoy\nMaali seenche sau ghada, ritu aaye phal hoy",
+    "hi": "धीरे धीरे रे मना, धीरे सब कुछ होय।\nमाली सींचे सौ घड़ा, ऋतु आए फल होय॥"
+   },
+   "meaning": {
+    "hg": "Sab apne waqt par hota hai. Thoda sabr.",
+    "hi": "सब अपने वक़्त पर होता है। थोड़ा सब्र।"
+   },
+   "poet": {
+    "hg": "Kabir",
+    "hi": "कबीर"
+   },
+   "died": 1518,
+   "source": {
+    "hg": "Kabir ke dohe",
+    "hi": "कबीर के दोहे"
+   }
+  },
+  {
+   "id": "kabir-4",
+   "mood": "sorry",
+   "text": {
+    "hg": "Aisi baani boliye, man ka aapa khoy\nAuran ko seetal karai, aaphun seetal hoy",
+    "hi": "ऐसी बानी बोलिए, मन का आपा खोय।\nऔरन को सीतल करै, आपहुँ सीतल होय॥"
+   },
+   "meaning": {
+    "hg": "Meetha bolo to dono ka mann thanda rehta hai. Meri galti thi.",
+    "hi": "मीठा बोलो तो दोनों का मन ठंडा रहता है। मेरी ग़लती थी।"
+   },
+   "poet": {
+    "hg": "Kabir",
+    "hi": "कबीर"
+   },
+   "died": 1518,
+   "source": {
+    "hg": "Kabir ke dohe",
+    "hi": "कबीर के दोहे"
+   }
+  },
+  {
+   "id": "rahim-3",
+   "mood": "pyar",
+   "text": {
+    "hg": "Rahiman preeti saraahiye, mile hot rang doon\nJyon jardi hardi tajai, tajai safedi choon",
+    "hi": "रहिमन प्रीति सराहिए, मिले होत रँग दून।\nज्यों जरदी हरदी तजै, तजै सफेदी चून॥"
+   },
+   "meaning": {
+    "hg": "Sachcha pyar wahi, jisme dono mil kar ek naya rang ban jayein.",
+    "hi": "सच्चा प्यार वही, जिसमें दोनों मिल कर एक नया रंग बन जाएँ।"
+   },
+   "poet": {
+    "hg": "Rahim",
+    "hi": "रहीम"
+   },
+   "died": 1627,
+   "source": {
+    "hg": "Rahim ke dohe",
+    "hi": "रहीम के दोहे"
+   }
+  },
+  {
+   "id": "bihari-1",
+   "mood": "masti",
+   "text": {
+    "hg": "Kahat natat reejhat khijhat, milat khilat lajiyaat\nBhare bhaun mein karat hain, nainanu hi sab baat",
+    "hi": "कहत नटत रीझत खिझत, मिलत खिलत लजियात।\nभरे भौन में करत हैं, नैननु ही सब बात॥"
+   },
+   "meaning": {
+    "hg": "Bhari mehfil me bhi hum aankhon se poori baat kar lete hain.",
+    "hi": "भरी महफ़िल में भी हम आँखों से पूरी बात कर लेते हैं।"
+   },
+   "poet": {
+    "hg": "Bihari",
+    "hi": "बिहारी"
+   },
+   "died": 1663,
+   "source": {
+    "hg": "Bihari Satsai",
+    "hi": "बिहारी सतसई"
+   }
+  },
+  {
+   "id": "bihari-2",
+   "mood": "masti",
+   "text": {
+    "hg": "Batras laalach laal ki, murli dhari lukaay\nSaunh kare bhaunhani hanse, dain kahai nati jaay",
+    "hi": "बतरस लालच लाल की, मुरली धरी लुकाय।\nसौंह करे भौंहनि हँसे, दैन कहै नटि जाय॥"
+   },
+   "meaning": {
+    "hg": "Tumse do baatein aur karne ke liye tumhari cheez chhupa di hai.",
+    "hi": "तुमसे दो बातें और करने के लिए तुम्हारी चीज़ छुपा दी है।"
+   },
+   "poet": {
+    "hg": "Bihari",
+    "hi": "बिहारी"
+   },
+   "died": 1663,
+   "source": {
+    "hg": "Bihari Satsai",
+    "hi": "बिहारी सतसई"
+   }
+  },
+  {
+   "id": "tulsi-1",
+   "mood": "sorry",
+   "text": {
+    "hg": "Tulsi meethe bachan te, sukh upjat chahun or\nBaseekaran ik mantra hai, pariharu bachan kathor",
+    "hi": "तुलसी मीठे बचन ते, सुख उपजत चहुँ ओर।\nबसीकरन इक मंत्र है, परिहरु बचन कठोर॥"
+   },
+   "meaning": {
+    "hg": "Meethe bol jaadu hain. Kadve bol wapas leta hai mera dil.",
+    "hi": "मीठे बोल जादू हैं। कड़वे बोल मेरा दिल वापस लेता है।"
+   },
+   "poet": {
+    "hg": "Tulsidas",
+    "hi": "तुलसीदास"
+   },
+   "died": 1623,
+   "source": {
+    "hg": "Tulsi ke dohe",
+    "hi": "तुलसी के दोहे"
+   }
+  },
+  {
+   "id": "khusrau-1",
+   "mood": "pyar",
+   "text": {
+    "hg": "Khusrau dariya prem ka, ulti wa ki dhaar\nJo utra so doob gaya, jo dooba so paar",
+    "hi": "ख़ुसरो दरिया प्रेम का, उलटी वा की धार।\nजो उतरा सो डूब गया, जो डूबा सो पार॥"
+   },
+   "meaning": {
+    "hg": "Pyar ulti nadi hai: jo doob gaya, wahi paar hua.",
+    "hi": "प्यार उलटी नदी है: जो डूब गया, वही पार हुआ।"
+   },
+   "poet": {
+    "hg": "Amir Khusrau",
+    "hi": "अमीर ख़ुसरो"
+   },
+   "died": 1325,
+   "source": {
+    "hg": "Khusrau ke naam se mashhoor doha",
+    "hi": "ख़ुसरो के नाम से मशहूर दोहा"
+   }
+  },
+  {
+   "id": "hd-pyar-01",
+   "mood": "pyar",
+   "text": {
+    "hg": "Hazaar raaste the, hazaar manzilein bhi thin\nMere kadam ruke wahan, jahan tumhari hansi thi",
+    "hi": "हज़ार रास्ते थे, हज़ार मंज़िलें भी थीं\nमेरे क़दम रुके वहाँ, जहाँ तुम्हारी हँसी थी"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-02",
+   "mood": "pyar",
+   "text": {
+    "hg": "Na chaand chahiye mujhe, na taaron ki baraat\nBas ek cup chai, aur tumhara saath",
+    "hi": "न चाँद चाहिए मुझे, न तारों की बरात\nबस एक कप चाय, और तुम्हारा साथ"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-03",
+   "mood": "pyar",
+   "text": {
+    "hg": "Lakeerein haath ki dekhin, to bas itna samajh aaya\nJahan kismat likhi thi, wahan naam tumhara paaya",
+    "hi": "लकीरें हाथ की देखीं, तो बस इतना समझ आया\nजहाँ क़िस्मत लिखी थी, वहाँ नाम तुम्हारा पाया"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-04",
+   "mood": "pyar",
+   "text": {
+    "hg": "Ghar eenton se banta hai, ye duniya kehti hai\nMera ghar wo jagah hai, jahan tumhari hansi rehti hai",
+    "hi": "घर ईंटों से बनता है, ये दुनिया कहती है\nमेरा घर वो जगह है, जहाँ तुम्हारी हँसी रहती है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-05",
+   "mood": "pyar",
+   "text": {
+    "hg": "Umar bhar ka saath koi badi baat nahi\nBas roz ek din, tumhare saath sahi",
+    "hi": "उम्र भर का साथ कोई बड़ी बात नहीं\nबस रोज़ एक दिन, तुम्हारे साथ सही"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-06",
+   "mood": "pyar",
+   "text": {
+    "hg": "Meri har kahani me ek mod aisa aata hai\nJahan naam tumhara ho, wahin dil thahar jaata hai",
+    "hi": "मेरी हर कहानी में एक मोड़ ऐसा आता है\nजहाँ नाम तुम्हारा हो, वहीं दिल ठहर जाता है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-07",
+   "mood": "pyar",
+   "text": {
+    "hg": "Tum poochhte ho kitna, main kaise bataun\nSamandar ko chammach se kaise naap kar laun",
+    "hi": "तुम पूछते हो कितना, मैं कैसे बताऊँ\nसमंदर को चम्मच से कैसे नाप कर लाऊँ"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-pyar-08",
+   "mood": "pyar",
+   "text": {
+    "hg": "Purani ho gayi shaadi, ye log kehte hain\nHum aaj bhi ek dooje ko naya sa padhte hain",
+    "hi": "पुरानी हो गई शादी, ये लोग कहते हैं\nहम आज भी एक दूजे को नया सा पढ़ते हैं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-yaad-01",
+   "mood": "yaad",
+   "text": {
+    "hg": "Shehar ki bheed me bhi ek khaali jagah hai\nTum aa jao, bas itni si wajah hai",
+    "hi": "शहर की भीड़ में भी एक ख़ाली जगह है\nतुम आ जाओ, बस इतनी सी वजह है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-yaad-02",
+   "mood": "yaad",
+   "text": {
+    "hg": "Baarish hui to khidki par tum yaad aaye\nAadhi chai mere hisse, aadhi tumhare naam aaye",
+    "hi": "बारिश हुई तो खिड़की पर तुम याद आए\nआधी चाय मेरे हिस्से, आधी तुम्हारे नाम आए"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-yaad-03",
+   "mood": "yaad",
+   "text": {
+    "hg": "Ghadi chalti hai, par waqt nahi katta\nTum door ho to ye din nahi ghatta",
+    "hi": "घड़ी चलती है, पर वक़्त नहीं कटता\nतुम दूर हो तो ये दिन नहीं घटता"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-yaad-04",
+   "mood": "yaad",
+   "text": {
+    "hg": "Phone ki har ghanti par dil yun uchhalta hai\nJaise har aawaaz me naam tumhara nikalta hai",
+    "hi": "फ़ोन की हर घंटी पर दिल यूँ उछलता है\nजैसे हर आवाज़ में नाम तुम्हारा निकलता है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-yaad-05",
+   "mood": "yaad",
+   "text": {
+    "hg": "Takiye ke us taraf ek khamoshi soti hai\nTumhare bina raat bhi adhoori hoti hai",
+    "hi": "तकिये के उस तरफ़ एक ख़ामोशी सोती है\nतुम्हारे बिना रात भी अधूरी होती है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-yaad-06",
+   "mood": "yaad",
+   "text": {
+    "hg": "Doori ka hisaab kilometre se mat karna\nEk aawaaz dena, aur paas hi samajhna",
+    "hi": "दूरी का हिसाब किलोमीटर से मत करना\nएक आवाज़ देना, और पास ही समझना"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-tareef-01",
+   "mood": "tareef",
+   "text": {
+    "hg": "Aaina bhi aaj kuch der thahar gaya\nTum muskuraye, aur kamra sanwar gaya",
+    "hi": "आईना भी आज कुछ देर ठहर गया\nतुम मुस्कुराए, और कमरा सँवर गया"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-tareef-02",
+   "mood": "tareef",
+   "text": {
+    "hg": "Saadgi me jo baat hai, sajne me kahan\nTum jaise ho waise hi, sabse achhe yahan",
+    "hi": "सादगी में जो बात है, सजने में कहाँ\nतुम जैसे हो वैसे ही, सबसे अच्छे यहाँ"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-tareef-03",
+   "mood": "tareef",
+   "text": {
+    "hg": "Thaki hui aankhon me bhi wahi ujaala hai\nTumne sirf ghar nahi, mujhe bhi sambhala hai",
+    "hi": "थकी हुई आँखों में भी वही उजाला है\nतुमने सिर्फ़ घर नहीं, मुझे भी सँभाला है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-tareef-04",
+   "mood": "tareef",
+   "text": {
+    "hg": "Tumhari hansi ki koi keemat lagaye kya\nBazaar me ye cheez mile, to koi laye kya",
+    "hi": "तुम्हारी हँसी की कोई क़ीमत लगाए क्या\nबाज़ार में ये चीज़ मिले, तो कोई लाए क्या"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-tareef-05",
+   "mood": "tareef",
+   "text": {
+    "hg": "Chaand ko ghamand tha apne ujaale par\nAaj baadal me chhup gaya, tumhare aane par",
+    "hi": "चाँद को घमंड था अपने उजाले पर\nआज बादल में छुप गया, तुम्हारे आने पर"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-shukriya-01",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Jo kaam kisi ne gine nahi, wo mujhe dikhte hain\nGhar ke har kone me tumhare haath milte hain",
+    "hi": "जो काम किसी ने गिने नहीं, वो मुझे दिखते हैं\nघर के हर कोने में तुम्हारे हाथ मिलते हैं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-shukriya-02",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Dhoop me chhaon, aur sardi me shawl ho tum\nMere har mushkil sawaal ka jawaab ho tum",
+    "hi": "धूप में छाँव, और सर्दी में शॉल हो तुम\nमेरे हर मुश्किल सवाल का जवाब हो तुम"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-shukriya-03",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Shukriya chhota shabd hai, ehsaan bada hai\nMera har achha din tumhare dam par khada hai",
+    "hi": "शुक्रिया छोटा शब्द है, एहसान बड़ा है\nमेरा हर अच्छा दिन तुम्हारे दम पर खड़ा है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-shukriya-04",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Duniya ne jab poochha ki sahara kaun hai\nNaam tumhara aaya, aur dil maun hai",
+    "hi": "दुनिया ने जब पूछा कि सहारा कौन है\nनाम तुम्हारा आया, और दिल मौन है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-shukriya-05",
+   "mood": "shukriya",
+   "text": {
+    "hg": "Roti me jo swaad hai, wo aate ka nahi\nTumhare pyar ka hai, ye sauda ghaate ka nahi",
+    "hi": "रोटी में जो स्वाद है, वो आटे का नहीं\nतुम्हारे प्यार का है, ये सौदा घाटे का नहीं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-sorry-01",
+   "mood": "sorry",
+   "text": {
+    "hg": "Gussa mera do pal ka, pyar umar bhar ka hai\nRootho mat, ye dil aaj bhi tumhare ghar ka hai",
+    "hi": "ग़ुस्सा मेरा दो पल का, प्यार उम्र भर का है\nरूठो मत, ये दिल आज भी तुम्हारे घर का है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-sorry-02",
+   "mood": "sorry",
+   "text": {
+    "hg": "Shabd tez the mere, dil itna bura nahi\nTum chup ho jao to koi sur poora nahi",
+    "hi": "शब्द तेज़ थे मेरे, दिल इतना बुरा नहीं\nतुम चुप हो जाओ तो कोई सुर पूरा नहीं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-sorry-03",
+   "mood": "sorry",
+   "text": {
+    "hg": "Tumse jeet kar bhi, haar hi milti hai\nChalo sorry, do cup chai saath me banti hai",
+    "hi": "तुमसे जीत कर भी, हार ही मिलती है\nचलो सॉरी, दो कप चाय साथ में बनती है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-sorry-04",
+   "mood": "sorry",
+   "text": {
+    "hg": "Jab mann ho baat karna, koi jaldi nahi\nMeri taraf se aaj koi zid baaki nahi",
+    "hi": "जब मन हो बात करना, कोई जल्दी नहीं\nमेरी तरफ़ से आज कोई ज़िद बाक़ी नहीं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-sorry-05",
+   "mood": "sorry",
+   "text": {
+    "hg": "Ek taraf meri baat thi, ek taraf hum\nBaat chhod di maine, bacha liye hum",
+    "hi": "एक तरफ़ मेरी बात थी, एक तरफ़ हम\nबात छोड़ दी मैंने, बचा लिए हम"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-himmat-01",
+   "mood": "himmat",
+   "text": {
+    "hg": "Raat lambi hai maana, par subah ka waada hai\nTumhara hausla har mushkil se zyada hai",
+    "hi": "रात लंबी है माना, पर सुबह का वादा है\nतुम्हारा हौसला हर मुश्किल से ज़्यादा है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-himmat-02",
+   "mood": "himmat",
+   "text": {
+    "hg": "Gir kar uthe ho tum, ye aadat purani hai\nAaj ka din bas ek panna hai, poori kahani baaki hai",
+    "hi": "गिर कर उठे हो तुम, ये आदत पुरानी है\nआज का दिन बस एक पन्ना है, पूरी कहानी बाक़ी है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-himmat-03",
+   "mood": "himmat",
+   "text": {
+    "hg": "Bojh aadha mera hai, ye yaad rakhna\nThak jao to kandhe par sar rakhna",
+    "hi": "बोझ आधा मेरा है, ये याद रखना\nथक जाओ तो कंधे पर सर रखना"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-himmat-04",
+   "mood": "himmat",
+   "text": {
+    "hg": "Diya chhota sahi, andhere se darta nahi\nTumme jo baat hai, wo har koi rakhta nahi",
+    "hi": "दीया छोटा सही, अँधेरे से डरता नहीं\nतुममें जो बात है, वो हर कोई रखता नहीं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-himmat-05",
+   "mood": "himmat",
+   "text": {
+    "hg": "Ek kadam aaj, ek kadam kal sahi\nSaath chal rahe hain hum, raftaar dheemi sahi",
+    "hi": "एक क़दम आज, एक क़दम कल सही\nसाथ चल रहे हैं हम, रफ़्तार धीमी सही"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-subah-01",
+   "mood": "subah",
+   "text": {
+    "hg": "Sooraj ne dastak di, parda zara hatana\nAaj ka pehla kaam hai, tumhara muskurana",
+    "hi": "सूरज ने दस्तक दी, पर्दा ज़रा हटाना\nआज का पहला काम है, तुम्हारा मुस्कुराना"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-subah-02",
+   "mood": "subah",
+   "text": {
+    "hg": "Chai me adrak, hawa me thandak hai\nSubah achhi hai, aur wajah tum tak hai",
+    "hi": "चाय में अदरक, हवा में ठंडक है\nसुबह अच्छी है, और वजह तुम तक है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-subah-03",
+   "mood": "subah",
+   "text": {
+    "hg": "Nayi subah, naya panna, wahi purana pyar\nUtho, aaj ka din hai tumhara taiyaar",
+    "hi": "नई सुबह, नया पन्ना, वही पुराना प्यार\nउठो, आज का दिन है तुम्हारा तैयार"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-subah-04",
+   "mood": "subah",
+   "text": {
+    "hg": "Panchhi bole, kirnein khidki tak aayin\nMeri taraf se bhi good morning le aayin",
+    "hi": "पंछी बोले, किरणें खिड़की तक आईं\nमेरी तरफ़ से भी गुड मॉर्निंग ले आईं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-subah-05",
+   "mood": "subah",
+   "text": {
+    "hg": "Aankh khuli to dil ne pehla naam liya\nTumhare khayal se hi subah ka jaam liya",
+    "hi": "आँख खुली तो दिल ने पहला नाम लिया\nतुम्हारे ख़याल से ही सुबह का जाम लिया"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-raat-01",
+   "mood": "raat",
+   "text": {
+    "hg": "Chaand duty par hai, taare pehredaar\nTum chain se so jao, mera dher saara pyar",
+    "hi": "चाँद ड्यूटी पर है, तारे पहरेदार\nतुम चैन से सो जाओ, मेरा ढेर सारा प्यार"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-raat-02",
+   "mood": "raat",
+   "text": {
+    "hg": "Din bhar ki thakan ko darwaze par chhod do\nAankhein band karo, aur fikar mujh par chhod do",
+    "hi": "दिन भर की थकन को दरवाज़े पर छोड़ दो\nआँखें बंद करो, और फ़िक्र मुझ पर छोड़ दो"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-raat-03",
+   "mood": "raat",
+   "text": {
+    "hg": "Neend se kehna zara jaldi se aaye\nKhwaab me mera bhi ek chakkar lagaye",
+    "hi": "नींद से कहना ज़रा जल्दी से आए\nख़्वाब में मेरा भी एक चक्कर लगाए"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-raat-04",
+   "mood": "raat",
+   "text": {
+    "hg": "Aaj jo adhoora hai, wo kal poora hoga\nSo jao ab, kal ka sooraj sunehra hoga",
+    "hi": "आज जो अधूरा है, वो कल पूरा होगा\nसो जाओ अब, कल का सूरज सुनहरा होगा"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-raat-05",
+   "mood": "raat",
+   "text": {
+    "hg": "Raat ki khamoshi me bas ek baat kehni hai\nKal bhi, parson bhi, ye duniya tumhare saath rehni hai",
+    "hi": "रात की ख़ामोशी में बस एक बात कहनी है\nकल भी, परसों भी, ये दुनिया तुम्हारे साथ रहनी है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-masti-01",
+   "mood": "masti",
+   "text": {
+    "hg": "Pyar me log chaand taare tod laate hain\nHum to bas fridge se aakhri mithai bachate hain",
+    "hi": "प्यार में लोग चाँद तारे तोड़ लाते हैं\nहम तो बस फ़्रिज से आख़िरी मिठाई बचाते हैं"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-masti-02",
+   "mood": "masti",
+   "text": {
+    "hg": "Remote tumhara, chaadar ka bada hissa tumhara\nBas phone ka charger, wo to rahe hamara",
+    "hi": "रिमोट तुम्हारा, चादर का बड़ा हिस्सा तुम्हारा\nबस फ़ोन का चार्जर, वो तो रहे हमारा"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-masti-03",
+   "mood": "masti",
+   "text": {
+    "hg": "Tumse ladne me bhi apna hi maza hai\nPaanch minute se zyada roothna saza hai",
+    "hi": "तुमसे लड़ने में भी अपना ही मज़ा है\nपाँच मिनट से ज़्यादा रूठना सज़ा है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-masti-04",
+   "mood": "masti",
+   "text": {
+    "hg": "Log kehte hain pyar andha hota hai\nPhir shopping ka bill kyun saaf dikhta hai",
+    "hi": "लोग कहते हैं प्यार अंधा होता है\nफिर शॉपिंग का बिल क्यूँ साफ़ दिखता है"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-masti-05",
+   "mood": "masti",
+   "text": {
+    "hg": "Kaun kehta hai jaadu nahi hota\nKhaane ka naam lo, phir koi nahi sota",
+    "hi": "कौन कहता है जादू नहीं होता\nखाने का नाम लो, फिर कोई नहीं सोता"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  },
+  {
+   "id": "hd-masti-06",
+   "mood": "masti",
+   "text": {
+    "hg": "Wazan ki machine se aaj jhagda ho gaya\nGhar ka khana aur pyar, dono tagda ho gaya",
+    "hi": "वज़न की मशीन से आज झगड़ा हो गया\nघर का खाना और प्यार, दोनों तगड़ा हो गया"
+   },
+   "meaning": {
+    "hg": "",
+    "hi": ""
+   },
+   "poet": {
+    "hg": "Humdono",
+    "hi": "हम दोनों"
+   },
+   "died": 0,
+   "source": {
+    "hg": "",
+    "hi": ""
+   }
+  }
+ ],
+ "game": [
+  {
+   "id": "g-01",
+   "text": {
+    "hg": "Chai ya coffee?",
+    "hi": "चाय या कॉफ़ी?"
+   },
+   "a": {
+    "hg": "Chai",
+    "hi": "चाय"
+   },
+   "b": {
+    "hg": "Coffee",
+    "hi": "कॉफ़ी"
+   }
+  },
+  {
+   "id": "g-02",
+   "text": {
+    "hg": "Pahaad ya samandar?",
+    "hi": "पहाड़ या समंदर?"
+   },
+   "a": {
+    "hg": "Pahaad",
+    "hi": "पहाड़"
+   },
+   "b": {
+    "hg": "Samandar",
+    "hi": "समंदर"
+   }
+  },
+  {
+   "id": "g-03",
+   "text": {
+    "hg": "Barish me kya?",
+    "hi": "बारिश में क्या?"
+   },
+   "a": {
+    "hg": "Pakode",
+    "hi": "पकौड़े"
+   },
+   "b": {
+    "hg": "Bheegna",
+    "hi": "भीगना"
+   }
+  },
+  {
+   "id": "g-04",
+   "text": {
+    "hg": "Film kahan dekhein?",
+    "hi": "फ़िल्म कहाँ देखें?"
+   },
+   "a": {
+    "hg": "Ghar par",
+    "hi": "घर पर"
+   },
+   "b": {
+    "hg": "Theatre me",
+    "hi": "थिएटर में"
+   }
+  },
+  {
+   "id": "g-05",
+   "text": {
+    "hg": "Subah jaldi ya raat der tak?",
+    "hi": "सुबह जल्दी या रात देर तक?"
+   },
+   "a": {
+    "hg": "Subah jaldi",
+    "hi": "सुबह जल्दी"
+   },
+   "b": {
+    "hg": "Raat der tak",
+    "hi": "रात देर तक"
+   }
+  },
+  {
+   "id": "g-06",
+   "text": {
+    "hg": "Meetha ya namkeen?",
+    "hi": "मीठा या नमकीन?"
+   },
+   "a": {
+    "hg": "Meetha",
+    "hi": "मीठा"
+   },
+   "b": {
+    "hg": "Namkeen",
+    "hi": "नमकीन"
+   }
+  },
+  {
+   "id": "g-07",
+   "text": {
+    "hg": "Lambi drive ya lambi walk?",
+    "hi": "लंबी ड्राइव या लंबी वॉक?"
+   },
+   "a": {
+    "hg": "Drive",
+    "hi": "ड्राइव"
+   },
+   "b": {
+    "hg": "Walk",
+    "hi": "वॉक"
+   }
+  },
+  {
+   "id": "g-08",
+   "text": {
+    "hg": "Phone ya chitthi?",
+    "hi": "फ़ोन या चिट्ठी?"
+   },
+   "a": {
+    "hg": "Phone",
+    "hi": "फ़ोन"
+   },
+   "b": {
+    "hg": "Chitthi",
+    "hi": "चिट्ठी"
+   }
+  },
+  {
+   "id": "g-09",
+   "text": {
+    "hg": "Sardi ya garmi?",
+    "hi": "सर्दी या गर्मी?"
+   },
+   "a": {
+    "hg": "Sardi",
+    "hi": "सर्दी"
+   },
+   "b": {
+    "hg": "Garmi",
+    "hi": "गर्मी"
+   }
+  },
+  {
+   "id": "g-10",
+   "text": {
+    "hg": "Purane gaane ya naye?",
+    "hi": "पुराने गाने या नए?"
+   },
+   "a": {
+    "hg": "Purane",
+    "hi": "पुराने"
+   },
+   "b": {
+    "hg": "Naye",
+    "hi": "नए"
+   }
+  },
+  {
+   "id": "g-11",
+   "text": {
+    "hg": "Golgappe ya momos?",
+    "hi": "गोलगप्पे या मोमोज़?"
+   },
+   "a": {
+    "hg": "Golgappe",
+    "hi": "गोलगप्पे"
+   },
+   "b": {
+    "hg": "Momos",
+    "hi": "मोमोज़"
+   }
+  },
+  {
+   "id": "g-12",
+   "text": {
+    "hg": "Planned trip ya achanak wali?",
+    "hi": "प्लान वाली ट्रिप या अचानक वाली?"
+   },
+   "a": {
+    "hg": "Planned",
+    "hi": "प्लान वाली"
+   },
+   "b": {
+    "hg": "Achanak",
+    "hi": "अचानक"
+   }
+  },
+  {
+   "id": "g-13",
+   "text": {
+    "hg": "Billi ya kutta?",
+    "hi": "बिल्ली या कुत्ता?"
+   },
+   "a": {
+    "hg": "Billi",
+    "hi": "बिल्ली"
+   },
+   "b": {
+    "hg": "Kutta",
+    "hi": "कुत्ता"
+   }
+  },
+  {
+   "id": "g-14",
+   "text": {
+    "hg": "Khana banana ya bartan?",
+    "hi": "खाना बनाना या बर्तन?"
+   },
+   "a": {
+    "hg": "Khana banana",
+    "hi": "खाना बनाना"
+   },
+   "b": {
+    "hg": "Bartan",
+    "hi": "बर्तन"
+   }
+  },
+  {
+   "id": "g-15",
+   "text": {
+    "hg": "Surprise dena ya milna?",
+    "hi": "सरप्राइज़ देना या मिलना?"
+   },
+   "a": {
+    "hg": "Dena",
+    "hi": "देना"
+   },
+   "b": {
+    "hg": "Milna",
+    "hi": "मिलना"
+   }
+  },
+  {
+   "id": "g-16",
+   "text": {
+    "hg": "Comedy ya thriller?",
+    "hi": "कॉमेडी या थ्रिलर?"
+   },
+   "a": {
+    "hg": "Comedy",
+    "hi": "कॉमेडी"
+   },
+   "b": {
+    "hg": "Thriller",
+    "hi": "थ्रिलर"
+   }
+  },
+  {
+   "id": "g-17",
+   "text": {
+    "hg": "Train ya flight?",
+    "hi": "ट्रेन या फ़्लाइट?"
+   },
+   "a": {
+    "hg": "Train",
+    "hi": "ट्रेन"
+   },
+   "b": {
+    "hg": "Flight",
+    "hi": "फ़्लाइट"
+   }
+  },
+  {
+   "id": "g-18",
+   "text": {
+    "hg": "Bada ghar ya bada garden?",
+    "hi": "बड़ा घर या बड़ा गार्डन?"
+   },
+   "a": {
+    "hg": "Bada ghar",
+    "hi": "बड़ा घर"
+   },
+   "b": {
+    "hg": "Bada garden",
+    "hi": "बड़ा गार्डन"
+   }
+  },
+  {
+   "id": "g-19",
+   "text": {
+    "hg": "Chhutti me sona ya ghoomna?",
+    "hi": "छुट्टी में सोना या घूमना?"
+   },
+   "a": {
+    "hg": "Sona",
+    "hi": "सोना"
+   },
+   "b": {
+    "hg": "Ghoomna",
+    "hi": "घूमना"
+   }
+  },
+  {
+   "id": "g-20",
+   "text": {
+    "hg": "Biryani ya pizza?",
+    "hi": "बिरयानी या पिज़्ज़ा?"
+   },
+   "a": {
+    "hg": "Biryani",
+    "hi": "बिरयानी"
+   },
+   "b": {
+    "hg": "Pizza",
+    "hi": "पिज़्ज़ा"
+   }
+  },
+  {
+   "id": "g-21",
+   "text": {
+    "hg": "Doston ki party ya sirf hum dono?",
+    "hi": "दोस्तों की पार्टी या सिर्फ़ हम दोनों?"
+   },
+   "a": {
+    "hg": "Party",
+    "hi": "पार्टी"
+   },
+   "b": {
+    "hg": "Hum dono",
+    "hi": "हम दोनों"
+   }
+  },
+  {
+   "id": "g-22",
+   "text": {
+    "hg": "Time machine mile to?",
+    "hi": "टाइम मशीन मिले तो?"
+   },
+   "a": {
+    "hg": "Beeta kal",
+    "hi": "बीता कल"
+   },
+   "b": {
+    "hg": "Aane wala kal",
+    "hi": "आने वाला कल"
+   }
+  },
+  {
+   "id": "g-23",
+   "text": {
+    "hg": "Kitaab ya film?",
+    "hi": "किताब या फ़िल्म?"
+   },
+   "a": {
+    "hg": "Kitaab",
+    "hi": "किताब"
+   },
+   "b": {
+    "hg": "Film",
+    "hi": "फ़िल्म"
+   }
+  },
+  {
+   "id": "g-24",
+   "text": {
+    "hg": "Dance ya gaana?",
+    "hi": "डांस या गाना?"
+   },
+   "a": {
+    "hg": "Dance",
+    "hi": "डांस"
+   },
+   "b": {
+    "hg": "Gaana",
+    "hi": "गाना"
+   }
   }
  ],
  "page": [
@@ -2989,8 +5513,8 @@
     "hi": "प्राइवेसी पॉलिसी"
    },
    "body": {
-    "hg": "Ye ek draft hai. Launch se pehle vakeel se jaanch karwayein aur apna naam aur sampark yahan likhein.\n\nAapka data phone par\nPeriod, symptoms, notes, reminders aur pasand aapke phone par encrypted database me rehte hain. Account ya phone number nahi maanga jaata.\n\nPartner sharing\nPartner ko sirf wahi dikhta hai jo aap on karte hain. Update aapke phone par lock hota hai aur partner ke phone par khulta hai. Notes kabhi share nahi hote.\n\nServer par kya aata hai\nPartner se judne par message locked ho kar server se guzarte hain, aur naya message aane par server Google ki push service (Firebase) se phone ko jagata hai. Google ko sirf itna pata chalta hai ki is phone ke liye kuch aaya: na message, na naam. Iske liye Google phone ko ek push ID deta hai, jo server par rehti hai jab tak aap jude ho. Turant notification band karne par ye ID hat jaati hai. Jahan Google push nahi chalta, wahan phone server se ek connection khula rakhta hai. Locked message pahunchne tak, ya zyada se zyada 7 din, server par rehta hai. Hum use padh nahi sakte. Cloud backup on ho to locked file server par rehti hai jab tak aap delete na karein. Server jodne walon ka IP address request ke dauraan dekhta hai aur rate limit ke liye thodi der memory me rakhta hai. Raaste me Cloudflare bhi hai, wo bhi IP address dekhta hai, message ke andar ka kuch nahi.\n\nAnonymous ginti\nSirf aapki permission se: app khulne aur notification ki ginti, bina kisi pehchaan ke. Health data isme nahi hota.\n\nFeedback\nJo aap feedback me likhte hain wo hume dikhta hai. Usme niji jaankari na likhein.\n\nDelete\nSettings > Delete all data (Sab data mitao) se phone ka data mit jaata hai. Cloud backup usi screen par alag button se mit jaata hai.\n\nUmar\nApp sirf 18 saal ya usse upar ke logon ke liye hai.\n\nYe medical device nahi hai\nApp kisi bimaari ka ilaaj ya pehchaan nahi karta aur pregnancy rokne ka tareeka nahi hai.",
-    "hi": "यह एक ड्राफ़्ट है। लॉन्च से पहले वकील से जाँच करवाएँ और अपना नाम और संपर्क यहाँ लिखें।\n\nआपका डेटा फ़ोन पर\nपीरियड, लक्षण, नोट्स, रिमाइंडर और पसंद आपके फ़ोन पर एन्क्रिप्टेड डेटाबेस में रहते हैं। खाता या फ़ोन नंबर नहीं माँगा जाता।\n\nपार्टनर शेयरिंग\nपार्टनर को सिर्फ़ वही दिखता है जो आप चालू करते हैं। अपडेट आपके फ़ोन पर लॉक होता है और पार्टनर के फ़ोन पर खुलता है। नोट्स कभी शेयर नहीं होते।\n\nसर्वर पर क्या आता है\nपार्टनर से जुड़ने पर मैसेज लॉक होकर सर्वर से गुज़रते हैं, और नया मैसेज आने पर सर्वर Google की पुश सर्विस (Firebase) से फ़ोन को जगाता है। Google को सिर्फ़ इतना पता चलता है कि इस फ़ोन के लिए कुछ आया: न मैसेज, न नाम। इसके लिए Google फ़ोन को एक पुश ID देता है, जो सर्वर पर रहती है जब तक आप जुड़े हो। तुरंत नोटिफ़िकेशन बंद करने पर ये ID हट जाती है। जहाँ Google पुश नहीं चलता, वहाँ फ़ोन सर्वर से एक कनेक्शन खुला रखता है। लॉक किया मैसेज पहुँचने तक, या ज़्यादा से ज़्यादा 7 दिन, सर्वर पर रहता है। हम उसे पढ़ नहीं सकते। क्लाउड बैकअप चालू हो तो लॉक की हुई फ़ाइल सर्वर पर रहती है जब तक आप डिलीट न करें। सर्वर जुड़ने वालों का IP address रिक्वेस्ट के दौरान देखता है और रेट लिमिट के लिए थोड़ी देर मेमोरी में रखता है। रास्ते में Cloudflare भी है, वह भी IP address देखता है, मैसेज के अंदर का कुछ नहीं।\n\nगुमनाम गिनती\nसिर्फ़ आपकी अनुमति से: ऐप खुलने और नोटिफ़िकेशन की गिनती, बिना किसी पहचान के। हेल्थ डेटा इसमें नहीं होता।\n\nफ़ीडबैक\nजो आप फ़ीडबैक में लिखते हैं वो हमें दिखता है। उसमें निजी जानकारी न लिखें।\n\nडिलीट\nSettings > Delete all data (Sab data mitao) से फ़ोन का डेटा मिट जाता है। क्लाउड बैकअप उसी स्क्रीन पर अलग बटन से मिट जाता है।\n\nउम्र\nऐप सिर्फ़ 18 साल या उससे ऊपर के लोगों के लिए है।\n\nयह मेडिकल डिवाइस नहीं है\nऐप किसी बीमारी का इलाज या पहचान नहीं करता और गर्भावस्था रोकने का तरीक़ा नहीं है।"
+    "hg": "Ye ek draft hai. Launch se pehle vakeel se jaanch karwayein aur apna naam aur sampark yahan likhein.\n\nAapka data phone par\nPeriod, symptoms, notes, reminders aur pasand aapke phone par encrypted database me rehte hain. Account ya phone number nahi maanga jaata.\n\nPartner sharing\nPartner ko sirf wahi dikhta hai jo aap on karte hain. Update aapke phone par lock hota hai aur partner ke phone par khulta hai. Notes kabhi share nahi hote.\n\nServer par kya aata hai\nPartner se judne par message locked ho kar server se guzarte hain, aur naya message aane par server Google ki push service (Firebase) se phone ko jagata hai. Google ko sirf itna pata chalta hai ki is phone ke liye kuch aaya: na message, na naam. Iske liye Google phone ko ek push ID deta hai, jo server par rehti hai jab tak aap jude ho. Turant notification band karne par ye ID hat jaati hai. Jahan Google push nahi chalta, wahan phone server se ek connection khula rakhta hai. Locked message pahunchne tak, ya zyada se zyada 7 din, server par rehta hai. Hum use padh nahi sakte. Cloud backup on ho to locked file server par rehti hai jab tak aap delete na karein. Server jodne walon ka IP address request ke dauraan dekhta hai aur rate limit ke liye thodi der memory me rakhta hai. Raaste me Cloudflare bhi hai, wo bhi IP address dekhta hai, message ke andar ka kuch nahi.\n\nPhoto\nJo photo aap chat me bhejte hain wo aapke phone par lock hoti hai aur locked haalat me server par jaati hai. Partner ke phone tak pahunchte hi server se hat jaati hai, aur zyada se zyada 30 din rehti hai. Photo se cartoon ya GIF aapke phone par hi banta hai, kisi aur company ko nahi bheja jaata. Photo ki location jaankari bhejne se pehle hata di jaati hai. Cloud backup on ho to photo bhi locked haalat me backup me rehti hai.\n\nAnonymous ginti\nSirf aapki permission se: app khulne aur notification ki ginti, bina kisi pehchaan ke. Health data isme nahi hota.\n\nFeedback\nJo aap feedback me likhte hain wo hume dikhta hai. Usme niji jaankari na likhein.\n\nDelete\nSettings > Delete all data (Sab data mitao) se phone ka data mit jaata hai. Cloud backup usi screen par alag button se mit jaata hai.\n\nUmar\nApp sirf 18 saal ya usse upar ke logon ke liye hai.\n\nYe medical device nahi hai\nApp kisi bimaari ka ilaaj ya pehchaan nahi karta aur pregnancy rokne ka tareeka nahi hai.",
+    "hi": "यह एक ड्राफ़्ट है। लॉन्च से पहले वकील से जाँच करवाएँ और अपना नाम और संपर्क यहाँ लिखें।\n\nआपका डेटा फ़ोन पर\nपीरियड, लक्षण, नोट्स, रिमाइंडर और पसंद आपके फ़ोन पर एन्क्रिप्टेड डेटाबेस में रहते हैं। खाता या फ़ोन नंबर नहीं माँगा जाता।\n\nपार्टनर शेयरिंग\nपार्टनर को सिर्फ़ वही दिखता है जो आप चालू करते हैं। अपडेट आपके फ़ोन पर लॉक होता है और पार्टनर के फ़ोन पर खुलता है। नोट्स कभी शेयर नहीं होते।\n\nसर्वर पर क्या आता है\nपार्टनर से जुड़ने पर मैसेज लॉक होकर सर्वर से गुज़रते हैं, और नया मैसेज आने पर सर्वर Google की पुश सर्विस (Firebase) से फ़ोन को जगाता है। Google को सिर्फ़ इतना पता चलता है कि इस फ़ोन के लिए कुछ आया: न मैसेज, न नाम। इसके लिए Google फ़ोन को एक पुश ID देता है, जो सर्वर पर रहती है जब तक आप जुड़े हो। तुरंत नोटिफ़िकेशन बंद करने पर ये ID हट जाती है। जहाँ Google पुश नहीं चलता, वहाँ फ़ोन सर्वर से एक कनेक्शन खुला रखता है। लॉक किया मैसेज पहुँचने तक, या ज़्यादा से ज़्यादा 7 दिन, सर्वर पर रहता है। हम उसे पढ़ नहीं सकते। क्लाउड बैकअप चालू हो तो लॉक की हुई फ़ाइल सर्वर पर रहती है जब तक आप डिलीट न करें। सर्वर जुड़ने वालों का IP address रिक्वेस्ट के दौरान देखता है और रेट लिमिट के लिए थोड़ी देर मेमोरी में रखता है। रास्ते में Cloudflare भी है, वह भी IP address देखता है, मैसेज के अंदर का कुछ नहीं।\n\nफ़ोटो\nजो फ़ोटो आप चैट में भेजते हैं वो आपके फ़ोन पर लॉक होती है और लॉक हालत में सर्वर पर जाती है। पार्टनर के फ़ोन तक पहुँचते ही सर्वर से हट जाती है, और ज़्यादा से ज़्यादा 30 दिन रहती है। फ़ोटो से कार्टून या GIF आपके फ़ोन पर ही बनता है, किसी और कंपनी को नहीं भेजा जाता। फ़ोटो की लोकेशन जानकारी भेजने से पहले हटा दी जाती है। क्लाउड बैकअप चालू हो तो फ़ोटो भी लॉक हालत में बैकअप में रहती है।\n\nगुमनाम गिनती\nसिर्फ़ आपकी अनुमति से: ऐप खुलने और नोटिफ़िकेशन की गिनती, बिना किसी पहचान के। हेल्थ डेटा इसमें नहीं होता।\n\nफ़ीडबैक\nजो आप फ़ीडबैक में लिखते हैं वो हमें दिखता है। उसमें निजी जानकारी न लिखें।\n\nडिलीट\nSettings > Delete all data (Sab data mitao) से फ़ोन का डेटा मिट जाता है। क्लाउड बैकअप उसी स्क्रीन पर अलग बटन से मिट जाता है।\n\nउम्र\nऐप सिर्फ़ 18 साल या उससे ऊपर के लोगों के लिए है।\n\nयह मेडिकल डिवाइस नहीं है\nऐप किसी बीमारी का इलाज या पहचान नहीं करता और गर्भावस्था रोकने का तरीक़ा नहीं है।"
    }
   },
   {

@@ -1,9 +1,10 @@
 import 'dart:convert';
+import 'dart:io' show gzip;
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart' show DartArgon2id;
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, kIsWeb;
 
 final _gcm = AesGcm.with256bits();
 final _rng = Random.secure();
@@ -24,6 +25,12 @@ Future<Uint8List> seal(List<int> key, List<int> data, String aad) async =>
     (await _gcm.encrypt(data, secretKey: SecretKey(key), nonce: randomBytes(12), aad: utf8.encode(aad))).concatenation();
 Future<List<int>> unseal(List<int> key, List<int> box, String aad) =>
     _gcm.decrypt(SecretBox.fromConcatenation(box, nonceLength: 12, macLength: 16), secretKey: SecretKey(key), aad: utf8.encode(aad));
+
+// The same for something large, away from the screen so that it stays smooth.
+Future<Uint8List> _seal((List<int>, List<int>, String) a) => seal(a.$1, a.$2, a.$3);
+Future<Uint8List> _unseal((List<int>, List<int>, String) a) async => Uint8List.fromList(await unseal(a.$1, a.$2, a.$3));
+Future<Uint8List> sealFar(List<int> key, List<int> data, String aad) => compute(_seal, (key, data, aad));
+Future<Uint8List> unsealFar(List<int> key, List<int> box, String aad) => compute(_unseal, (key, box, aad));
 
 /// The two halves of a pairing. Side A showed the QR and side B scanned it.
 /// Each direction has its own key and its own mailbox, both derived from the
@@ -98,8 +105,15 @@ class Vault {
   }
   Map<String, dynamic> toJson() => {'k': b64u(key), 'h': header};
   factory Vault.fromJson(Map j) => Vault(unb64u(j['k']), Map<String, dynamic>.from(j['h']));
-  Future<Uint8List> pack(Map<String, dynamic> docs) async =>
-      utf8.encode(jsonEncode({'humdono': 'backup', 'h': header, 'd': b64u(await seal(key, utf8.encode(jsonEncode(docs)), 'backup'))}));
+  Future<Uint8List> pack(Map<String, dynamic> docs) => compute(_pack, (key, header, docs));
+  static Future<Uint8List> _pack((List<int>, Map<String, dynamic>, Map<String, dynamic>) a) async {
+    final text = utf8.encode(jsonEncode(a.$3));
+    return utf8.encode(jsonEncode({'humdono': 'backup', 'h': a.$2, if (!kIsWeb) 'z': 1, 'd': b64u(await seal(a.$1, kIsWeb ? text : gzip.encode(text), 'backup'))}));
+  }
+
+  /// What the server calls a photo or a bundle of old messages. It says
+  /// nothing, and changes when the content does.
+  static Future<String> partName(List<int> key, String what) async => hex(await hkdf(key, 'part $what')).substring(0, 32);
 
   /// [secret] may be the password or the recovery code.
   static Future<Map<String, dynamic>> unpack(List<int> file, String secret) async {
@@ -124,7 +138,8 @@ class Vault {
         throw WrongPassword();
       }
     }
-    return jsonDecode(utf8.decode(await unseal(key, unb64u(j['d']), 'backup')));
+    final text = await unsealFar(key, unb64u(j['d']), 'backup');
+    return jsonDecode(utf8.decode(j['z'] == 1 ? gzip.decode(text) : text));
   }
 }
 

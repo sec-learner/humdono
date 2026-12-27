@@ -6,6 +6,8 @@ import { sha, now, addUser, hashPassword, checkPassword, buildBundle, putItem, r
 
 const DAY = 864e5, HOUR = 36e5;
 const RELAY_TTL = 7 * DAY, RELAY_MAX = 60, RELAY_SIZE = 64 * 1024, BACKUP_SIZE = 4 * 1024 * 1024;
+// A chat photo waits here, locked, until the other phone has taken it.
+const BLOB_SIZE = 3 * 1024 * 1024, BLOB_TTL = 30 * DAY, PARTS_TOTAL = 400 * 1024 * 1024;
 const RANK = { viewer: 0, editor: 1, owner: 2 };
 const EVENTS = { open: /^all$/, active_week: /^\d{4}-W\d{2}\|\d{1,3}$/, nudge_sent: /^[a-z0-9-]{1,40}$/, nudge_open: /^[a-z0-9-]{1,40}$/, task_done: /^[a-z0-9-]{1,40}$/ };
 
@@ -39,7 +41,7 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
   const newest = await db.versions.findOne({}, { sort: { _id: -1 } }); setPub(newest._id, newest.bundle);
   const published = () => pub;
   const sweep = () => Promise.all([
-    db.relay.deleteMany({ at: { $lt: now() - RELAY_TTL } }), db.sessions.deleteMany({ expires_at: { $lt: now() } }), db.phones.deleteMany({ at: { $lt: now() - 90 * DAY } }), db.premium.deleteMany({ expires_at: { $lt: now() - 30 * DAY } }),
+    db.relay.deleteMany({ at: { $lt: now() - RELAY_TTL } }), db.blobs.deleteMany({ at: { $lt: now() - BLOB_TTL } }), db.sessions.deleteMany({ expires_at: { $lt: now() } }), db.phones.deleteMany({ at: { $lt: now() - 90 * DAY } }), db.premium.deleteMany({ expires_at: { $lt: now() - 30 * DAY } }),
   ]).catch((e) => console.error('sweep', e.message));
   await sweep(); const timer = setInterval(sweep, HOUR); timer.unref();
 
@@ -134,10 +136,26 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     await db.relay.deleteMany({ box: box(c), _id: { $lte: Number(c.p.upto) } }); return { ok: true };
   });
 
+  // Only the two phones know the name, so the name is also the permission.
+  const blob = (c) => { need(/^[a-f0-9]{64}$/.test(c.p.id), 400, 'Invalid photo'); return sha(c.p.id); };
+  on('PUT', '/api/v1/blob/:id', async (c) => {
+    limit(`blob:${c.ip}`, 3000, HOUR); await requirePremium(c);
+    const body = await raw(c.req, BLOB_SIZE); need(body.length > 28, 400, 'Empty photo');
+    // Sent again after a lost answer: the first one stays.
+    await db.blobs.updateOne({ _id: blob(c) }, { $setOnInsert: { body, at: now() } }, { upsert: true }).catch((e) => { if (e.code !== 11000) throw e; });
+    c.res.statusCode = 201; return { ok: true };
+  });
+  on('GET', '/api/v1/blob/:id', async (c) => {
+    limit(`blobget:${c.ip}`, 12000, HOUR);
+    const r = await db.blobs.findOne({ _id: blob(c) }); need(r, 404, 'This photo is no longer here');
+    c.res.setHeader('content-type', 'application/octet-stream'); c.res.setHeader('cache-control', 'no-store'); c.res.end(r.body);
+  });
+  on('DELETE', '/api/v1/blob/:id', async (c) => { await db.blobs.deleteOne({ _id: blob(c) }); return { ok: true }; });
+
   const bid = (c) => { need(/^[A-Z2-9]{16}$/.test(c.p.id), 400, 'That backup ID is not right'); return sha(c.p.id); };
   const wtok = (c) => { const t = c.req.headers['x-write-token']; need(typeof t === 'string' && /^[a-f0-9]{64}$/.test(t), 401, 'This phone cannot change that backup'); return sha(t); };
   on('PUT', '/api/v1/backup/:id', async (c) => {
-    limit(`backup:${c.ip}`, 30, HOUR); await requirePremium(c);
+    limit(`backup:${c.ip}`, 2000, HOUR); limit(`backupid:${bid(c)}`, 30, HOUR); await requirePremium(c);
     const id = bid(c), w = wtok(c), old = await db.backups.findOne({ _id: id }, { projection: { write_hash: 1 } });
     need(!old || old.write_hash === w, 403, 'This phone cannot change that backup');
     const body = await raw(c.req, BACKUP_SIZE); need(body.length > 50, 400, 'The backup is empty');
@@ -152,7 +170,36 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     const r = await db.backups.findOne({ _id: bid(c) }); need(r, 404, 'No backup found for this ID');
     c.res.setHeader('content-type', 'application/octet-stream'); c.res.setHeader('cache-control', 'no-store'); c.res.end(r.body);
   });
-  on('DELETE', '/api/v1/backup/:id', async (c) => { await db.backups.deleteOne({ _id: bid(c), write_hash: wtok(c) }); return { ok: true }; });
+  on('DELETE', '/api/v1/backup/:id', async (c) => {
+    const id = bid(c), r = await db.backups.deleteOne({ _id: id, write_hash: wtok(c) });
+    if (r.deletedCount) await db.parts.deleteMany({ backup: id });
+    return { ok: true };
+  });
+
+  // Photos and older messages of a backup go up once each, not every day.
+  const owned = async (c) => { const id = bid(c); need(await db.backups.findOne({ _id: id, write_hash: wtok(c) }, { projection: { _id: 1 } }), 403, 'This phone cannot change that backup'); return id; };
+  const part = (c) => { need(/^[a-f0-9]{32}$/.test(c.p.part), 400, 'Invalid part'); return c.p.part; };
+  on('GET', '/api/v1/backup/:id/parts', async (c) => {
+    limit(`parts:${c.ip}`, 2000, HOUR); const id = await owned(c);
+    return { parts: (await db.parts.find({ backup: id }, { projection: { name: 1 } }).toArray()).map((x) => x.name), limit: PARTS_TOTAL };
+  });
+  on('PUT', '/api/v1/backup/:id/parts/:part', async (c) => {
+    limit(`partput:${c.ip}`, 12000, HOUR); await requirePremium(c);
+    const id = await owned(c), name = part(c), body = await raw(c.req, BLOB_SIZE); need(body.length > 28, 400, 'Empty part');
+    // One at a time per backup, or two uploads could both slip under the limit.
+    await db.lock(`parts:${id}`, async () => {
+      const [t] = await db.parts.aggregate([{ $match: { backup: id, name: { $ne: name } } }, { $group: { _id: null, n: { $sum: '$size' } } }]).toArray();
+      need((t?.n ?? 0) + body.length <= PARTS_TOTAL, 507, 'The backup is full');
+      await db.parts.replaceOne({ _id: `${id}/${name}` }, { backup: id, name, size: body.length, body, at: now() }, { upsert: true });
+    });
+    return { ok: true };
+  });
+  on('GET', '/api/v1/backup/:id/parts/:part', async (c) => {
+    limit(`partget:${c.ip}`, 12000, HOUR);
+    const r = await db.parts.findOne({ _id: `${bid(c)}/${part(c)}` }); need(r, 404, 'Not in this backup');
+    c.res.setHeader('content-type', 'application/octet-stream'); c.res.setHeader('cache-control', 'no-store'); c.res.end(r.body);
+  });
+  on('DELETE', '/api/v1/backup/:id/parts/:part', async (c) => { const id = await owned(c); await db.parts.deleteOne({ _id: `${id}/${part(c)}` }); return { ok: true }; });
 
   on('POST', '/api/v1/premium/redeem', async (c) => {
     limit(`redeem:${c.ip}`, 10, HOUR);
