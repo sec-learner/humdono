@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:humdono/core/movie.dart';
 import 'package:humdono/core/photo.dart';
 import 'package:image/image.dart' as img;
 import 'package:humdono/app_state.dart';
@@ -817,12 +818,15 @@ void main() {
       final r = Raster(Uint8List.fromList([for (var i = 0; i < 90 * 70; i++) ...[i % 256, i * 3 % 256, i ~/ 90 * 3, 255]]), 90, 70);
       for (final (l, m, f) in [for (final l in looks) (l, 'none', 'none'), for (final m in motions) ('cartoon', m, 'none'), for (final f in frames) ('none', 'hearts', f)]) {
         final p = await makePhoto(r, look: l, motion: m, frame: f);
-        expect(p.type, m == 'none' ? 'jpg' : 'gif');
-        final d = img.decodeImage(p.data)!;
-        expect([d.width, d.height, d.numFrames], [p.w, p.h, m == 'none' ? 1 : gifSteps], reason: '$l $m $f');
+        expect(p.type, m == 'none' ? 'jpg' : 'mov');
+        final film = Movie.read(p.data), d = img.decodeJpg(film?.frames.last ?? p.data)!;
+        expect([d.width, d.height, film?.frames.length ?? 1], [p.w, p.h, m == 'none' ? 1 : steps], reason: '$l $m $f');
         expect(base64.decode(p.thumb).length, lessThan(1200));
       }
-      expect((await makeShow([r, r, r])).type, 'gif');
+      final show = await makeShow([r, r, r]), gif = img.decodeGif(await toGif(show.data))!;
+      expect(show.type, 'mov');
+      expect(gif.numFrames, Movie.read(show.data)!.frames.length, reason: 'other apps get a real GIF');
+      expect([for (var n = 0; n < show.data.length; n += 997) Movie.read(show.data.sublist(0, n))], everyElement(null), reason: 'a cut file is refused, not a crash');
     });
   });
 

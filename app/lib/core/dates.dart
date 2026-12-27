@@ -11,7 +11,8 @@ String shortDate(int day) => '${dateOf(day).day} ${_months[dateOf(day).month - 1
 String weekdayName(int wd, bool en) => (en ? _wEn : _wHg)[wd - 1];
 String rangeText(int a, int b, bool en) =>
     '${dateOf(a).month == dateOf(b).month ? dateOf(a).day : shortDate(a)} ${en ? 'to' : 'se'} ${shortDate(b)}';
+/// The space cannot break, so that "2:05" and "am" stay on one line.
 String clock(int minutes) {
   final h = minutes ~/ 60, m = minutes % 60;
-  return '${h % 12 == 0 ? 12 : h % 12}:${m.toString().padLeft(2, '0')} ${h < 12 ? 'am' : 'pm'}';
+  return '${h % 12 == 0 ? 12 : h % 12}:${m.toString().padLeft(2, '0')}\u00a0${h < 12 ? 'am' : 'pm'}';
 }

@@ -45,7 +45,7 @@ function login() {
 
 const PAGES = {
   dashboard: ['Dashboard', dashboard], task: ['Care tasks', () => items('task')], nudge: ['Notifications and popups', () => items('nudge')],
-  lesson: ['Lessons', () => items('lesson')], question: ['Daily questions', () => items('question')], idea: ['Date and gift ideas', () => items('idea')], event: ['Festivals', () => items('event')], love: ['Love messages', () => items('love')], wish: ['Food and requests', () => items('wish')], shayari: ['Shayari', () => items('shayari')], phase: ['Cycle wording', () => items('phase')], page: ['Privacy and terms', () => items('page')],
+  lesson: ['Lessons', () => items('lesson')], question: ['Daily questions', () => items('question')], idea: ['Date and gift ideas', () => items('idea')], event: ['Festivals', () => items('event')], love: ['Love messages', () => items('love')], wish: ['Food and requests', () => items('wish')], shayari: ['Shayari', () => items('shayari')], game: ['This or that', () => items('game')], phase: ['Cycle wording', () => items('phase')], page: ['Privacy and terms', () => items('page')],
   config: ['App settings', () => items('config')], publish: ['Publish', publish], feedback: ['Feedback', feedback],
   codes: ['Premium codes', codes, 'owner'], users: ['Team', users, 'owner'], audit: ['Activity log', auditPage, 'owner'], account: ['My account', account],
 };
@@ -122,21 +122,58 @@ async function items(kind) {
   const nameOf = (r) => (r.data.title ?? r.data.name ?? r.data.text).hg;
   const box = h('ul', { class: 'list' }), count = h('span', { class: 'mut small' });
   const search = h('input', { type: 'search', placeholder: 'Search', 'aria-label': 'Search' });
-  const group = kind === 'nudge' ? def.fields.find((f) => f.name === 'trigger').options : kind === 'task' || kind === 'lesson' ? def.fields.find((f) => f.name === 'mode').options : null;
-  const filter = group && sel({ '': 'All', ...group }, '', { 'aria-label': 'Filter' });
+  // One filter for every choice an item has, each starting at “All”.
+  const filters = [...def.fields.filter((f) => f.type === 'select' && !['photo', 'principle'].includes(f.name)).map((f) => [f.name, sel({ '': `${f.label}: all`, ...f.options }, '', { 'aria-label': f.label })]),
+    ...(def.fixed ? [] : [['status', sel({ '': 'Live and draft: all', live: 'Live', draft: 'Draft' }, '', { 'aria-label': 'Status' })]])];
   const draw = () => {
-    const s = search.value.toLowerCase(), f = filter?.value;
-    const list = rows.filter((r) => JSON.stringify(r.data).toLowerCase().includes(s) && (!f || r.data[kind === 'nudge' ? 'trigger' : 'mode'] === f));
+    const s = search.value.trim().toLowerCase();
+    const list = rows.filter((r) => JSON.stringify(r.data).toLowerCase().includes(s) && filters.every(([k, e]) => !e.value || (k === 'status' ? r.status : r.data[k]) === e.value));
     count.textContent = `${list.length} ${list.length === 1 ? 'item' : 'items'}`;
     box.replaceChildren(...(list.length ? list.map((r) => h('li', {}, h('button', { class: 'item' + (r.status === 'draft' ? ' off' : ''), onclick: () => open(r) },
-      h('b', {}, r.data.mode && h('span', { class: 'dot ' + r.data.mode }), nameOf(r), r.status === 'draft' && ' (draft)'),
-      h('span', { class: 'mut small' }, kind === 'nudge' ? `${def.fields[2].options[r.data.trigger]} · ${def.fields[4].options[r.data.principle]}` : kind === 'task' ? `${r.data.minutes} min · ${r.data.when.map((w) => def.fields[4].options[w]).join(', ')}` : (r.data.date ? r.data.date + (r.data.yearly ? ', every year · ' : ' · ') : '') + (r.data.why ?? r.data.poet ?? (r.data.emoji && { hg: r.data.emoji }) ?? r.data.him ?? r.data.body ?? { hg: '' }).hg.slice(0, 110))))) : [h('li', { class: 'item' }, 'Nothing found.')]));
+      h('b', { class: 'lines' }, r.data.mode && h('span', { class: 'dot ' + r.data.mode }), nameOf(r), r.status === 'draft' && ' (draft)'),
+      h('span', { class: 'mut small' }, kind === 'nudge' ? `${def.fields[2].options[r.data.trigger]} · ${def.fields[4].options[r.data.principle]}` : kind === 'task' ? `${r.data.minutes} min · ${r.data.when.map((w) => def.fields[4].options[w]).join(', ')}` : (r.data.date ? r.data.date + (r.data.yearly ? ', every year · ' : ' · ') : '') + (r.data.why ?? r.data.poet ?? (r.data.a && { hg: `${r.data.a.hg} / ${r.data.b.hg}` }) ?? (r.data.emoji && { hg: r.data.emoji }) ?? r.data.him ?? r.data.body ?? { hg: '' }).hg.slice(0, 110))))) : [h('li', { class: 'item' }, 'Nothing found.')]));
   };
-  search.oninput = draw; if (filter) filter.onchange = draw; draw();
+  search.oninput = draw; for (const [, e] of filters) e.onchange = draw; draw();
   const open = (r) => { main.replaceChildren(...editor(kind, r)); scrollTo(0, 0); };
-  return [head(def.label, def.hint, !def.fixed && can('editor') && h('button', { class: 'pri', onclick: () => open(null) }, 'Add new')),
-    h('div', { class: 'row' }, h('div', {}, search), filter && h('div', {}, filter), count), h('p', {}, '\u00a0'), box];
+  return [head(def.label, def.hint, !def.fixed && can('editor') && [me.bulk.includes(kind) && h('button', { onclick: () => { main.replaceChildren(...bulk(kind)); scrollTo(0, 0); } }, 'Add many at once'), h('button', { class: 'pri', onclick: () => open(null) }, 'Add new')]),
+    h('div', { class: 'row' }, h('div', {}, search), filters.map(([, e]) => h('div', {}, e)), count), h('p', {}, '\u00a0'), box];
 }
+// ---------- many at once ----------
+const save = (blob, name) => { const u = URL.createObjectURL(blob); h('a', { href: u, download: name }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+function bulk(kind) {
+  const def = me.kinds[kind], out = h('div', { class: 'stack' }), plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const pick = h('input', { type: 'file', accept: '.xlsx,.csv', 'aria-label': 'Filled-in file', hidden: true });
+  pick.onchange = run(async () => {
+    const f = pick.files[0]; pick.value = ''; if (!f) return;
+    if (f.size > 2.5e6) throw new Error('This file is too big. Split it in two.');
+    out.replaceChildren(h('p', { class: 'mut' }, 'Checking…'));
+    let file, rows;
+    try {
+      file = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(new Error('The file could not be read')); r.readAsDataURL(f); });
+      rows = (await api('POST', `/bulk/${kind}/check`, { file })).rows;
+    } catch (e) { out.replaceChildren(h('p', { class: 'card err', role: 'alert' }, e.message)); return; }
+    show(f.name, file, rows);
+  });
+  const NAME = { ok: 'Ready', error: 'Has a mistake', exists: 'Already there', example: 'Example row' };
+  const show = (name, file, rows) => {
+    const by = (s) => rows.filter((r) => r.state === s), good = by('ok').length, bad = by('error').length;
+    const status = sel({ live: 'Live (goes out with the next publish)', draft: 'Draft (stays out of the app)' }, 'live'), filter = sel({ '': `All (${rows.length})`, ...Object.fromEntries(Object.entries(NAME).filter(([s]) => by(s).length).map(([s, l]) => [s, `${l} (${by(s).length})`])) }, '', { 'aria-label': 'Show' });
+    const list = h('ul', { class: 'list' });
+    const draw = () => list.replaceChildren(...rows.filter((r) => !filter.value || r.state === filter.value).map((r) => h('li', { class: 'item' }, h('div', { class: 'row' }, h('span', { class: 'tag ' + r.state }, NAME[r.state]), h('span', { class: 'mut small' }, `Row ${r.line}`)),
+      h('b', { class: 'lines', lang: 'hi' }, r.text || '(empty)'), r.state !== 'example' && r.roman !== r.text && h('span', { class: 'lines mut' }, r.roman), r.errors.length > 0 && h('span', { class: 'err' }, r.errors.join('\n')), r.notes.length > 0 && h('span', { class: 'mut small' }, r.notes.join(' · ')))));
+    filter.onchange = draw; draw();
+    out.replaceChildren(h('div', { class: 'card stack' }, h('h2', {}, name), h('p', {}, good ? `${plural(good, 'row')} ready to add.${bad ? ` ${plural(bad, 'row')} with a mistake will be left out: correct them in the file and upload it again.` : ''}` : rows.length ? 'Nothing in this file can be added yet. The reason stands on each row below.' : 'This file has no filled-in rows.'),
+      good > 0 && h('div', { class: 'two' }, field('Add them as', status), h('div', {})),
+      good > 0 && h('div', {}, h('button', { class: 'pri', onclick: run(async () => { const r = await api('POST', `/bulk/${kind}/save`, { file, status: status.value }); toast(`${plural(r.count, 'item')} added.${status.value === 'live' ? ' Publish to send them to the app.' : ''}`); route(); }) }, `Add ${plural(good, 'item')}`))),
+      rows.length > 0 && h('div', { class: 'row' }, h('div', {}, filter)), rows.length > 0 && list);
+  };
+  return [head(`${def.label}: add many at once`, 'Fill in a sheet, upload it, check every row, then add them all with one click.', h('button', { onclick: route }, 'Back')),
+    h('div', { class: 'card stack' }, h('h2', {}, '1. Download the template'), h('p', { class: 'mut' }, 'It opens in Excel and Google Sheets. It has example rows and a Help page.'), h('div', {}, h('button', { onclick: run(async () => {
+      const r = await fetch(`/admin/api/bulk/${kind}`, { headers: { 'x-humdono': '1' } }); if (!r.ok) throw new Error('The template could not be downloaded'); save(await r.blob(), `humdono-${kind}.xlsx`);
+    }) }, 'Download template'))),
+    h('div', { class: 'card stack' }, h('h2', {}, '2. Upload the filled-in file'), h('p', { class: 'mut' }, 'Nothing is saved yet. You see first which rows are right and what is wrong with the others.'), pick, h('div', {}, h('button', { class: 'pri', onclick: () => pick.click() }, 'Upload file'))), out];
+}
+
 function editor(kind, r) {
   const def = me.kinds[kind], get = {}, cur = r?.data ?? {}, ro = !can('editor');
   const err = h('p', { class: 'err', role: 'alert' });

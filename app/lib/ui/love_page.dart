@@ -12,6 +12,7 @@ import 'emoji.dart';
 import 'home.dart' show sendUpdate, ThankSheet;
 import 'kit.dart';
 import 'labels.dart';
+import 'trip.dart';
 import 'wish_page.dart';
 
 /// Delivers what was just added: by auto-sync, by a locked link, or not yet.
@@ -104,11 +105,11 @@ class LoveSheet extends StatelessWidget {
       TweenAnimationBuilder<double>(
         tween: Tween(begin: MediaQuery.disableAnimationsOf(context) ? 1 : 0, end: 1), duration: const Duration(milliseconds: 450), curve: Curves.easeOutCubic,
         builder: (_, v, child) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 24 * (1 - v)), child: child)),
-        child: LoveArt(sticker: x['s'], wishes: List<String>.from(x['i'] ?? const []), text: x['x'], by: x['by'], from: mine ? a.name : a.partner, label: coupon ? a.tr('Love coupon', 'Love coupon') : x['w'] != null ? say(a, openWhen)[x['w']] : null),
+        child: LoveArt(sticker: x['s'], wishes: List<String>.from(x['i'] ?? const []), text: x['k'] == 'way' ? wayLines(x).join('\n') : x['x'], verse: x['k'] == 'poem', by: x['by'], from: mine ? a.name : a.partner, label: coupon ? a.tr('Love coupon', 'Love coupon') : x['w'] != null ? say(a, openWhen)[x['w']] : null),
       ),
       const SizedBox(height: 14),
       if (!mine && answers != null) ...[
-        Chips<String>(options: say(a, answers), selected: {?x['r']}, onTap: (k) async {
+        Chips<String>(options: offers(a, x)!, selected: {?x['r']}, onTap: (k) async {
           await a.reactLove(id, k);
           if (context.mounted) await deliver(context);
         }),
@@ -152,8 +153,9 @@ class LoveSheet extends StatelessWidget {
 class LoveArt extends StatelessWidget {
   final String text;
   final String? by, from, label, sticker;
+  final bool verse;
   final List<String> wishes;
-  const LoveArt({super.key, required this.text, this.sticker, this.wishes = const [], this.by, this.from, this.label});
+  const LoveArt({super.key, this.verse = false, required this.text, this.sticker, this.wishes = const [], this.by, this.from, this.label});
   @override
   Widget build(BuildContext context) {
     final p = context.pal, long = text.length > 140, a = context.app;
@@ -169,7 +171,8 @@ class LoveArt extends StatelessWidget {
         if (pics.isEmpty) const Mark(size: 30) else Row(children: [for (final w in pics) Expanded(child: Padding(padding: const EdgeInsets.only(right: 6), child: ClipRRect(borderRadius: BorderRadius.circular(12), child: AspectRatio(aspectRatio: pics.length == 1 ? 1.7 : 1, child: WishPic(w)))))]),
         const SizedBox(height: 16),
         if (label != null) Text(label!, style: TextStyle(color: p.haldi, fontFamily: 'Mukta', fontWeight: FontWeight.w600)),
-        Text(text, style: TextStyle(color: p.onNeel, fontFamily: 'Baloo', fontVariations: const [FontVariation('wght', 600)], fontSize: long ? 18 : 23, height: 1.45)),
+        if (TextStyle(color: p.onNeel, fontFamily: 'Baloo', fontVariations: const [FontVariation('wght', 600)], fontSize: long ? 18 : 23, height: 1.45) case final st)
+          verse ? Verse(text, style: st) : Text(text, style: st),
         if (by != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(by!, style: TextStyle(color: p.onNeel.withValues(alpha: .8), fontFamily: 'Mukta'))),
         if ((from ?? '').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 16), child: Text(from!, style: TextStyle(color: p.haldi, fontFamily: 'Mukta', fontWeight: FontWeight.w600, fontSize: 17))),
         if (pics.any((w) => PhotoCredit.of(w.photo) != null)) Padding(padding: const EdgeInsets.only(top: 10), child: Text('Photo: ${{for (final w in pics) ?PhotoCredit.of(w.photo)?.short}.join('; ')}', style: TextStyle(color: p.onNeel.withValues(alpha: .6), fontSize: 9))),
@@ -213,9 +216,9 @@ class _SendSheetState extends State<SendSheet> {
   Widget build(BuildContext context) {
     final a = context.app, sticker = widget.extra['s'] as String?, poem = widget.kind == 'poem' && widget.text.isNotEmpty || sticker != null, x = c.text.trim();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      RepaintBoundary(key: art, child: LoveArt(sticker: sticker, wishes: List<String>.from(widget.extra['i'] ?? const []), text: x.isEmpty ? '…' : x, by: widget.by, from: a.name, label: widget.kind == 'coupon' ? a.tr('Love coupon', 'Love coupon') : null)),
+      RepaintBoundary(key: art, child: LoveArt(sticker: sticker, wishes: List<String>.from(widget.extra['i'] ?? const []), text: x.isEmpty ? '…' : x, verse: widget.kind == 'poem', by: widget.by, from: a.name, label: widget.kind == 'coupon' ? a.tr('Love coupon', 'Love coupon') : null)),
       const SizedBox(height: 14),
-      if (!poem) TextField(controller: c, autofocus: widget.text.isEmpty, maxLength: 200, minLines: 1, maxLines: 5, decoration: InputDecoration(labelText: a.tr('Apne shabdon me badal lo', 'Make it your own'), hintText: widget.hint)),
+      if (!poem) TextField(controller: c, autofocus: widget.text.isEmpty, maxLength: widget.kind == 'poem' ? 400 : 200, minLines: widget.kind == 'poem' ? 2 : 1, maxLines: 6, keyboardType: TextInputType.multiline, decoration: InputDecoration(labelText: a.tr('Apne shabdon me badal lo', 'Make it your own'), hintText: widget.hint)),
       if (x.isNotEmpty) ...[
         if (a.paired)
           Doing(a.tr('${a.partner} ko app me bhejo', 'Send to ${a.partner} in the app'), () async {
@@ -255,11 +258,12 @@ class LovePage extends StatefulWidget {
 }
 
 class _LovePageState extends State<LovePage> {
-  String? mood;
+  String mood = 'all';
   @override
   Widget build(BuildContext context) {
-    final a = context.app, m = mood ?? (DateTime.now().hour < 11 ? 'subah' : DateTime.now().hour >= 21 ? 'raat' : 'pyar');
-    final lines = a.content.love.where((l) => l.mood == m).toList();
+    // With all of them open, the ones for this hour come first.
+    final a = context.app, hour = a.clockNow().hour, now = hour < 11 ? 'subah' : hour >= 21 ? 'raat' : 'pyar', order = [now, ...moods.keys.where((m) => m != now)];
+    final lines = [for (final m in mood == 'all' ? order : [mood]) ...a.content.love.where((l) => l.mood == m)];
     final letters = a.list('love').where((x) => x['out'] == false && x['k'] == 'letter').length;
     return SubPage(a.tr('Pyar jatao', 'Show some love'), [
       Doing(a.tr('Apne shabd likho', 'Write your own words'), () => context.open(SendSheet(hint: a.tr('Mujhe tumhari ye baat pasand hai…', 'One thing I love about you is…')))),
@@ -271,7 +275,7 @@ class _LovePageState extends State<LovePage> {
         ListTile(leading: const Icon(Icons.mail_lock_outlined), title: Text(a.tr('Chitthi jo baad me khule', 'Letters to open later')), subtitle: letters == 0 ? null : Text(a.tr('$letters aapke liye rakhi hain', '$letters waiting for you')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const LettersPage())),
       ]),
       Heading(a.tr('Kya kehna hai?', 'What do you want to say?')),
-      Chips<String>(options: say(a, moods), selected: {m}, onTap: (k) => setState(() => mood = k)),
+      Chips<String>(options: {'all': a.tr('Sab', 'All'), ...say(a, moods)}, selected: {mood}, onTap: (k) => setState(() => mood = k)),
       const SizedBox(height: 14),
       if (lines.isNotEmpty) Rows([for (final l in lines) ListTile(title: Text(l.text.get(a.hindi)), trailing: const Icon(Icons.send_outlined, size: 20), onTap: () => context.sheet(SendSheet(text: l.text.get(a.hindi))))]),
     ]);
@@ -320,11 +324,11 @@ class _ShayariPageState extends State<ShayariPage> {
         TextButton.icon(onPressed: () => context.open(SendSheet(kind: 'poem', hint: a.tr('Apni shayari yahan likho…', 'Write your own verse here…'))), icon: const Icon(Icons.edit_outlined, size: 18), label: Text(a.tr('Apni likho', 'Write yours'))),
       ]),
       const SizedBox(height: 10),
-      Chips<String>(options: {for (final e in say(a, moods).entries) if (have.contains(e.key)) e.key: e.value}, selected: {?mood}, onTap: (k) => setState(() => mood = mood == k ? null : k)),
+      Chips<String>(options: {'all': a.tr('Sab', 'All'), for (final e in say(a, moods).entries) if (have.contains(e.key)) e.key: e.value}, selected: {mood ?? 'all'}, onTap: (k) => setState(() => mood = k == 'all' ? null : k)),
       const SizedBox(height: 14),
       for (final s in all)
         Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(s.text.get(a.hindi), style: context.text.titleMedium?.copyWith(height: 1.5)),
+          Verse(s.text.get(a.hindi), style: context.text.titleMedium!.copyWith(height: 1.5)),
           if (s.meaning.get(a.hindi).isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.meaning.get(a.hindi))),
           Row(children: [
             Expanded(child: Text(_poet(a, s) ?? a.tr('Humdono ki apni', 'Written for Humdono'), style: context.text.bodySmall)),

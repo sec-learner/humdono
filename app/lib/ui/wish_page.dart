@@ -108,7 +108,7 @@ class StickerPage extends StatefulWidget {
 }
 
 class _StickerPageState extends State<StickerPage> {
-  String set = 'pyar';
+  String set = 'all';
   @override
   Widget build(BuildContext context) {
     final a = context.app, used = <String>[];
@@ -117,10 +117,10 @@ class _StickerPageState extends State<StickerPage> {
       if (used.length == 8) break;
     }
     return SubPage(a.tr('GIF stickers', 'GIF stickers'), [
-      ChipLine<String>(options: {if (used.length > 2) 'used': a.tr('Haal ke', 'Recent'), for (final e in stickerSets.entries) e.key: a.tr(e.value.$1, e.value.$2)}, selected: {set}, onTap: (k) => setState(() => set = k)),
+      ChipLine<String>(options: {'all': a.tr('Sab', 'All'), if (used.length > 2) 'used': a.tr('Haal ke', 'Recent'), for (final e in stickerSets.entries) e.key: a.tr(e.value.$1, e.value.$2)}, selected: {set}, onTap: (k) => setState(() => set = k)),
       const SizedBox(height: 14),
-      _Grid([
-        for (final s in set == 'used' ? used : stickerSets[set]!.$3)
+      ...gridRows(context, [
+        for (final s in set == 'used' ? used : set == 'all' ? {for (final e in stickerSets.values) ...e.$3} : stickerSets[set]!.$3)
           Semantics(key: ValueKey(s), button: true, child: InkWell(borderRadius: BorderRadius.circular(16), onTap: () => context.sheet(SendSheet(text: stickerText(a, s), kind: 'sticker', extra: {'s': s})), child: ClipRRect(borderRadius: BorderRadius.circular(16), child: StickerArt(s, text: stickerText(a, s))))),
       ]),
     ]);

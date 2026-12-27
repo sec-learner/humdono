@@ -43,7 +43,7 @@ Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam ba
 - [ ] Asli phone par WhatsApp me GIF aur photo card bhej kar dekhna
 - [ ] Play Store listing ke liye English privacy policy: admin me abhi Hinglish aur Hindi hai
 - [ ] Is saal ke tyohaaron ki sahi date admin panel me daalo
-- [ ] Do asli phone par: photo, GIF, 3D surprise, emoji; phir photo ko Gallery me save karna
+- [ ] Do asli phone par: photo, chalti photo, surprise, emoji; phir photo ko Gallery me save karna
 - [ ] Har hafte wala folder backup: folder chuno, file dikhni chahiye
 - [ ] Backup banao, app hatao, dobara install karo, wapas lao: password se aur recovery code se
 - [ ] Play Console: Health apps declaration, Data safety form, 18+ target audience, exact alarm ki wajah (dawai ke reminder)

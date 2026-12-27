@@ -400,7 +400,7 @@ const _thankEmoji = ['🌹', '❤️', '🙏', '🤗', '🥰', '👏', '🌟', '
 class _ThankSheetState extends State<ThankSheet> {
   final c = TextEditingController();
   final Set<(String, String, String)> why = {};
-  String emoji = '🌹', group = 'dil';
+  String emoji = '🌹', group = 'all';
   @override
   void initState() {
     super.initState();
@@ -447,10 +447,10 @@ class _ThankSheetState extends State<ThankSheet> {
       const SizedBox(height: 12),
       Text(a.tr('Kis baat ke liye? Ek se zyada bhi chuno', 'What for? Pick more than one if you like'), style: context.text.bodySmall),
       const SizedBox(height: 8),
-      Wrap(spacing: 8, runSpacing: 8, children: [for (final e in _reasons.entries) ChoiceChip(showCheckmark: false, label: Text(a.tr(e.value.$1, e.value.$2)), selected: group == e.key, onSelected: (_) => setState(() => group = e.key))]),
+      Wrap(spacing: 8, runSpacing: 8, children: [for (final (k, t) in [('all', a.tr('Sab', 'All')), for (final e in _reasons.entries) (e.key, a.tr(e.value.$1, e.value.$2))]) ChoiceChip(showCheckmark: false, label: Text(t), selected: group == k, onSelected: (_) => setState(() => group = k))]),
       const Divider(height: 22),
       Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final w in {..._reasons[group]!.$3, ...why}) FilterChip(label: Text(a.en ? w.$3 : w.$1), selected: why.contains(w), checkmarkColor: context.pal.ink, onSelected: (on) => setState(() => on ? why.length < 4 ? why.add(w) : null : why.remove(w))),
+        for (final w in {if (group == 'all') for (final e in _reasons.values) ...e.$3 else ..._reasons[group]!.$3, ...why}) FilterChip(label: Text(a.en ? w.$3 : w.$1), selected: why.contains(w), checkmarkColor: context.pal.ink, onSelected: (on) => setState(() => on ? why.length < 4 ? why.add(w) : null : why.remove(w))),
       ]),
       const SizedBox(height: 14),
       TextField(controller: c, maxLength: 120, decoration: InputDecoration(labelText: a.tr('Apne shabdon me (marzi se)', 'In your own words (optional)'))),

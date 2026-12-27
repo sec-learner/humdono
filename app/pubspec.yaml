@@ -2,7 +2,7 @@ name: humdono
 description: "Humdono: roz ek chhota kaam, ek dusre ke liye."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.7.0+10
+version: 1.8.0+11
 
 environment:
   sdk: ^3.14.4
@@ -57,8 +57,6 @@ flutter:
     - assets/emojibase-LICENSE.txt
     - assets/gif/
     - assets/dish/
-  shaders:
-    - shaders/gift.frag
   fonts:
     - family: Mukta
       fonts:

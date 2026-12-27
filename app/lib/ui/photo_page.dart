@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import '../app_state.dart';
 import '../core/dates.dart';
+import '../core/movie.dart';
 import '../core/photo.dart';
 import '../services/files.dart';
 import 'kit.dart';
@@ -18,7 +19,7 @@ const Lab lookNames = {
   'crayon': ('Rangeen pencil', 'Colour pencil'), 'cartoon': ('Cartoon', 'Cartoon'), 'glass': ('Rangeen kaanch', 'Stained glass'), 'pop': ('Poster', 'Poster'), 'neon': ('Neon', 'Neon'), 'pixel': ('Pixel', 'Pixel'),
 };
 const Lab motionNames = {
-  'none': ('Nahi', 'None'), 'depth': ('3D', '3D depth'), 'zoom': ('Dheere paas', 'Slow zoom'), 'hearts': ('Udte dil', 'Hearts'), 'petals': ('Phool barse', 'Rose petals'), 'leaves': ('Patte', 'Leaves'), 'bokeh': ('Roshni ke gole', 'Soft lights'),
+  'none': ('Nahi', 'None'), 'depth': ('Gehraai', '2.5D depth'), 'zoom': ('Dheere paas', 'Slow zoom'), 'hearts': ('Udte dil', 'Hearts'), 'petals': ('Phool barse', 'Rose petals'), 'leaves': ('Patte', 'Leaves'), 'bokeh': ('Roshni ke gole', 'Soft lights'),
   'rays': ('Dhoop', 'Sun rays'), 'candle': ('Candle light', 'Candle light'), 'fireflies': ('Jugnu', 'Fireflies'), 'rain': ('Baarish', 'Rain'), 'mist': ('Kohra', 'Mist'), 'snow': ('Barf', 'Snow'), 'water': ('Paani me', 'On water'),
   'bubbles': ('Bulbule', 'Bubbles'), 'sparkle': ('Chamak', 'Sparkle'), 'confetti': ('Party', 'Confetti'), 'fireworks': ('Aatishbazi', 'Fireworks'), 'beat': ('Dhadkan', 'Heartbeat'), 'rainbow': ('Rangoli', 'Rainbow foil'), 'film': ('Purani film', 'Old film'),
 };
@@ -57,7 +58,7 @@ class PhotoSheet extends StatelessWidget {
       const SizedBox(height: 6),
       way(Icons.photo_library_outlined, a.tr('Gallery se', 'From the gallery'), a.tr('Cartoon, pencil, GIF, jo chaho banao', 'Turn it into a cartoon, a sketch or a GIF'), () async => [await ImagePicker().pickImage(source: ImageSource.gallery)]),
       way(Icons.photo_camera_outlined, a.tr('Camera se', 'With the camera'), a.tr('Abhi khincho', 'Take one now'), () async => [await ImagePicker().pickImage(source: ImageSource.camera)]),
-      way(Icons.movie_filter_outlined, a.tr('Kai photo ka GIF', 'A GIF from several photos'), a.tr('2 se 6 photo chuno', 'Choose 2 to 6 photos'), () => ImagePicker().pickMultiImage(limit: 6)),
+      way(Icons.movie_filter_outlined, a.tr('Kai photo se chalti photo', 'One moving photo from several'), a.tr('2 se 6 photo chuno', 'Choose 2 to 6 photos'), () => ImagePicker().pickMultiImage(limit: 6)),
       Text(a.tr('Sab kuch aapke phone par hi banta hai. Photo lock ho kar jaati hai.', 'It is all made on your phone, and the photo is locked before it leaves.'), style: context.text.bodySmall),
     ]);
   }
@@ -116,7 +117,8 @@ class _StudioPageState extends State<StudioPage> {
     }
   }
 
-  Future<Made> _made({bool full = false}) => many ? makeShow(all!) : makePhoto(full || motion != 'none' ? all!.first : shrink(all!.first, 720), look: look, motion: motion, frame: frame);
+  /// The preview is smaller, so that it comes at once.
+  Future<Made> _made({bool full = false}) => many ? makeShow(all!) : makePhoto(full ? all!.first : shrink(all!.first, 720), look: look, motion: motion, frame: frame, side: full ? 620 : 380);
   Future<void> _show() async {
     final me = ++_turn, m = await _made();
     if (mounted && me == _turn) setState(() => seen = m);
@@ -125,7 +127,7 @@ class _StudioPageState extends State<StudioPage> {
   Future<void> _send() async {
     final a = context.appNow, page = Navigator.of(context), re = a.replyTo.value;
     setState(() => sending = true);
-    final m = many || motion != 'none' ? await _made() : await _made(full: true);
+    final m = many ? seen ?? await _made() : await _made(full: true);
     a.replyTo.value = null;
     await a.sendPhoto(m.data, type: m.type, w: m.w, h: m.h, thumb: m.thumb, caption: caption.text.trim(), re: re);
     a.syncNow().ignore();
@@ -149,20 +151,20 @@ class _StudioPageState extends State<StudioPage> {
               child: Column(children: [
                 Container(
                   width: 72, height: 62, clipBehavior: Clip.antiAlias, foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(width: now == e.key ? 3 : 1, color: now == e.key ? p.haldi : p.line)), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(12)),
-                  child: small['$part${e.key}'] == null ? null : Image.memory(small['$part${e.key}']!, fit: part == 2 ? BoxFit.contain : BoxFit.cover, gaplessPlayback: true, excludeFromSemantics: true),
+                  child: small['$part${e.key}'] == null ? null : Image(image: picOf(small['$part${e.key}']!), fit: part == 2 ? BoxFit.contain : BoxFit.cover, gaplessPlayback: true, excludeFromSemantics: true),
                 ),
                 Flexible(child: Text(e.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.text.bodySmall)),
               ]),
             ))),
         ]));
     return Scaffold(
-      appBar: AppBar(title: Text(many ? a.tr('Photo ka GIF', 'GIF from photos') : a.tr('Photo sajao', 'Dress up the photo'))),
+      appBar: AppBar(title: Text(many ? a.tr('Chalti photo', 'Moving photo') : a.tr('Photo sajao', 'Dress up the photo'))),
       body: SafeArea(child: bad
           ? Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(a.tr('Ye photo nahi khul paayi. Doosri chuno.', 'This photo could not be opened. Try another one.'), textAlign: TextAlign.center)))
           : Column(children: [
               Expanded(child: Padding(padding: const EdgeInsets.all(12), child: Center(child: m == null
                   ? const CircularProgressIndicator()
-                  : Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: softShadow(context)), clipBehavior: Clip.antiAlias, child: Image.memory(m.data, gaplessPlayback: true, fit: BoxFit.contain, semanticLabel: a.tr('Aapki photo', 'Your photo')))))),
+                  : Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: softShadow(context)), clipBehavior: Clip.antiAlias, child: Image(image: picOf(m.data), gaplessPlayback: true, fit: BoxFit.contain, filterQuality: FilterQuality.medium, semanticLabel: a.tr('Aapki photo', 'Your photo')))))),
               if (!many) ...[
                 SizedBox(height: 40, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (final (i, t) in [a.tr('Roop', 'Look'), a.tr('Hilta hua', 'Motion'), a.tr('Frame', 'Frame')].indexed)
@@ -213,7 +215,7 @@ class _PicBoxState extends State<PicBox> {
               : const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))),
         ]);
     if (!here) return none(x['lost'] == true);
-    return FutureBuilder(future: f, builder: (_, s) => s.data == null ? none(s.connectionState == ConnectionState.done) : Image.memory(s.data!, fit: widget.fit, cacheWidth: widget.sharp, gaplessPlayback: true, semanticLabel: a.tr('Photo', 'Photo'), errorBuilder: (_, _, _) => none(true)));
+    return FutureBuilder(future: f, builder: (_, s) => s.data == null ? none(s.connectionState == ConnectionState.done) : Image(image: picOf(s.data!, sharp: widget.sharp), fit: widget.fit, filterQuality: FilterQuality.medium, gaplessPlayback: true, semanticLabel: a.tr('Photo', 'Photo'), errorBuilder: (_, _, _) => none(true)));
   }
 }
 
@@ -235,16 +237,16 @@ class _PhotoPageState extends State<PhotoPage> {
     super.dispose();
   }
 
-  String get ext => all[at]['p']['m'] == 'gif' ? 'gif' : 'jpg';
+  String get ext => all[at]['p']['m'] == 'jpg' ? 'jpg' : 'gif';
   String get mime => ext == 'gif' ? 'image/gif' : 'image/jpeg';
   @override
   Widget build(BuildContext context) {
     final a = context.app;
     if (all.isEmpty) return Scaffold(appBar: AppBar(), body: Center(child: Text(a.tr('Photo nahi mili', 'No photo here'))));
     final x = all[at], text = x['x'] == '📷' ? '' : x['x'] as String;
-    Future<void> with_(Future<void> Function(Uint8List d) f) async {
+    Future<void> with_(Future<void> Function(Uint8List d) f, {bool keep = false}) async {
       final d = await a.pic(x);
-      if (d != null) await f(d);
+      if (d != null) await f(keep || !Movie.looksLike(d) ? d : await toGif(d));
     }
 
     return Scaffold(
@@ -255,7 +257,7 @@ class _PhotoPageState extends State<PhotoPage> {
           if (context.mounted) context.say(ok ? a.tr('Gallery me save ho gayi.', 'Saved to the gallery.') : a.tr('Save nahi ho paayi.', 'It could not be saved.'));
         })),
         IconButton(tooltip: a.tr('Share karo', 'Share'), icon: const Icon(Icons.share_outlined), onPressed: () => with_((d) async => SharePlus.instance.share(ShareParams(files: [XFile.fromData(d, mimeType: mime)], fileNameOverrides: ['humdono.$ext'])).ignore())),
-        IconButton(tooltip: a.tr('Isse kuch banao', 'Make something of it'), icon: const Icon(Icons.auto_fix_high), onPressed: () => with_((d) async => context.go(StudioPage([d])).ignore())),
+        IconButton(tooltip: a.tr('Isse kuch banao', 'Make something of it'), icon: const Icon(Icons.auto_fix_high), onPressed: () => with_((d) async => context.go(StudioPage([d])).ignore(), keep: true)),
       ]),
       body: Stack(children: [
         PageView.builder(controller: page, itemCount: all.length, onPageChanged: (i) => setState(() => at = i), itemBuilder: (_, i) => InteractiveViewer(maxScale: 5, child: Center(child: PicBox(all[i], fit: BoxFit.contain)))),

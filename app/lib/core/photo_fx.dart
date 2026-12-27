@@ -166,7 +166,7 @@ Raster moved(Raster r, String motion, double t) {
         final n = (t * 16).round(), jx = ((_hash(n, 1) & 255) / 255 - .5) * big * .006, jy = ((_hash(n, 2) & 255) / 255 - .5) * big * .012, lum = .93 + .1 * (_hash(n, 3) & 255) / 255;
         final z = _warp(r, (x, y) => (x + jx, y + jy)), sx = [for (var i = 0; i < 3; i++) (_hash(n ~/ 3, 10 + i) % 1000) / 1000 * w];
         final q = _each(z, (i, x, y, p, at) {
-          final g = p[at] * .32 + p[at + 1] * .56 + p[at + 2] * .12, k = lum * (1 - .5 * _corner(x, y, w, h)), e = ((_hash(x + n * 71, y) & 255) - 128) * .1;
+          final g = p[at] * .32 + p[at + 1] * .56 + p[at + 2] * .12, k = lum * (1 - .5 * _corner(x, y, w, h)), e = ((_hash(x + n * 71, y) & 255) - 128) * .035;
           final s = sx.any((a) => (x - a).abs() < .6 && _noise(y * .02, n * 3.0 + a) > .4) ? 46 : 0;
           p[at] = _c((g * 1.04 + 16) * k + e + s);
           p[at + 1] = _c((g * .94 + 8) * k + e + s);

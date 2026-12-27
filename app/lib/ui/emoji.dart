@@ -268,16 +268,15 @@ class EmojiPicker extends StatefulWidget {
 }
 
 class _EmojiPickerState extends State<EmojiPicker> {
-  static const _tabs = ['🕘', '😀', '👋', '🐻', '🍎', '✈️', '🎉', '💡', '❤️', '🏳️'];
+  static const _tabs = ['', '🕘', '😀', '👋', '🐻', '🍎', '✈️', '🎉', '💡', '❤️', '🏳️'];
   final find = TextEditingController();
   List<List<Emoji>>? all;
-  int tab = 1;
+  int tab = 0;
   @override
   void initState() {
     super.initState();
     Emoji.all().then((l) => mounted ? setState(() => all = l) : null);
     find.addListener(() => setState(() {}));
-    if (context.appNow.recentEmoji.isNotEmpty) tab = 0;
   }
 
   @override
@@ -297,14 +296,16 @@ class _EmojiPickerState extends State<EmojiPicker> {
     final recent = a.recentEmoji;
     final List<Emoji> show = l == null ? const []
         : q.isNotEmpty ? [for (final g in l) for (final e in g) if (e.words.contains(q) || e.char == q) e]
-        : tab == 0 ? [for (final r in recent) Emoji(r, r, '', const [])]
-        : l[tab - 1];
+        : tab == 1 ? [for (final r in recent) Emoji(r, r, '', const [])]
+        // All of them in one place, the ones used last on top.
+        : tab == 0 ? [for (final r in recent.take(12)) Emoji(r, r, '', const []), for (final g in l) ...g]
+        : l[tab - 2];
     return SizedBox(height: widget.height, child: Column(children: [
       Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 4), child: TextField(controller: find, decoration: InputDecoration(isDense: true, prefixIcon: const Icon(Icons.search, size: 20), hintText: a.tr('Dhoondho: dil, hansi, love…', 'Search: love, laugh, dil…')))),
       if (q.isEmpty) SizedBox(height: 44, child: Row(children: [
         for (var i = 0; i < _tabs.length; i++) Expanded(child: InkWell(
           onTap: () => setState(() => tab = i),
-          child: Container(alignment: Alignment.center, decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: tab == i ? p.haldi : Colors.transparent))), child: i == 0 ? Icon(Icons.history, size: 20, color: p.mut) : Text(_tabs[i], textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 19))),
+          child: Container(alignment: Alignment.center, decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: tab == i ? p.haldi : Colors.transparent))), child: i == 0 ? Text(a.tr('Sab', 'All'), textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)) : i == 1 ? Icon(Icons.history, size: 20, color: p.mut, semanticLabel: a.tr('Haal ke', 'Recent')) : Text(_tabs[i], textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 19))),
         )),
       ])),
       Expanded(child: l == null

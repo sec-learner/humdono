@@ -44,9 +44,21 @@ class _TripBarState extends State<TripBar> {
         // These emoji look to the left, and home is on the right.
         AnimatedPositioned(duration: const Duration(milliseconds: 600), left: (c.maxWidth - 58) * at, bottom: 8, child: Transform.flip(flipX: true, child: Text(ride, style: const TextStyle(fontSize: 24), textScaler: TextScaler.noScaling))),
       ]))))),
-      Text(near || left != null && left <= 1 ? a.tr('Bas pahunchne wale', 'Almost there') : left == null ? a.tr('Raaste me', 'On the way') : a.tr('Lagbhag $left minute aur, ${clock(x['eta'])} tak', 'About $left more minutes, by ${clock(x['eta'])}'), style: TextStyle(color: ink, fontWeight: FontWeight.w600)),
+      Text(near || left != null && left <= 1 ? a.tr('Bas pahunchne wale', 'Almost there') : left == null ? a.tr('Raaste me', 'On the way') : a.tr('Lagbhag $left minute aur, ${clock(x['eta'])} tak ghar', 'About $left more minutes, home by ${clock(x['eta'])}'), style: TextStyle(color: ink, fontWeight: FontWeight.w600)),
     ]);
   }
+}
+
+/// What was said about the way, one thing to a line. The first versions sent it
+/// all in one row. [bare] leaves out the time, which the road below shows.
+List<String> wayLines(J x, {bool bare = false}) {
+  var s = (x['x'] as String).replaceAllMapped(RegExp(r'(\d) (am|pm)\b'), (m) => '${m[1]}\u00a0${m[2]}');
+  if (x['st'] == 'left' && !s.contains('\n')) {
+    s = s.replaceFirstMapped(RegExp(r'(tak ghar\.|तक घर।|Raaste me hoon\.|रास्ते में हूँ।) +'), (m) => '${m[1]}\n').replaceFirstMapped(RegExp(r' +(Kuch laana hai\?|कुछ लाना है\?)'), (m) => '\n${m[1]}').replaceFirstMapped(RegExp(r'(laana hai\?|लाना है\?) +'), (m) => '${m[1]}\n');
+  }
+  final l = [for (final e in s.split('\n')) if (e.trim().isNotEmpty) e.trim()];
+  if (bare && l.isNotEmpty) l[0] = l[0].replaceFirst(RegExp(r'[,.।]\s*(Ab |अब )?(lagbhag|लगभग) .*$'), '');
+  return l;
 }
 
 Future<void> _tell(BuildContext context, String st, String x, [J extra = const {}]) async {
@@ -106,11 +118,11 @@ class _WayPageState extends State<WayPage> {
     final h = a.hindi, now = a.clockNow(), eta = mins == 0 ? null : (now.hour * 60 + now.minute + mins + 4) ~/ 5 * 5 % 1440, own = note.text.trim();
     final want = [for (final (i, r) in _ready.indexed) if (ready.contains(i)) h ? r.$5 : r.$4];
     final x = [
-      h ? 'रास्ते में हूँ${eta == null ? '।' : ', लगभग ${clock(eta)} तक घर।'}' : 'Raaste me hoon${eta == null ? '.' : ', lagbhag ${clock(eta)} tak ghar.'}',
-      if (want.isNotEmpty) h ? 'मिल जाए तो अच्छा: ${want.join(', ')}।' : 'Mil jaye to achha: ${want.join(', ')}.',
-      if (ask) h ? 'कुछ लाना है?' : 'Kuch laana hai?',
-      if (own.isNotEmpty) own,
-    ].join(' ');
+      '$ride ${h ? 'रास्ते में हूँ${eta == null ? '।' : ', लगभग ${clock(eta)} तक घर।'}' : 'Raaste me hoon${eta == null ? '.' : ', lagbhag ${clock(eta)} tak ghar.'}'}',
+      if (want.isNotEmpty) '${_ready[(ready.toList()..sort()).first].$1} ${h ? 'मिल जाए तो अच्छा: ${want.join(', ')}' : 'Mil jaye to achha: ${want.join(', ')}'}',
+      if (own.isNotEmpty) '💬 $own',
+      if (ask) h ? '🛍️ कुछ लाना है?' : '🛍️ Kuch laana hai?',
+    ].join('\n');
     await a.set('ride', ride);
     if (mounted) await sendNow(context, 'way', x, {'st': 'left', 'eta': ?eta, 'v': ride});
   }

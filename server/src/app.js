@@ -2,6 +2,7 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { randomBytes, randomInt } from 'node:crypto';
 import { KINDS, validate, publishProblems } from './schema.js';
+import { BULK_KINDS, template, readRows, learn } from './bulk.js';
 import { sha, now, addUser, hashPassword, checkPassword, buildBundle, putItem, restoreItems, newTotp, totpCheck, KIND_LIST } from './db.js';
 
 const DAY = 864e5, HOUR = 36e5;
@@ -276,7 +277,7 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     return { email, role: u.role };
   });
   on('POST', `${A}/logout`, async (c) => { await db.sessions.deleteOne({ _id: sha(sid(c.req)) }); c.res.setHeader('set-cookie', cookie('', 0)); return { ok: true }; }, 'viewer');
-  on('GET', `${A}/me`, (c) => ({ email: c.user.email, role: c.user.role, kinds: KINDS }), 'viewer');
+  on('GET', `${A}/me`, (c) => ({ email: c.user.email, role: c.user.role, kinds: KINDS, bulk: BULK_KINDS }), 'viewer');
   on('POST', `${A}/password`, async (c) => {
     const b = await json(c), u = await me(c);
     limit(`pw:${c.user.id}`, 10, HOUR);
@@ -347,6 +348,26 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     if (good.length) await db.items.bulkWrite(good);
     await audit(c.user.email, 'import', `${good.length} items`); return { count: good.length };
   }, 'owner', 3e6);
+
+  // Many at once from a sheet. Checking and saving read the same file, so what
+  // is saved is what was shown, and a wrong row never stops the right ones.
+  const bulkKind = (c) => { need(BULK_KINDS.includes(c.p.kind), 404, 'This list has no template'); return c.p.kind; };
+  const bulkRows = async (kind, b) => {
+    const file = Buffer.from(str(b.file, 4e6, 'Choose a file first'), 'base64'); need(file.length > 0, 400, 'This file is empty');
+    const all = await db.items.find({}).toArray(), r = readRows(kind, file, all.filter((x) => x.kind === kind), learn(all.flatMap((x) => Object.values(x.data).filter((v) => typeof v?.hi === 'string')))); need(!r.error, 422, r.error); return r.rows;
+  };
+  on('GET', `${A}/bulk/:kind`, (c) => {
+    const kind = bulkKind(c), b = template(kind);
+    c.res.writeHead(200, { 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'content-disposition': `attachment; filename="humdono-${kind}.xlsx"`, 'content-length': b.length }).end(b);
+  }, 'editor');
+  on('POST', `${A}/bulk/:kind/check`, async (c) => { const rows = await bulkRows(bulkKind(c), await json(c, 4e6)); return { rows: rows.map(({ data, ...r }) => r) }; }, 'editor', 4e6);
+  on('POST', `${A}/bulk/:kind/save`, async (c) => {
+    const kind = bulkKind(c), b = await json(c, 4e6); need(['live', 'draft'].includes(b.status), 400, 'Choose a status');
+    const ok = (await bulkRows(kind, b)).filter((r) => r.state === 'ok'); need(ok.length, 422, 'There is nothing new to add in this file');
+    const at = now();
+    await db.items.bulkWrite(ok.map((r) => putItem(kind, r.id, b.status, r.data, c.user.email, at)));
+    await audit(c.user.email, 'added from a sheet', `${KINDS[kind].label}: ${ok.length}`); return { count: ok.length };
+  }, 'editor', 4e6);
 
   // Key order must not count as a change.
   const same = (x) => JSON.stringify(x, (_, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([m], [n]) => (m < n ? -1 : 1))) : v);

@@ -21,7 +21,7 @@ typedef J = Map<String, dynamic>;
 const shareKeys = ['phase', 'range', 'symptoms', 'need', 'work', 'day', 'preg', 'chores', 'shop', 'dates', 'meds', 'info', 'care'];
 
 /// Never leaves the phone in any backup or update.
-const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link', 'gl'};
+const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link', 'gl', 'play'};
 
 class LinkProblem implements Exception {
   final String code; // bad | self | old | nopair | used | offline | premium
@@ -1039,8 +1039,13 @@ class AppState extends ChangeNotifier {
   /// GIFs, requests, thanks, and the answers to the daily question.
   List<J> get timeline => _timeline ??= () {
         int noon(int d) => atTime(d, 720).millisecondsSinceEpoch;
+        // Answers belong to the card of their round. Theirs bring that card
+        // down again, or nobody would see that they came.
+        final rounds = {for (final x in allLove) if (x['k'] == 'round') x['id']}, came = {for (final x in allLove) if (x['k'] == 'picks' && x['out'] == false) x['re']: x};
         final all = [
-          for (final x in allLove) if (x['k'] != 'way' || x['x'] != null) x,
+          for (final x in allLove)
+            if (x['k'] == 'round' && x['out'] == true && came[x['id']] != null) {...x, 'at': came[x['id']]!['at'], 'd': came[x['id']]!['d'], 'got': ?came[x['id']]!['got']}
+            else if (x['k'] == 'picks' ? !rounds.contains(x['re']) : x['k'] != 'way' || x['x'] != null) x,
           for (final t in list('thanks')) {...t, 'k': 'thanks', 'at': t['at'] ?? noon(t['d']), 'ok': true},
           for (final (doc, out) in const [('answers', true), ('panswers', false)])
             for (final e in map(doc).entries)
@@ -1059,6 +1064,11 @@ class AppState extends ChangeNotifier {
   /// Removed ids are remembered, or a repeated link would bring them back.
   Future<void> dropLove(String id) async {
     final x = loveOf(id);
+    if (x?['k'] == 'round') {
+      for (final y in [for (final y in allLove) if (y['k'] == 'picks' && y['re'] == id) y['id'] as String]) {
+        await _dropLove(y);
+      }
+    }
     await _dropLove(id);
     if (x?['k'] == 'pic' && x?['p'] != null) {
       await store.putPic(picId(x!), null);
@@ -1111,6 +1121,10 @@ class AppState extends ChangeNotifier {
     final x = allLove.where((x) => x['k'] == 'picks' && x['re'] == round && x['out'] == out).lastOrNull, n = (loveOf(round)?['q'] as List?)?.length, v = '${x?['v'] ?? ''}';
     return x == null || v.length != n || v.contains(RegExp('[^01]')) ? null : [for (final c in v.split('')) int.parse(c)];
   }
+
+  /// A round that is half played, so that it goes on where it was left.
+  List<int> playOf(String round) => [for (final c in '${map('play')[round] ?? ''}'.split('')) ?int.tryParse(c)];
+  Future<void> setPlay(String round, List<int>? v) => _quiet({'play': {...map('play'), round: v?.join()}..removeWhere((_, v) => v == null)});
 
   /// What was asked for most often, by the ids of the wish list.
   List<String> oftenAsked(String type) {

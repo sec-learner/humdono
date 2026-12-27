@@ -259,15 +259,6 @@ void main() {
     await done(t, a);
   });
 
-  testWidgets('3D: a phone it once brought down gets the flat heart, others the scene', (t) async {
-    final a = await make(mode: 'wife');
-    await a.put({'gl': {'d': a.today - 1}});
-    await show(t, a, const GiftScene('heart', still: true));
-    expect(find.byIcon(Icons.favorite), findsOneWidget);
-    expect(a.map('gl')['d'], a.today - 1);
-    await done(t, a);
-  });
-
   testWidgets('this or that: my pick stays hidden until theirs', (t) async {
     final a = await make(mode: 'wife');
     await a.put({
@@ -279,11 +270,11 @@ void main() {
     await t.tap(find.text('Coffee'));
     await t.pumpAndSettle();
     expect(a.loveOf('q')!['r'], '1');
-    expect(find.text('Coffee  ·  aap  ·  Priyadarshini'), findsOneWidget);
+    expect(find.text('✓ Coffee  ·  aap  ·  Priyadarshini'), findsOneWidget);
     await done(t, a);
   });
 
-  testWidgets('an opened 3D surprise fills the screen', (t) async {
+  testWidgets('an opened surprise fills the screen', (t) async {
     final a = await make(mode: 'wife');
     GiftScene.frozen = true;
     addTearDown(() => GiftScene.frozen = false);
@@ -294,29 +285,97 @@ void main() {
     await done(t, a);
   });
 
-  testWidgets('a round goes out without my answers, and theirs can be seen or matched', (t) async {
+  testWidgets('a round is played inside its message, and stays one card', (t) async {
     final a = await make(mode: 'wife');
     await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}});
     await show(t, a, const GamePage());
-    await t.tap(find.text('Khana-peena'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('Poora round bhejo'));
+    await t.tap(find.byTooltip('Poora round bhejo').first);
     await t.pump(const Duration(seconds: 1));
-    final x = a.list('love').single;
-    expect((x['k'], (x['q'] as List).length, x['out']), ('round', 10, true));
-    expect(a.picksOf(x['id'], true), null);
-    await show(t, a, RoundPage(x['id']));
-    expect(find.textContaining('jawab ka intezaar'), findsOneWidget);
-    await a.put({'love': [...a.list('love'), {'id': 'z', 'd': a.today, 'at': 9, 'k': 'picks', 're': x['id'], 'v': '0101010101', 'x': 'jawab', 'out': false}]});
+    final x = a.list('love').single, q = x['q'] as List;
+    expect((x['k'], q.length, x['out']), ('round', 10, true));
+    await show(t, a, const ChatPage(), size: const Size(390, 900));
+    expect(find.text(q[0][1]), findsOneWidget, reason: 'the sender sees the answers to choose from');
+    expect(find.textContaining('ke jawab ka intezaar'), findsOneWidget);
+    await a.put({'love': [...a.list('love'), {'id': 'z', 'd': a.today, 'at': (x['at'] as int) + 9, 'k': 'picks', 're': x['id'], 'v': '0101010101', 'x': 'jawab', 'out': false}]});
     await t.pumpAndSettle();
-    expect(find.textContaining('Priyadarshini: '), findsNothing, reason: 'only when asked for');
-    await t.tap(find.text('Pehle main khelun, phir milayein'));
+    expect(find.byType(Bubble), findsOneWidget);
+    expect(find.text('✓ ${q[0][1]}  ·  Priyadarshini'), findsOneWidget);
+    await t.tap(find.text('Main bhi khelun'));
     await t.pumpAndSettle();
+    expect(find.textContaining('·  Priyadarshini'), findsNothing, reason: 'closed while mine are open');
     for (var i = 0; i < 10; i++) {
-      await t.tap(find.text((x['q'] as List)[i][1]).last);
+      await t.tap(find.text(q[i][1]));
       await t.pumpAndSettle();
     }
-    expect(find.text('5 / 10'), findsOneWidget);
+    expect(a.picksOf(x['id'], true), List.filled(10, 0));
+    expect(find.text('10 me se 5 jawab ek jaise'), findsOneWidget);
+    expect(find.byType(Bubble), findsOneWidget);
+    expect(a.playOf(x['id']), isEmpty);
+    await a.dropLove(x['id']);
+    expect(a.allLove, isEmpty, reason: 'the answers go with their round');
+    await done(t, a);
+  });
+
+  testWidgets('one question is answered with one tap in the chat', (t) async {
+    final a = await make(mode: 'wife');
+    await a.put({
+      'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0},
+      'love': [{'id': 'q', 'd': a.today, 'at': 5, 'k': 'round', 'x': 'Monday ko kya plan hai', 'q': [['Monday ko kya plan hai', 'Film', 'Ghar']], 'gr': 'own', 'out': false, 'seen': a.today}],
+    });
+    await show(t, a, const ChatPage());
+    expect(find.text('Monday ko kya plan hai'), findsOneWidget);
+    await t.tap(find.text('Ghar'));
+    await t.pumpAndSettle();
+    expect(a.picksOf('q', true), [1]);
+    expect(find.text('✓ Ghar  ·  aap'), findsOneWidget);
+    expect(find.byType(Bubble), findsOneWidget);
+    await done(t, a);
+  });
+
+  testWidgets('coming home: one thing to a line, the time once', (t) async {
+    final a = await make(mode: 'wife');
+    J way(String x) => {'id': 'w', 'd': a.today, 'at': a.clockNow().millisecondsSinceEpoch - 60000, 'k': 'way', 'st': 'left', 'eta': 630, 'v': '🚌', 'x': x, 'out': false, 'seen': a.today};
+    for (final x in ['Raaste me hoon, lagbhag 10:30 am tak ghar. Mil jaye to achha: ek hug. Kuch laana hai? Jaldi aata hoon', '🚌 Raaste me hoon, lagbhag 10:30\u00a0am tak ghar.\n🤗 Mil jaye to achha: ek hug\n💬 Jaldi aata hoon\n🛍️ Kuch laana hai?']) {
+      expect(wayLines(way(x)).length, 4);
+      await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'love': [way(x)]});
+      await show(t, a, const ChatPage());
+      expect(find.textContaining('10:30'), findsOneWidget);
+      double y(String s) => t.getTopLeft(find.textContaining(s)).dy;
+      expect([y('Raaste me hoon') < y('10:30'), y('10:30') < y('Mil jaye'), y('Mil jaye') < y('laana hai?')], everyElement(true));
+    }
+    await t.tap(find.text('Kuch nahi, bas aa jao'));
+    await t.pumpAndSettle();
+    expect(a.loveOf('w')!['r'], 'none');
+    await done(t, a);
+  });
+
+  testWidgets('no line of a poem runs into the next, on any phone', (t) async {
+    final a = await make(mode: 'wife');
+    for (final hindi in [true, false]) {
+      for (final (w, scale) in [(230.0, 1.0), (284.0, 1.0), (284.0, 1.6)]) {
+        for (final s in a.content.shayari) {
+          final x = s.text.get(hindi);
+          await show(t, a, Center(child: SizedBox(width: w, child: Material(child: Verse(x, style: const TextStyle(fontFamily: 'Baloo', fontSize: 18))))), scale: scale);
+          expect(t.takeException(), null, reason: s.id);
+          final parts = [for (final e in t.widgetList<Text>(find.byType(Text))) e.data!];
+          expect(parts.join(' '), x.replaceAll('\n', ' '), reason: s.id);
+          // Every line starts at the very left; what is left over never does.
+          final starts = [for (final e in find.byType(Text).evaluate()) if (t.getTopLeft(find.byWidget(e.widget)).dx < (390 - w) / 2 + 9) (e.widget as Text).data!];
+          expect(starts.length, x.split('\n').length, reason: s.id);
+        }
+      }
+    }
+    await done(t, a);
+  });
+
+  testWidgets('every list of kinds opens on all of them', (t) async {
+    final a = await make(mode: 'wife');
+    for (final p in const [StickerPage(), LovePage(), ShayariPage(), GamePage(), WishPage('cook'), WishPage('bring'), IdeasPage()]) {
+      await show(t, a, p);
+      expect(t.widget<FilterChip>(find.widgetWithText(FilterChip, 'Sab').first).selected, true, reason: '$p');
+    }
+    await show(t, a, const Scaffold(body: SingleChildScrollView(child: ThankSheet())));
+    expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Sab')).selected, true);
     await done(t, a);
   });
 

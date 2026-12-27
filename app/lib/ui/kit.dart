@@ -135,6 +135,50 @@ class Heading extends StatelessWidget {
       );
 }
 
+/// A poem. Each line of it stands by itself: it shrinks a little if it must,
+/// and if that is not enough the rest of it goes below, set in, so that it can
+/// never be read as part of the next line.
+class Verse extends StatelessWidget {
+  final String text;
+  final TextStyle style;
+  const Verse(this.text, {super.key, required this.style});
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        final lines = [for (final l in text.split('\n')) l.trim()], scaler = MediaQuery.textScalerOf(context), full = DefaultTextStyle.of(context).style.merge(style), size = full.fontSize ?? 16;
+        double wide(String s, double k) {
+          final p = TextPainter(text: TextSpan(text: s, style: full.copyWith(fontSize: size * k)), textDirection: TextDirection.ltr, textScaler: scaler, maxLines: 1)..layout();
+          final w = p.width;
+          p.dispose();
+          return w;
+        }
+
+        const inset = 18.0;
+        final room = c.maxWidth - 1, need = lines.map((l) => wide(l, 1)).fold(0.0, max), whole = need <= room ? 1.0 : room / need, fits = whole >= .82, k = fits ? whole : .92;
+        // The parts of one line, cut near its middle and best after a comma.
+        List<String> cut(String l, double w) {
+          if (wide(l, k) <= w) return [l];
+          final all = l.split(' ');
+          var best = 0;
+          var worst = double.infinity;
+          for (var i = 1; i < all.length; i++) {
+            final a = wide(all.take(i).join(' '), k), b = wide(all.skip(i).join(' '), k), bad = (a - b).abs() - (RegExp(r'[,:।]$').hasMatch(all[i - 1]) ? w * .3 : 0);
+            if (a <= w && b <= room - inset && bad < worst) (best, worst) = (i, bad);
+          }
+          return best == 0 ? [l] : [all.take(best).join(' '), all.skip(best).join(' ')];
+        }
+
+        final st = style.copyWith(fontSize: size * k * .999);
+        return Semantics(label: text, excludeSemantics: true, child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final (n, l) in lines.indexed)
+            if (l.isEmpty) const SizedBox(height: 8)
+            else Padding(padding: EdgeInsets.only(top: n == 0 ? 0 : fits ? 2 : 7), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (final (i, part) in (fits ? [l] : cut(l, room)).indexed)
+                Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : inset), child: Text(part, style: i == 0 ? st : st.copyWith(height: 1.2))),
+            ])),
+        ]));
+      });
+}
+
 /// Chips for picking one or many of a few labelled choices.
 class Chips<T> extends StatelessWidget {
   final Map<T, String> options;
@@ -146,6 +190,17 @@ class Chips<T> extends StatelessWidget {
         for (final e in options.entries)
           FilterChip(label: Text(e.value), selected: selected.contains(e.key), onSelected: (_) => onTap(e.key), checkmarkColor: context.pal.ink),
       ]);
+}
+
+/// Pictures side by side, row by row, so that only the rows on screen are drawn.
+List<Widget> gridRows(BuildContext context, List<Widget> all) {
+  final w = min(560.0, MediaQuery.sizeOf(context).width) - 40, n = (w / (110 * MediaQuery.textScalerOf(context).scale(1))).floor().clamp(2, 5);
+  return [
+    for (var i = 0; i < all.length; i += n)
+      Padding(padding: const EdgeInsets.only(bottom: 10), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (var j = i; j < i + n; j++) ...[if (j > i) const SizedBox(width: 10), Expanded(child: j < all.length ? all[j] : const SizedBox.shrink())],
+      ])),
+  ];
 }
 
 /// The same on one line that slides, for long lists of choices.

@@ -195,7 +195,8 @@ String brief(AppState a, J x) => switch (x['k']) {
       'sticker' => 'GIF: ${x['x']}',
       'pic' => x['x'] == '📷' ? a.tr('📷 Photo', '📷 Photo') : '📷 ${x['x']}',
       'gift' => '🎁 ${x['x']}',
-      _ => x['x'],
+      'way' => wayLines(x).join('  '),
+      _ => (x['x'] as String).replaceAll('\n', '  '),
     };
 
 /// A new message comes in from its own side instead of just being there.
@@ -300,8 +301,14 @@ class _BubbleState extends State<Bubble> {
           if (i != null) ...[Icon(i, size: 17, color: haldi), const SizedBox(width: 6)],
           Flexible(child: Text(s, style: TextStyle(color: haldi, fontSize: 14, fontWeight: FontWeight.w600))),
         ]));
-    final body = Text(shut ? (a.sealed(x) ? a.tr('${shortDate(x['op'])} ko khulegi', 'Opens on ${shortDate(x['op'])}') : a.tr('Kholne ke liye dabao', 'Tap to open')) : x['hide'] == true ? a.tr('Aaj ke sawaal ka jawab diya. “Aaj” page par aap jawab doge to khulega.', 'Answered the question. It opens once you answer on the “Today” page.') : k == 'thanks' ? a.tr('Thank you, ${x['x']}', 'Thank you, ${x['x']}') : k == 'bring' && x['o'] is List ? headOf(x) : x['x'],
-        style: TextStyle(color: ink, fontSize: k == 'poem' ? 18 : 17, height: 1.4, fontFamily: k == 'poem' ? 'Baloo' : 'Mukta', fontVariations: k == 'poem' ? const [FontVariation('wght', 600)] : null));
+    final trip = k == 'way' && a.tripOf(mine)?['id'] == x['id'];
+    final body = k == 'poem' ? Verse(x['x'], style: TextStyle(color: ink, fontSize: 18, height: 1.4, fontFamily: 'Baloo', fontVariations: const [FontVariation('wght', 600)])) : k == 'way' ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final (i, l) in wayLines(x, bare: trip && x['eta'] != null).indexed) ...[
+              Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 5), child: Text(l, style: TextStyle(color: ink, fontSize: 17, height: 1.35))),
+              if (i == 0 && trip) Padding(padding: const EdgeInsets.only(top: 4, bottom: 4), child: SizedBox(width: 230, child: TripBar(x, ink: ink))),
+            ],
+          ]) : Text(shut ? (a.sealed(x) ? a.tr('${shortDate(x['op'])} ko khulegi', 'Opens on ${shortDate(x['op'])}') : a.tr('Kholne ke liye dabao', 'Tap to open')) : x['hide'] == true ? a.tr('Aaj ke sawaal ka jawab diya. “Aaj” page par aap jawab doge to khulega.', 'Answered the question. It opens once you answer on the “Today” page.') : k == 'thanks' ? a.tr('Thank you, ${x['x']}', 'Thank you, ${x['x']}') : k == 'bring' && x['o'] is List ? headOf(x) : x['x'],
+        style: TextStyle(color: ink, fontSize: 17, height: 1.4, fontFamily: 'Mukta'));
     final pics = [for (final i in x['i'] as List? ?? const []) ...a.content.wishes.where((w) => w.id == i)].take(3).toList();
     final at = DateTime.fromMillisecondsSinceEpoch(x['at']);
     final game = k == 'game' && x['g'] is Map ? x['g'] as Map : null, photo = k == 'pic' && x['p'] != null, big = k == 'note' && x['re'] == null ? emojiOnly(x['x']) : null;
@@ -316,7 +323,7 @@ class _BubbleState extends State<Bubble> {
       ],
     ]);
     final said = ownButtons.contains(k) ? null : replyText(a, x);
-    final list = k == 'bring' && x['o'] is List, trip = k == 'way' && a.tripOf(mine)?['id'] == x['id'];
+    final list = k == 'bring' && x['o'] is List;
     final light = Color.lerp(p.neel, a.wife ? p.her : p.him, .38)!;
     final pill = Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1), decoration: BoxDecoration(color: p.card.withValues(alpha: .88), borderRadius: BorderRadius.circular(10)), child: foot);
     final box = big != null
@@ -361,9 +368,8 @@ class _BubbleState extends State<Bubble> {
               if (!photo || x['x'] != '📷') Padding(padding: photo ? const EdgeInsets.fromLTRB(9, 7, 9, 0) : EdgeInsets.zero, child: body),
               if (game != null) _Picks(x, ink),
               if (list) BringList(x, ink: ink),
-              if (trip) Padding(padding: const EdgeInsets.only(top: 6), child: SizedBox(width: 230, child: TripBar(x, ink: ink))),
               if (k == 'choose') _Choose(x, ink),
-              if (k == 'round' || k == 'picks') _RoundLine(x, ink),
+              if (k == 'round') RoundCard(x, ink),
               if (x['by'] != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(x['by'], style: TextStyle(color: dim, fontSize: 14))),
               Align(alignment: Alignment.centerRight, widthFactor: 1, child: Padding(padding: photo ? const EdgeInsets.only(top: 4, left: 9, right: 9) : EdgeInsets.zero, child: foot)),
             ]),
@@ -381,8 +387,8 @@ class _BubbleState extends State<Bubble> {
               }
               switch (k) {
                 case 'thanks' || 'answer' || 'game' || 'choose': break;
-                case 'round': context.go(RoundPage(x['id'])).ignore();
-                case 'picks': if (a.loveOf(x['re']) != null) context.go(RoundPage(x['re'])).ignore();
+                case 'round': if ((x['q'] as List).length > 1) context.go(RoundPage(x['id'])).ignore();
+                case 'picks': break;
                 case 'pic' when photo: if (a.hasPic(x)) context.go(PhotoPage(x['id'])).ignore();
                 case 'gift': context.go(GiftPage(x)).ignore();
                 case 'mile': context.go(const StoryPage()).ignore();
@@ -392,7 +398,9 @@ class _BubbleState extends State<Bubble> {
             onLongPress: a.sealed(x) && !mine ? null : () => context.sheet(ActSheet(x)), child: box,
           )),
           if (!mine && answers != null && x['r'] == null && x['d'] >= a.today - 1)
-            Padding(padding: const EdgeInsets.only(top: 6), child: Wrap(spacing: 6, runSpacing: 6, children: [for (final e in say(a, answers).entries) ActionChip(label: Text(e.value), onPressed: () => _react(context, e.key))]))
+            Padding(padding: const EdgeInsets.only(top: 6), child: Wrap(spacing: 6, runSpacing: 6, children: [
+              if (asksToBring(x)) ActionChip(avatar: const Icon(Icons.shopping_bag_outlined, size: 18), label: Text(a.tr('Haan, ye le aana…', 'Yes, please bring…')), onPressed: () => context.go(const WishPage('bring'))),
+              for (final e in offers(a, x)!.entries) ActionChip(label: Text(e.value), onPressed: () => _react(context, e.key))]))
           else if (said != null)
             Padding(padding: const EdgeInsets.only(top: 3), child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(12)), child: Text(answers == null ? said : '${mine ? a.partner : a.tr('Aap', 'You')}: $said', style: const TextStyle(fontSize: 15)))),
         ]),
@@ -423,14 +431,10 @@ class _Picks extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 8),
       for (final (i, t) in [g['a'], g['b']].indexed)
-        Padding(padding: const EdgeInsets.only(bottom: 6), child: OutlinedButton(
-          style: OutlinedButton.styleFrom(minimumSize: const Size(190, 44), foregroundColor: ink, side: BorderSide(color: ink.withValues(alpha: .4)), backgroundColor: open && (me == i || them == i) || mine && me == i ? ink.withValues(alpha: .14) : null),
-          onPressed: mine || open ? null : () {
-            if (i == sender) burst(context, '🎉');
-            a.reactLove(x['id'], '$i').then((_) => a.auto ? a.syncNow() : context.mounted ? deliver(context) : null).ignore();
-          },
-          child: Text(['$t', if (me == i && (mine || open)) a.tr('aap', 'you'), if (open && them == i) a.partner].join('  ·  '), style: TextStyle(color: ink)),
-        )),
+        PickButton('$t', ink: ink, who: [if (me == i && (mine || open)) a.tr('aap', 'you'), if (open && them == i) a.partner], onTap: mine || open ? null : () {
+          if (i == sender) burst(context, '🎉');
+          a.reactLove(x['id'], '$i').then((_) => a.auto ? a.syncNow() : context.mounted ? deliver(context) : null).ignore();
+        }),
       if (open) Text(me == them ? a.tr('Dono ka ek hi jawab!', 'You both picked the same!') : a.tr('Alag alag, isi me maza hai.', 'Different picks. That is the fun of it.'), style: TextStyle(color: ink, fontWeight: FontWeight.w600))
       else if (mine) Text(a.tr('Unka jawab aane par dono khulenge', 'Both open once they answer'), style: TextStyle(color: ink.withValues(alpha: .75), fontSize: 14)),
     ]);
@@ -448,33 +452,12 @@ class _Choose extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       const SizedBox(height: 8),
       for (final (i, t) in (x['o'] as List).indexed)
-        Padding(padding: const EdgeInsets.only(bottom: 6), child: OutlinedButton(
-          style: OutlinedButton.styleFrom(minimumSize: const Size(190, 44), foregroundColor: ink, side: BorderSide(color: ink.withValues(alpha: .4)), backgroundColor: got == i ? ink.withValues(alpha: .16) : null),
-          onPressed: mine || got == i ? null : () {
-            burst(context, '😋');
-            a.reactLove(x['id'], '$i').then((_) => a.auto ? a.syncNow() : context.mounted ? deliver(context) : null).ignore();
-          },
-          child: Text(got == i ? '✓ $t' : '$t', style: TextStyle(color: ink, fontWeight: got == i ? FontWeight.w700 : null)),
-        )),
+        PickButton('$t', ink: ink, who: [if (got == i) mine ? a.partner : a.tr('aap', 'you')], onTap: mine || got == i ? null : () {
+          burst(context, '😋');
+          a.reactLove(x['id'], '$i').then((_) => a.auto ? a.syncNow() : context.mounted ? deliver(context) : null).ignore();
+        }),
       Text(got == null ? mine ? a.tr('${a.partner} ke chunne ka intezaar', 'Waiting for ${a.partner} to pick') : a.tr('Ek chuno', 'Pick one') : mine ? a.tr('${a.partner} ne chun liya', '${a.partner} has picked') : a.tr('Aapki pasand chali gayi', 'Your pick is sent'), style: TextStyle(color: ink.withValues(alpha: .75), fontSize: 14)),
     ]);
-  }
-}
-
-class _RoundLine extends StatelessWidget {
-  final J x;
-  final Color ink;
-  const _RoundLine(this.x, this.ink);
-  @override
-  Widget build(BuildContext context) {
-    final a = context.app, id = (x['k'] == 'round' ? x['id'] : x['re']) as String?;
-    if (id == null || a.loveOf(id) == null) return const SizedBox.shrink();
-    final mine = a.picksOf(id, true), theirs = a.picksOf(id, false), asked = a.loveOf(id)!['out'] == true;
-    final s = mine != null && theirs != null ? a.tr('Dono ke jawab dekho', 'See both answers') : theirs != null ? a.tr('Unke jawab dekho', 'See their answers') : mine != null ? a.tr('Aapne khel liya', 'You have played') : asked ? a.tr('Jawab ka intezaar hai', 'Waiting for the answers') : a.tr('Khelo', 'Play');
-    return Padding(padding: const EdgeInsets.only(top: 8, bottom: 2), child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: ink.withValues(alpha: .13), borderRadius: BorderRadius.circular(14)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [Flexible(child: Text(s, style: TextStyle(color: ink, fontWeight: FontWeight.w700))), const SizedBox(width: 6), Icon(Icons.arrow_forward, size: 17, color: ink)]),
-    ));
   }
 }
 
@@ -512,7 +495,7 @@ class MoreSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.app;
     final all = <(IconData, String, Widget)>[
-      (Icons.view_in_ar_outlined, a.tr('3D surprise', '3D surprise'), const GiftMaker()), (Icons.sports_esports_outlined, a.tr('Ye ya wo?', 'This or that?'), const GamePage()),
+      (Icons.redeem, a.tr('Surprise', 'Surprise'), const GiftMaker()), (Icons.sports_esports_outlined, a.tr('Ye ya wo?', 'This or that?'), const GamePage()),
       (Icons.gif_box_outlined, 'GIF', const StickerPage()), (Icons.restaurant, a.tr('Kya khayein?', 'What to eat?'), const WishPage('cook')),
       (Icons.shopping_bag_outlined, a.tr('Ye le aana', 'Please bring'), const WishPage('bring')), (Icons.directions_walk, a.tr('Ghar aa rahe hain', 'Coming home'), const WayPage()),
       (Icons.auto_stories_outlined, a.tr('Shayari', 'Shayari'), const ShayariPage()), (Icons.format_quote, a.tr('Bane banaye message', 'Ready lines'), const LovePage()),

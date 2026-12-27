@@ -13,8 +13,7 @@ class IdeasPage extends StatefulWidget {
 }
 
 class _IdeasPageState extends State<IdeasPage> {
-  String kind = 'date';
-  String? cost;
+  String kind = 'all', cost = 'all';
   final c = TextEditingController(), price = TextEditingController();
   @override
   void dispose() {
@@ -34,13 +33,13 @@ class _IdeasPageState extends State<IdeasPage> {
   @override
   Widget build(BuildContext context) {
     final a = context.app, gifts = a.list('gifts');
-    final ideas = a.content.ideas.where((i) => i.kind == kind && (cost == null || i.cost == cost)).toList();
+    final ideas = a.content.ideas.where((i) => (kind == 'all' || i.kind == kind) && (cost == 'all' || i.cost == cost)).toList();
     return SubPage(a.tr('Date aur gift planner', 'Date and gift planner'), [
-      Chips<String>(options: {'date': a.tr('Date', 'Date'), 'gift': a.tr('Gift', 'Gift')}, selected: {kind}, onTap: (k) => setState(() => kind = k)),
+      Chips<String>(options: {'all': a.tr('Sab', 'All'), 'date': a.tr('Date', 'Date'), 'gift': a.tr('Gift', 'Gift')}, selected: {kind}, onTap: (k) => setState(() => kind = k)),
       const SizedBox(height: 10),
-      Chips<String>(options: say(a, costs), selected: {?cost}, onTap: (k) => setState(() => cost = cost == k ? null : k)),
+      Chips<String>(options: {'all': a.tr('Koi bhi kharcha', 'Any cost'), ...say(a, costs)}, selected: {cost}, onTap: (k) => setState(() => cost = k)),
       const SizedBox(height: 14),
-      if (kind == 'gift') ...[
+      if (kind != 'date') ...[
         Heading(a.tr('Meri gift list', 'My gift list'), sub: a.tr('Surprise hai: partner ko kabhi nahi dikhti', 'It\'s a surprise: your partner never sees this')),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(flex: 3, child: TextField(controller: c, maxLength: 60, decoration: InputDecoration(counterText: '', labelText: a.tr('Kya', 'What')))),
@@ -63,7 +62,7 @@ class _IdeasPageState extends State<IdeasPage> {
       if (ideas.isEmpty) Text(a.tr('Is kharche me abhi koi idea nahi. Doosra chuno.', 'No ideas at this price yet. Try another.')),
       if (ideas.isNotEmpty) Rows([
         for (final i in ideas)
-          ListTile(title: Text(i.title.get(a.hindi)), subtitle: Text('${i.body.get(a.hindi)}\n${say(a, costs)[i.cost]}'), trailing: kind == 'date'
+          ListTile(title: Text(i.title.get(a.hindi)), subtitle: Text('${i.body.get(a.hindi)}\n${say(a, costs)[i.cost]}'), leading: Text(i.kind == 'date' ? '💑' : '🎁', style: const TextStyle(fontSize: 22)), trailing: i.kind == 'date'
               ? IconButton(tooltip: a.tr('Din chuno', 'Pick a day'), icon: const Icon(Icons.event_outlined), onPressed: () => _plan(i))
               : IconButton(tooltip: a.tr('List me daalo', 'Add to list'), icon: const Icon(Icons.playlist_add), onPressed: () => a.put({'gifts': [...gifts, {'id': hex(randomBytes(6)), 'x': i.title.get(a.hindi), 'got': false}]}))),
       ]),

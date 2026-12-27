@@ -290,3 +290,17 @@ test('a new release adds its lines and leaves the owner\u2019s work alone', asyn
     assert.equal((await d2.items.findOne({ _id: `love/${c.id}` })).status, 'draft');
   } finally { await d2.mongo.dropDatabase(); await d2.close(); }
 });
+test('many items from one sheet: checked first, saved after, only by editors', async () => {
+  const x = await fetch(`${base}/admin/api/bulk/love`, { headers: { cookie: editor } }), file = Buffer.from(await x.arrayBuffer());
+  assert.equal(x.status, 200); assert.equal(file.readUInt32BE(0), 0x504b0304);
+  const csv = Buffer.from('Message (Hindi),Message (Roman),Occasion\nतुम हो तो सब है,,Love\n,,Love\nआज जल्दी आना,Aaj jaldi aana,Nonsense\n').toString('base64');
+  await db.users.updateOne({ email: 'viewer@t' }, { $set: { active: 1, role: 'viewer', totp: null } });
+  assert.equal((await call('POST', '/admin/api/bulk/love/check', { cookie: await login('viewer'), body: { file: csv } })).s, 403);
+  assert.equal((await call('GET', '/admin/api/bulk/page', { cookie: editor })).s, 404);
+  const n = await db.items.countDocuments({ kind: 'love' }), c = await call('POST', '/admin/api/bulk/love/check', { cookie: editor, body: { file: csv } });
+  assert.deepEqual(c.j.rows.map((r) => r.state), ['ok', 'error', 'error']); assert.equal(c.j.rows[0].data, undefined);
+  assert.equal(await db.items.countDocuments({ kind: 'love' }), n, 'checking saves nothing');
+  const s = await call('POST', '/admin/api/bulk/love/save', { cookie: editor, body: { file: csv, status: 'live' } }); assert.deepEqual([s.s, s.j.count], [200, 1]);
+  const it = await db.items.findOne({ kind: 'love', id: c.j.rows[0].id }); assert.deepEqual([it.data.text.hi, it.data.text.hg, it.data.mood, it.status], ['तुम हो तो सब है', 'Tum ho to sab hai', 'pyar', 'live']);
+  assert.equal((await call('POST', '/admin/api/bulk/love/save', { cookie: editor, body: { file: csv, status: 'live' } })).s, 422, 'the same file twice adds nothing');
+});

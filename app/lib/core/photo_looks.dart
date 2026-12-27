@@ -21,7 +21,7 @@ Raster _film(Raster r, {double contrast = 1, double sat = 1, double bright = 0, 
     final l = g[i] / 255, a = 1 - _smooth(0, .55, l), b = _smooth(.45, 1, l), e = 1 - edge * _corner(x, y, w, h), s = soft == null ? 0.0 : soft[i] / 255 * spill;
     // Strong colours are left alone, pale ones gain more: skin stays skin.
     final lo = min(p[at], min(p[at + 1], p[at + 2])), hi = max(p[at], max(p[at + 1], p[at + 2])), k = grey ? 0.0 : sat > 1 ? 1 + (sat - 1) * (1 - (hi - lo) / 300) : sat;
-    final m = n == null ? 0.0 : n[i] * grain * (.35 + 2.6 * l * (1 - l));
+    final m = n == null ? 0.0 : n[i] * grain * .35 * (.35 + 2.6 * l * (1 - l));
     for (var c = 0; c < 3; c++) {
       final v = curve(g[i] + (p[at + c] - g[i]) * k) * 255 + dark[c] * a + light[c] * b, q = v < 0 ? 0.0 : v > 255 ? 255.0 : v;
       p[at + c] = _c((255 - (255 - q) * (1 - min(1.0, s * spillCol[c]))) * e + m);

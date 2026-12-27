@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show compute;
 import 'package:image/image.dart' as img;
+import 'movie.dart';
 
 part 'photo_fx.dart';
 part 'photo_looks.dart';
@@ -19,7 +20,8 @@ class Raster {
 /// Reads any picture the phone can, the right way up and no larger than
 /// [side]. Only the dots are kept: no place, no time, no camera name.
 Future<Raster> readPhoto(Uint8List file, int side) async {
-  final buffer = await ui.ImmutableBuffer.fromUint8List(file);
+  // One that moves is taken by its first frame.
+  final buffer = await ui.ImmutableBuffer.fromUint8List(Movie.read(file)?.frames.first ?? file);
   final codec = await ui.instantiateImageCodecWithSize(buffer, getTargetSize: (w, h) {
     final k = min(1.0, side / max(w, h));
     return ui.TargetImageSize(width: max(1, (w * k).round()), height: max(1, (h * k).round()));
@@ -44,25 +46,44 @@ Future<Raster> readPhoto(Uint8List file, int side) async {
 const looks = ['none', 'clear', 'soft', 'portrait', 'film', 'golden', 'cinema', 'rose', 'monsoon', 'moon', 'leak', 'instant', 'old', 'bw', 'noir', 'paint', 'water', 'sketch', 'charcoal', 'crayon', 'cartoon', 'glass', 'pop', 'neon', 'pixel'];
 const motions = ['none', 'depth', 'zoom', 'hearts', 'petals', 'leaves', 'bokeh', 'rays', 'candle', 'fireflies', 'rain', 'mist', 'snow', 'water', 'bubbles', 'sparkle', 'confetti', 'fireworks', 'beat', 'rainbow', 'film'];
 const frames = ['none', 'polaroid', 'hearts', 'roses', 'genda', 'velvet', 'wood', 'gold', 'gallery', 'scrap', 'torn', 'lights', 'neon', 'filmstrip', 'stamp'];
-const gifSteps = 18;
+const steps = 20;
 
 typedef Made = ({Uint8List data, String type, int w, int h, String thumb});
 
-/// The finished photo: JPEG, or GIF when it moves.
-Future<Made> makePhoto(Raster r, {String look = 'none', String motion = 'none', String frame = 'none'}) => compute(_make, (r, look, motion, frame));
+/// The finished photo: JPEG, or a [Movie] of [side] dots when it moves.
+Future<Made> makePhoto(Raster r, {String look = 'none', String motion = 'none', String frame = 'none', int side = 620}) => compute(_make, (r, look, motion, frame, side));
+
+/// For other apps, which only know GIF.
+Future<Uint8List> toGif(Uint8List movie) => compute(_toGif, movie);
+Uint8List _toGif(Uint8List b) {
+  final m = Movie.read(b)!;
+  return _gif([
+    for (final f in m.frames)
+      if (img.decodeJpg(f)!.convert(numChannels: 4) case final i) shrink(Raster(i.getBytes(order: img.ChannelOrder.rgba), i.width, i.height), 440),
+  ], m.waits);
+}
+
+/// The frames as one file, and never more than the server takes.
+Made _movie(List<Raster> f, List<int> waits, String thumb) {
+  for (var q = 86; ; q -= 8) {
+    final b = Movie([for (final r in f) _jpg(r, q)], waits).write();
+    if (b.length < 2600000 || q < 50) return (data: b, type: 'mov', w: f.first.w, h: f.first.h, thumb: thumb);
+  }
+}
+
 Future<Raster> lookOf(Raster r, String look, [String frame = 'none']) => compute(_look, (r, look, frame));
 
 /// Several photos that melt into one another.
 Future<Made> makeShow(List<Raster> all) => compute(_show, all);
 
 Raster _look((Raster, String, String) a) => framed(styled(a.$1, a.$2), a.$3);
-Made _make((Raster, String, String, String) a) {
+Made _make((Raster, String, String, String, int) a) {
   if (a.$3 == 'none') {
     final r = _look((a.$1, a.$2, a.$4));
     return (data: _jpg(r, 82), type: 'jpg', w: r.w, h: r.h, thumb: _thumb(r));
   }
-  final base = styled(shrink(a.$1, a.$4 == 'none' ? 360 : 330), a.$2), over = _Over(base.w, base.h, a.$4);
-  return _gif([for (var i = 0; i < gifSteps; i++) over.on(moved(base, a.$3, i / gifSteps))], 6, _thumb(over.on(base)));
+  final base = styled(shrink(a.$1, a.$4 == 'none' ? a.$5 : a.$5 * 11 ~/ 12), a.$2), over = _Over(base.w, base.h, a.$4);
+  return _movie([for (var i = 0; i < steps; i++) over.on(moved(base, a.$3, i / steps))], List.filled(steps, 6), _thumb(over.on(base)));
 }
 
 /// A frame that stays still while the photo inside it moves. Framing a black
@@ -88,18 +109,18 @@ class _Over {
 }
 
 Made _show(List<Raster> all) {
-  final w = 300, h = all.first.h >= all.first.w ? 375 : 240, p = [for (final r in all) _cover(r, w, h)];
+  final w = 600, h = all.first.h >= all.first.w ? 750 : 480, p = [for (final r in all) _cover(r, w, h)];
   final out = <Raster>[], wait = <int>[];
   for (var i = 0; i < p.length; i++) {
     out.add(p[i]);
     wait.add(110);
     final n = p[(i + 1) % p.length];
-    for (final k in [.33, .66]) {
+    for (final k in const [.12, .3, .5, .7, .88]) {
       out.add(Raster(Uint8List.fromList([for (var j = 0; j < p[i].px.length; j++) (p[i].px[j] * (1 - k) + n.px[j] * k).round()]), w, h));
-      wait.add(8);
+      wait.add(6);
     }
   }
-  return _gif(out, 0, _thumb(p.first), wait);
+  return _movie(out, wait, _thumb(p.first));
 }
 
 img.Image _img(Raster r) => img.Image.fromBytes(width: r.w, height: r.h, bytes: r.px.buffer, bytesOffset: r.px.offsetInBytes, numChannels: 4);
@@ -262,10 +283,10 @@ void _grade(Uint8List p, int at, {double sat = 1, double contrast = 1, double da
   }
 }
 
-const _bayer = [-4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2];
+const _bayer = [-2, 0, -2, 1, 1, -1, 2, -1, -2, 1, -2, 0, 2, -1, 1, -1];
 
 /// All frames share one set of 256 colours: smaller, and nothing flickers.
-Made _gif(List<Raster> f, int wait, String thumb, [List<int>? waits]) {
+Uint8List _gif(List<Raster> f, List<int> waits) {
   final count = Int32List(32768);
   for (final r in f) {
     for (var i = 0; i < r.px.length; i += 12) {
@@ -350,7 +371,7 @@ Made _gif(List<Raster> f, int wait, String thumb, [List<int>? waits]) {
       final d = _bayer[(i ~/ r.w & 3) << 2 | (i % r.w & 3)];
       idx[i] = index((_c(r.px[p] + d) >> 3) << 10 | (_c(r.px[p + 1] + d) >> 3) << 5 | _c(r.px[p + 2] + d) >> 3);
     }
-    g.addFrame(img.Image.fromBytes(width: r.w, height: r.h, bytes: idx.buffer, numChannels: 1, palette: pal, withPalette: true), duration: waits?[k] ?? wait);
+    g.addFrame(img.Image.fromBytes(width: r.w, height: r.h, bytes: idx.buffer, numChannels: 1, palette: pal, withPalette: true), duration: waits[k]);
   }
-  return (data: g.finish()!, type: 'gif', w: f.first.w, h: f.first.h, thumb: thumb);
+  return g.finish()!;
 }
