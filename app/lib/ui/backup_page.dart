@@ -9,6 +9,7 @@ import '../services/server.dart';
 import '../app_state.dart';
 import 'kit.dart';
 import 'premium_page.dart';
+import 'settings_page.dart' show badEmail;
 
 class BackupPage extends StatefulWidget {
   const BackupPage({super.key});
@@ -18,7 +19,7 @@ class BackupPage extends StatefulWidget {
 
 class _BackupPageState extends State<BackupPage> {
   final pw = TextEditingController(), pw2 = TextEditingController();
-  bool online = true;
+  bool local = false;
   @override
   void dispose() {
     pw.dispose();
@@ -33,10 +34,6 @@ class _BackupPageState extends State<BackupPage> {
     final code = await a.makeVault(pw.text);
     pw.clear();
     pw2.clear();
-    if (online && a.premium && a.server.on) {
-      await a.set('autoBackup', true);
-      await a.cloudBackup().catchError((_) {}); // tried again by itself
-    }
     if (mounted) await context.go(RecoveryPage(code));
   }
 
@@ -53,13 +50,30 @@ class _BackupPageState extends State<BackupPage> {
   Widget build(BuildContext context) {
     final a = context.app, cloud = a.map('cloud'), last = a.map('ui')['backup'] as int?;
     return SubPage(a.tr('Backup', 'Backup'), [
-      if (!a.hasVault) ...[
+      if (a.server.on) ...[
+        if (a.loginEmail.isNotEmpty)
+          Rows([
+            ListTile(leading: const Icon(Icons.verified_user_outlined), title: Text(a.loginEmail), subtitle: Text(a.tr('Naye phone par isi email aur password se login karo.', 'Log in with this email and your password on a new phone.'))),
+            ListTile(title: Text(a.tr('Email, password ya recovery code badlo', 'Change email, password or recovery code')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const MakeLoginPage())),
+          ])
+        else
+          Panel(color: context.pal.soft, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(a.tr('Email aur password se login banao', 'Make a login with email and password'), style: context.text.titleLarge),
+            const SizedBox(height: 6),
+            Text(a.tr('Phone kho jaye ya badle, to login karte hi chat aur photo wapas. Koi Backup ID yaad nahi rakhni.', 'If you lose or change your phone, log in and your chats and photos come back. No Backup ID to remember.')),
+            const SizedBox(height: 12),
+            Doing(a.tr('Login banao', 'Make a login'), () async => context.go(const MakeLoginPage()).ignore()),
+          ])),
+        const SizedBox(height: 14),
+      ],
+      if (!a.hasVault && a.server.on && !local)
+        Center(child: TextButton(onPressed: () => setState(() => local = true), child: Text(a.tr('Bina login, sirf phone par backup', 'Back up on this phone only, without a login'))))
+      else if (!a.hasVault) ...[
         Text(a.tr('Phone kho jaye to chat, photo aur baaki sab bhi chala jaata hai. Ek password banao, isse backup lock hoga.', 'If you lose your phone, your chats, photos and everything else go with it. Set a password and your backup will be locked with it.')),
         const SizedBox(height: 14),
         TextField(controller: pw, obscureText: true, decoration: InputDecoration(labelText: a.tr('Backup password', 'Backup password'))),
         const SizedBox(height: 10),
         TextField(controller: pw2, obscureText: true, decoration: InputDecoration(labelText: a.tr('Dobara likho', 'Type it again'))),
-        if (a.server.on && a.premium) SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(a.tr('Server par bhi roz backup (premium)', 'Also back up to the server every day (premium)')), subtitle: Text(a.tr('Lock ho kar jaata hai, hum nahi khol sakte', 'It goes locked, and we cannot open it')), value: online, onChanged: (v) => setState(() => online = v)),
         const SizedBox(height: 14),
         Doing(a.tr('Backup chalu karo', 'Turn on backup'), _create),
       ] else ...[
@@ -117,20 +131,21 @@ class _BackupPageState extends State<BackupPage> {
               trailing: IconButton(tooltip: a.tr('Abhi backup karo', 'Back up now'), icon: const Icon(Icons.sync), onPressed: () => _online(a.cloudBackup, a.tr('Cloud backup ho gaya.', 'Cloud backup done.'))),
             ),
             if (cloud.isNotEmpty) ...[
-              ListTile(title: Text(groupCode(cloud['id'])), subtitle: Text(a.tr('Backup ID. Naye phone par iski zaroorat hogi, likh lo.', 'Backup ID. You will need this on a new phone, so write it down.')), trailing: const Icon(Icons.copy), onTap: () => Clipboard.setData(ClipboardData(text: groupCode(cloud['id'])))),
+              if (a.loginEmail.isEmpty) ListTile(title: Text(groupCode(cloud['id'])), subtitle: Text(a.tr('Backup ID. Naye phone par iski zaroorat hogi, likh lo.', 'Backup ID. You will need this on a new phone, so write it down.')), trailing: const Icon(Icons.copy), onTap: () => Clipboard.setData(ClipboardData(text: groupCode(cloud['id'])))),
               ListTile(title: Text(a.tr('Cloud backup mitao', 'Delete cloud backup'), style: TextStyle(color: context.pal.bad)), onTap: () async {
-                if (await context.sure(a.tr('Cloud backup mita dein?', 'Delete the cloud backup?'), a.tr('Server se turant mit jayega. Phone ka data waisa hi rahega.', 'It is removed from the server right away. Data on this phone stays.'), a.tr('Mitao', 'Delete'), danger: true)) await _online(a.cloudDelete, a.tr('Mita diya.', 'Deleted.'));
+                if (await context.sure(a.tr('Cloud backup mita dein?', 'Delete the cloud backup?'), a.loginEmail.isEmpty ? a.tr('Server se turant mit jayega. Phone ka data waisa hi rahega.', 'It is removed from the server right away. Data on this phone stays.') : a.tr('Backup aur aapka login dono server se turant mit jayenge. Phone ka data waisa hi rahega.', 'The backup and your login are both removed from the server right away. Data on this phone stays.'), a.tr('Mitao', 'Delete'), danger: true)) await _online(a.cloudDelete, a.tr('Mita diya.', 'Deleted.'));
               }),
             ],
           ]),
         ],
-        Center(child: TextButton(onPressed: () async {
+        if (a.loginEmail.isEmpty) Center(child: TextButton(onPressed: () async {
           if (!await context.sure(a.tr('Naya password banayein?', 'Set a new password?'), a.tr('Purani backup files purane password se hi khulengi.', 'Older backup files will still need the old password.'), a.tr('Haan', 'Yes'))) return;
           await a.put({'vault': null});
+          if (mounted) setState(() => local = true);
         }, child: Text(a.tr('Password ya recovery code badlo', 'Change password or recovery code')))),
       ],
       const SizedBox(height: 10),
-      Doing(a.tr('Backup wapas lao', 'Restore a backup'), quiet: true, () async => context.go(const RestorePage()).ignore()),
+      Doing(a.server.on ? a.tr('Login karke wapas lao', 'Log in and restore') : a.tr('Backup wapas lao', 'Restore a backup'), quiet: true, () async => context.go(a.server.on ? const LoginPage() : const RestorePage()).ignore()),
     ]);
   }
 }
@@ -158,6 +173,122 @@ Future<void> folderBackup(AppState a, {bool force = false}) async {
   }
 }
 
+/// Email and password, the same for a first login and for a change.
+class MakeLoginPage extends StatefulWidget {
+  const MakeLoginPage({super.key});
+  @override
+  State<MakeLoginPage> createState() => _MakeLoginPageState();
+}
+
+class _MakeLoginPageState extends State<MakeLoginPage> {
+  late final mail = TextEditingController(text: context.appNow.loginEmail.isNotEmpty ? context.appNow.loginEmail : context.appNow.email);
+  final pw = TextEditingController(), pw2 = TextEditingController();
+  late bool help = context.appNow.loginEmail.isEmpty || context.appNow.email.isNotEmpty;
+  @override
+  void dispose() {
+    mail.dispose();
+    pw.dispose();
+    pw2.dispose();
+    super.dispose();
+  }
+
+  Future<void> _make() async {
+    final a = context.appNow, m = mail.text.trim();
+    if (!AppState.goodEmail(m)) return context.say(badEmail(a));
+    if (pw.text.length < 8) return context.say(a.tr('Password kam se kam 8 akshar ka rakho.', 'Use at least 8 characters.'));
+    if (pw.text != pw2.text) return context.say(a.tr('Dono password alag hain.', 'The two passwords don\'t match.'));
+    if (!a.premium) return context.go(const PremiumPage()).ignore();
+    try {
+      final code = await a.makeLogin(m, pw.text);
+      if (help && a.email != m) await a.setEmail(m, later: true).then((_) => a.greet());
+      if (!mounted) return;
+      await Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => RecoveryPage(code)));
+    } on ServerError catch (e) {
+      if (mounted) context.say(e.status == 409 ? a.tr('Is email se login pehle se hai. Usi se login karo, ya doosra email do.', 'This email already has a login. Log in with it, or use another email.') : serverError(context, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, change = a.loginEmail.isNotEmpty;
+    return SubPage(change ? a.tr('Login badlo', 'Change login') : a.tr('Login banao', 'Make a login'), [
+      Text(change
+          ? a.tr('Naya password daalo. Naya recovery code bhi milega, purana band ho jayega.', 'Enter a new password. You also get a new recovery code, and the old one stops working.')
+          : a.tr('Chat aur photo phone par hi lock hokar roz server par save honge. Password hum tak nahi aata, isliye hum unhe khol nahi sakte.', 'Your chats and photos are saved to the server every day, locked on your phone first. We never receive your password, so we cannot open them.')),
+      const SizedBox(height: 16),
+      AutofillGroup(child: Column(children: [
+        TextField(controller: mail, keyboardType: TextInputType.emailAddress, autocorrect: false, autofillHints: const [AutofillHints.email], decoration: InputDecoration(labelText: a.tr('Email', 'Email'))),
+        const SizedBox(height: 10),
+        TextField(controller: pw, obscureText: true, autofillHints: const [AutofillHints.newPassword], decoration: InputDecoration(labelText: a.tr('Password (8 ya zyada akshar)', 'Password (8 or more characters)'))),
+        const SizedBox(height: 10),
+        TextField(controller: pw2, obscureText: true, decoration: InputDecoration(labelText: a.tr('Dobara likho', 'Type it again'))),
+      ])),
+      CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: help, onChanged: (v) => setState(() => help = v!), title: Text(a.tr('Dikkat aane par team meri madad kar sake', 'Let the team help me if something goes wrong')), subtitle: Text(a.tr('Unhe email, app version, phone ka model aur aakhri baar kab khola dikhega. Chat ya photo kabhi nahi.', 'They see your email, app version, phone model and when you last opened the app. Never chats or photos.'))),
+      const SizedBox(height: 14),
+      Doing(change ? a.tr('Badlo', 'Change') : a.tr('Login banao', 'Make a login'), _make),
+      const SizedBox(height: 10),
+      Text(a.tr('Aapka partner apna alag login banayega.', 'Your partner makes their own login.'), style: context.text.bodySmall),
+    ]);
+  }
+}
+
+class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+  @override
+  State<LoginPage> createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
+  final mail = TextEditingController(), secret = TextEditingController();
+  @override
+  void dispose() {
+    mail.dispose();
+    secret.dispose();
+    super.dispose();
+  }
+
+  Future<void> _login() async {
+    final a = context.appNow, m = mail.text.trim();
+    if (secret.text.isEmpty) return context.say(a.tr('Password ya recovery code daalo.', 'Enter your password or recovery code.'));
+    if (m.isEmpty ? cleanCode(secret.text).length != 20 : !AppState.goodEmail(m)) return context.say(badEmail(a));
+    if (a.onboarded && !await _replace(context)) return;
+    try {
+      await a.login(m, secret.text);
+      if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
+    } on WrongPassword {
+      if (mounted) context.say(a.tr('Email, password ya recovery code galat hai.', 'Wrong email, password or recovery code.'));
+    } on ServerError catch (e) {
+      if (mounted) context.say(e.status == 404 ? a.tr('Login sahi hai, par server par backup nahi mila.', 'The login is right, but there is no backup on the server.') : serverError(context, e));
+    } catch (_) {
+      if (mounted) context.say(a.tr('Backup khul nahi paaya. Dobara koshish karo.', 'The backup could not be opened. Please try again.'));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app;
+    return SubPage(a.tr('Login karo', 'Log in'), [
+      Text(a.tr('Login karte hi chat, photo aur baaki sab wapas aa jayega.', 'Log in and your chats, photos and everything else come back.')),
+      const SizedBox(height: 16),
+      AutofillGroup(child: Column(children: [
+        TextField(controller: mail, keyboardType: TextInputType.emailAddress, autocorrect: false, autofillHints: const [AutofillHints.email], decoration: InputDecoration(labelText: a.tr('Email', 'Email'))),
+        const SizedBox(height: 10),
+        TextField(controller: secret, obscureText: true, autofillHints: const [AutofillHints.password], decoration: InputDecoration(labelText: a.tr('Password ya recovery code', 'Password or recovery code'))),
+      ])),
+      const SizedBox(height: 16),
+      Doing(a.tr('Login karo', 'Log in'), _login),
+      const SizedBox(height: 14),
+      Text(a.tr('Password bhool gaye? Uski jagah recovery code daalo. Tab email ki bhi zaroorat nahi.', 'Forgot your password? Enter your recovery code instead. Then you do not need the email either.'), style: context.text.bodySmall),
+      Center(child: TextButton(onPressed: () => context.go(const RestorePage()), child: Text(a.tr('Mere paas backup file ya Backup ID hai', 'I have a backup file or Backup ID')))),
+    ]);
+  }
+}
+
+Future<bool> _replace(BuildContext context) {
+  final a = context.appNow;
+  return context.sure(a.tr('Is phone ka data badal dein?', 'Replace the data on this phone?'), a.tr('Abhi is phone par jo hai wo hat kar backup wala aa jayega.', 'What is on this phone now will be replaced by the backup.'), a.tr('Badlo', 'Replace'), danger: true);
+}
+
 class RecoveryPage extends StatefulWidget {
   final String code;
   const RecoveryPage(this.code, {super.key});
@@ -177,7 +308,7 @@ class _RecoveryPageState extends State<RecoveryPage> {
         const SizedBox(height: 16),
         Panel(color: context.pal.soft, child: SelectableText(groupCode(widget.code), textAlign: TextAlign.center, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 1.5))),
         Text(a.tr('Password bhool gaye to isi code se backup khulega. Dono kho gaye to backup koi nahi khol sakta, hum bhi nahi.', 'If you forget your password, this code opens the backup. If you lose both, nobody can open it, not even us.')),
-        if (a.map('cloud')['id'] != null) ...[
+        if (a.loginEmail.isEmpty && a.map('cloud')['id'] != null) ...[
           const SizedBox(height: 14),
           Text(a.tr('Naye phone par server se wapas laane ke liye ye Backup ID bhi likho:', 'To restore from the server on a new phone, also write down this Backup ID:')),
           SelectableText(groupCode(a.map('cloud')['id']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
@@ -214,7 +345,7 @@ class _RestorePageState extends State<RestorePage> {
         return;
       }
       if (!mounted) return;
-      if (a.onboarded && !await context.sure(a.tr('Is phone ka data badal dein?', 'Replace the data on this phone?'), a.tr('Abhi is phone par jo hai wo hat kar backup wala aa jayega.', 'What is on this phone now will be replaced by the backup.'), a.tr('Badlo', 'Replace'), danger: true)) return;
+      if (a.onboarded && !await _replace(context)) return;
       cloud ? await a.restoreCloud(cleanCode(id.text), secret.text) : await a.readBackup(f!, secret.text);
       if (mounted) Navigator.of(context).popUntil((r) => r.isFirst);
     } on ServerError catch (e) {

@@ -34,11 +34,27 @@ class FakeRelay {
   final quiet = <bool>[];
   Future<void> Function()? onPush;
   bool down = false, full = false;
+  final logins = <String, Map>{};
   final files = <String, List<int>>{};
   int puts = 0;
   late final client = MockClient((r) async {
     final s = r.url.pathSegments;
     if (down) throw http.ClientException('no internet');
+    if (s[2] == 'account') {
+      final w = r.headers['x-write-token'], b = r.body.isEmpty ? const {} : jsonDecode(r.body) as Map;
+      http.Response say(int c, [Object x = const {}]) => http.Response(jsonEncode(x), c);
+      if (s.length > 3) {
+        final a = logins.values.where((x) => s.last == 'salt' || b['code'] == null ? x['email'] == b['email'] && (s.last == 'salt' || x['pass'] == b['pass']) : x['code'] == b['code']).firstOrNull;
+        return s.last == 'salt' ? say(200, {'salt': a?['h']['salt'] ?? 'AAAAAAAAAAAAAAAAAAAAAA'}) : a == null ? say(401) : say(200, {'email': a['email'], 'h': a['h'], 'box': a['box']});
+      }
+      if (r.method == 'PUT') {
+        if (logins.entries.any((e) => e.key != w && e.value['email'] == b['email'])) return say(409);
+        logins[w!] = b;
+      }
+      if (r.method == 'GET' && !logins.containsKey(w)) return say(404);
+      if (r.method == 'DELETE') logins.remove(w);
+      return say(200);
+    }
     if (s[2] == 'blob' || s[2] == 'backup') {
       final k = s.skip(2).join('/');
       if (r.method == 'PUT') {
@@ -777,6 +793,69 @@ void main() {
       final m = await person('wife', 'Aur');
       await m.readBackup(path, 'meri chai 123');
       expect([m.allLove.length, m.album.length], [202, 1]);
+      await dir.delete(recursive: true);
+    });
+
+    test('login: email and password, or the recovery code alone, bring all back', () async {
+      await fill();
+      await w.cloudBackup(); // as before there were logins: only a backup ID
+      final sent = relay.puts;
+      final code = await w.makeLogin(' Priya@Example.in ', 'nayi chai 456');
+      expect(relay.puts - sent, 1, reason: 'the photos are there already');
+      final kept = '${relay.logins}';
+      for (final s in ['nayi chai', code, groupCode(code), w.map('cloud')['id'], w.map('cloud')['w']]) {
+        expect(kept, isNot(contains(s)), reason: 'the server never gets it');
+      }
+      for (final (mail, secret) in [('PRIYA@example.in', 'nayi chai 456'), ('', groupCode(code)), ('priya@example.in', code)]) {
+        final n = await person('wife', 'Naya', relay: relay);
+        await n.login(mail, secret);
+        await n.fetchPics();
+        expect([n.name, n.allLove.length, n.album.length, n.loginEmail], ['Priya', 202, 2, 'priya@example.in']);
+        expect(await n.pic(n.album.first), isNotNull);
+        await n.cloudBackup();
+      }
+      final n = await person('wife', 'Naya', relay: relay);
+      for (final (mail, secret) in [('priya@example.in', 'meri chai 123'), ('x@example.in', 'nayi chai 456'), ('', 'nayi chai 456')]) {
+        await expectLater(n.login(mail, secret), throwsA(isA<WrongPassword>()));
+      }
+      await expectLater(n.makeLogin('priya@example.in', 'kuch aur 789'), throwsA(isA<ServerError>().having((e) => e.status, 'status', 409)));
+      expect([n.name, n.loginEmail, n.hasVault], ['Naya', '', false], reason: 'a refused login changes nothing');
+
+      // A new password while the backup itself does not get through.
+      relay.full = true;
+      final code2 = await w.makeLogin('priya@example.in', 'teesri chai 7');
+      relay.full = false;
+      await expectLater(n.login('priya@example.in', 'nayi chai 456'), throwsA(isA<WrongPassword>()));
+      await expectLater(n.login('', code), throwsA(isA<WrongPassword>()));
+      relay.down = true;
+      await expectLater(n.login('', code2), throwsA(isA<ServerError>()));
+      expect(n.name, 'Naya');
+      relay.down = false;
+      await n.login('priya@example.in', 'teesri chai 7');
+      expect(n.allLove.length, 202);
+
+      // Removed in the admin panel: the app says so instead of pretending.
+      relay.logins.clear();
+      await w.cloudBackup();
+      expect([w.loginEmail, w.hasVault], ['', true]);
+      await w.makeLogin('priya@example.in', 'chauthi chai 8');
+      await w.cloudDelete();
+      expect([relay.logins, w.loginEmail, w.map('cloud')], [{}, '', {}]);
+    }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('a copy taken off the server opens whole, or changes nothing', () async {
+      await fill();
+      await w.cloudBackup();
+      final dir = await Directory.systemTemp.createTemp('hd'), path = '${dir.path}/user1.backup';
+      await File(path).writeAsBytes(relay.files['backup/${w.map('cloud')['id']}']!);
+      final n = await person('wife', 'Naya', relay: relay);
+      relay.down = true;
+      await expectLater(n.readBackup(path, 'meri chai 123'), throwsA(isA<ServerError>()));
+      expect(n.name, 'Naya');
+      relay.down = false;
+      await n.readBackup(path, 'meri chai 123');
+      await n.fetchPics();
+      expect([n.name, n.allLove.length, n.album.length], ['Priya', 202, 2]);
       await dir.delete(recursive: true);
     });
 

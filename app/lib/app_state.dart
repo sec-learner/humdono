@@ -1245,7 +1245,8 @@ class AppState extends ChangeNotifier {
       Future<Uint8List> block() async => take(ByteData.sublistView(await take(4)).getUint32(0));
       if (size < 8 || utf8.decode(await take(8), allowMalformed: true) != _magic) {
         await f.setPosition(0);
-        return await restore(await take(size), secret);
+        await restore(await take(size), secret);
+        return fetchPics().ignore(); // a copy from the server has its photos there
       }
       await restore(await block(), secret);
       final key = Vault.fromJson(map('vault')).key;
@@ -1273,20 +1274,87 @@ class AppState extends ChangeNotifier {
     if (setting('autoBackup', false) && hasVault && premium && (now - at).abs() > 6 * 3600000) cloudBackup().catchError((_) {}).ignore();
   }
 
+  /// Where this phone's backup lives on the server.
+  Future<J> _place() async {
+    if (map('cloud').isEmpty) await _quiet({'cloud': {'id': randomCode(16), 'w': hex(randomBytes(32))}});
+    return map('cloud');
+  }
+
+  // ---------- login: an email and a password instead of a backup ID ----------
+  String get loginEmail => map('account')['email'] ?? '';
+  static Future<String> _loginWrite(String w) async => hex(await hkdf(utf8.encode(w), 'account'));
+
+  /// Makes the login, or changes its email or password. Returns the new
+  /// recovery code. The key stays the same, so nothing has to go up again.
+  Future<String> makeLogin(String email, String password) async {
+    final c = await _place();
+    final (v, code) = await Vault.create(password, key: hasVault ? Vault.fromJson(map('vault')).key : null);
+    await server.putLogin(await _loginWrite(c['w']), {
+      'email': email.trim().toLowerCase(), 'h': v.header,
+      'pass': await Vault.passProof(password, v.header['salt']), 'code': await Vault.codeProof(code),
+      'box': b64u(await seal(v.key, utf8.encode(jsonEncode({'id': c['id'], 'w': c['w']})), 'account')),
+    });
+    await put({'vault': v.toJson(), 'account': {'email': email.trim().toLowerCase()}, 'settings': {...map('settings'), 'autoBackup': true}});
+    await cloudBackup().catchError((_) {}); // tried again by itself
+    return code;
+  }
+
+  /// [secret] is the password, or the recovery code, which needs no email.
+  Future<void> login(String email, String secret) async {
+    email = email.trim().toLowerCase();
+    J? r;
+    if (cleanCode(secret).length == 20) {
+      try {
+        r = await server.login({'code': await Vault.codeProof(secret)});
+      } on ServerError catch (e) {
+        if (e.status != 401) rethrow;
+      }
+    }
+    if (r == null) {
+      if (email.isEmpty) throw WrongPassword();
+      try {
+        r = await server.login({'email': email, 'pass': await Vault.passProof(secret, await server.loginSalt(email))});
+      } on ServerError catch (e) {
+        throw e.status == 401 ? WrongPassword() : e;
+      }
+    }
+    final key = await Vault.open(r['h'], secret);
+    final J place = jsonDecode(utf8.decode(await unseal(key, unb64u(r['box']), 'account')));
+    final docs = await _whole(await Vault.unpack(await server.getBackup(place['id']), '', key: key));
+    // The password may be newer than the backup itself.
+    await _restored({...docs, 'vault': Vault(key, r['h']).toJson(), 'account': {'email': r['email']}, 'cloud': {...?(docs['cloud'] as Map?), ...place}});
+    fetchPics().ignore();
+  }
+
+  /// A copy from the server names its older messages; they lie beside it.
+  Future<J> _whole(J docs) async {
+    final parts = docs['parts'] as Map? ?? const {};
+    if (parts.isEmpty) return docs;
+    final key = Vault.fromJson((docs['vault'] as Map).cast<String, dynamic>()).key, id = (docs['cloud'] as Map)['id'] as String;
+    final older = <String, dynamic>{};
+    for (final e in parts.entries) {
+      older[e.key] = jsonDecode(utf8.decode(await unsealFar(key, await server.getPart(id, e.value), 'part')));
+    }
+    return {...docs, ...older}..remove('parts');
+  }
+
   Future<void>? _backing;
   Future<void> cloudBackup() => _backing ??= _cloudBackup().whenComplete(() => _backing = null);
 
   /// The words go up whole. Photos and older messages go up once each.
   Future<void> _cloudBackup() async {
-    var c = map('cloud');
-    if (c.isEmpty) {
-      c = {'id': randomCode(16), 'w': hex(randomBytes(32))};
-      await _quiet({'cloud': c});
-    }
+    final c = await _place();
     final String id = c['id'], w = c['w'];
     final vault = Vault.fromJson(map('vault'));
     String? problem;
     try {
+      if (loginEmail.isNotEmpty) {
+        try {
+          await server.seenLogin(await _loginWrite(w));
+        } on ServerError catch (e) {
+          if (e.status == 404) await put({'account': null, 'ui': {...map('ui')}..['askLogin'] = null}); // Today asks for a new one
+        }
+      }
       if (c['at'] == null) await server.putBackup(id, w, await vault.pack({..._backupDocs()}..removeWhere((k, _) => k.startsWith('love:'))));
       Set<String>? there;
       try {
@@ -1334,23 +1402,24 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> restoreCloud(String id, String secret) async {
-    final main = await server.getBackup(id), docs = await Vault.unpack(main, secret);
-    final key = Vault.fromJson((docs['vault'] as Map).cast<String, dynamic>()).key;
-    final older = <String, dynamic>{};
-    for (final e in (docs['parts'] as Map? ?? const {}).entries) {
-      older[e.key] = jsonDecode(utf8.decode(await unsealFar(key, await server.getPart(id, e.value), 'part')));
-    }
-    await _restored({...docs, ...older}..remove('parts'));
+    await _restored(await _whole(await Vault.unpack(await server.getBackup(id), secret)));
     fetchPics().ignore();
   }
 
   Future<void> cloudDelete() async {
     final c = map('cloud');
     await server.deleteBackup(c['id'], c['w']);
-    await put({'cloud': null, 'settings': {...map('settings'), 'autoBackup': false}});
+    try {
+      await server.dropLogin(await _loginWrite(c['w']));
+    } on ServerError catch (e) {
+      if (e.status != 404) rethrow; // an older server has no logins
+    }
+    await put({'cloud': null, 'account': null, 'settings': {...map('settings'), 'autoBackup': false}});
   }
 
-  Future<void> restore(List<int> file, String secret) async => _restored(await Vault.unpack(file, secret));
+  Future<void> restore(List<int> file, String secret) async {
+    await _restored(await _whole(await Vault.unpack(file, secret)));
+  }
 
   Future<void> _restored(J docs) async {
     if (docs['profile'] is! Map) throw const FormatException('not a backup');

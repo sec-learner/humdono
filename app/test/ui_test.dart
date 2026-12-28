@@ -79,7 +79,7 @@ void main() {
   testWidgets('onboarding: a woman gets the cycle tab', (t) async {
     final a = await make();
     await show(t, a, Builder(builder: (c) => c.app.onboarded ? const Home() : const Onboarding()));
-    await t.tap(find.text('Shuru karo'));
+    await t.tap(find.text('Naya hoon, shuru karo'));
     await t.pumpAndSettle();
     await t.tap(find.text('Mahila'));
     await t.tap(find.text('Shaadi-shuda'));
@@ -176,7 +176,7 @@ void main() {
     })), now: () => DateTime(2026, 6, 10, 10));
     await a.load(seed);
     await show(t, a, const Onboarding(), size: const Size(390, 1100));
-    await t.tap(find.text('Start'));
+    await t.tap(find.text('I\'m new, start'));
     await t.pumpAndSettle();
     for (final x in ['Man', 'Married', 'I am 18 or older']) {
       await t.tap(find.text(x));
@@ -210,6 +210,56 @@ void main() {
     await real();
     expect(calls.any((c) => c.startsWith('DELETE person')), true);
     expect(a.email, '');
+    await done(t, a);
+  });
+
+  testWidgets('login: offered at the start and on Today, checked before it is sent', (t) async {
+    final calls = <String>[];
+    final a = AppState(store: MemoryStore(), notify: Notify(), server: Server('http://x', client: MockClient((r) async {
+      calls.add(r.url.path);
+      return http.Response('{}', 200);
+    })), now: () => DateTime(2026, 6, 10, 10));
+    await a.load(seed);
+    await show(t, a, const Onboarding(), size: const Size(390, 1100));
+    await t.tap(find.text('I have a login'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('Enter your password or recovery code.'), findsOneWidget);
+    await t.enterText(find.byType(TextField).last, 'meri chai 123');
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('That email does not look right. Please check it.'), findsOneWidget, reason: 'only a recovery code goes without an email');
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    expect(calls.where((c) => c.contains('account')), isEmpty);
+
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await a.put({'profile': {'name': 'Rahul', 'mode': 'husband', 'partner': 'Priya', 'married': true, 'gender': 'm'}});
+    await show(t, a, const Scaffold(body: TodayTab()), size: const Size(390, 3000));
+    await t.tap(find.text('Make a login'));
+    await t.pumpAndSettle();
+    expect(find.byType(MakeLoginPage), findsOneWidget);
+    await t.enterText(find.byType(TextField).at(0), 'rahul@example.in');
+    await t.enterText(find.byType(TextField).at(1), 'meri chai 123');
+    await t.enterText(find.byType(TextField).at(2), 'meri chai 124');
+    await t.tap(find.widgetWithText(FilledButton, 'Make a login'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text("The two passwords don't match."), findsOneWidget);
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    await t.pageBack();
+    await t.pumpAndSettle();
+    await t.tap(find.text('Not now'));
+    await t.pumpAndSettle();
+    expect(find.text('Make a login'), findsNothing);
+    expect(calls.where((c) => c.contains('account')), isEmpty);
     await done(t, a);
   });
 
@@ -545,7 +595,7 @@ void main() {
         final size = scale > 1 ? const Size(320, 640) : const Size(390, 800);
         final screens = <Widget>[
           const Home(), const DayPage().scaffold, const RemindersPage().scaffold, const UsPage().scaffold, const ReminderEditor(), const PartnerWorkPage(), const LikesPage(),
-          const SharePage(), const PairPage(), const PremiumPage(), const BackupPage(), const RestorePage(), const RecoveryPage('ABCDEFGHJKLMNPQRSTUV'), const SettingsPage(), const ReportPage(),
+          const SharePage(), const PairPage(), const PremiumPage(), const BackupPage(), const RestorePage(), const MakeLoginPage(), const LoginPage(), const RecoveryPage('ABCDEFGHJKLMNPQRSTUV'), const SettingsPage(), const ReportPage(),
           const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const EmailSheet().scaffold, const FeedbackSheet().scaffold, const Onboarding(),
           const IdeasPage(), const MonthPage(), const BreathPage(), const InfoPage(), const AnswersPage(), const CalendarPage(), const InsightsPage(), DaySheet(d - 26).scaffold,
           const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const ChatPage(), const JoinedPage(), const MoreSheet().scaffold, const ActSheet({'id': 'l1', 'k': 'note', 'x': 'x', 'out': false}).scaffold, const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,

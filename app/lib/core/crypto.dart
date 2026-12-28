@@ -94,8 +94,10 @@ class Vault {
   final List<int> key;
   final Map<String, dynamic> header;
   Vault(this.key, this.header);
-  static Future<(Vault, String)> create(String password) async {
-    final key = randomBytes(32), salt = randomBytes(16), code = randomCode(20);
+  /// With [key] an existing one gets a new password and a new code.
+  static Future<(Vault, String)> create(String password, {List<int>? key}) async {
+    key ??= randomBytes(32);
+    final salt = randomBytes(16), code = randomCode(20);
     final header = {
       'v': 1, 'salt': b64u(salt),
       'pw': b64u(await seal(await compute(_argon, (password, salt)), key, 'pw')),
@@ -115,8 +117,8 @@ class Vault {
   /// nothing, and changes when the content does.
   static Future<String> partName(List<int> key, String what) async => hex(await hkdf(key, 'part $what')).substring(0, 32);
 
-  /// [secret] may be the password or the recovery code.
-  static Future<Map<String, dynamic>> unpack(List<int> file, String secret) async {
+  /// [secret] may be the password or the recovery code. A known [key] needs neither.
+  static Future<Map<String, dynamic>> unpack(List<int> file, String secret, {List<int>? key}) async {
     final Map j;
     try {
       j = jsonDecode(utf8.decode(file));
@@ -124,23 +126,29 @@ class Vault {
     } catch (_) {
       throw const FormatException('not a backup');
     }
-    List<int>? key;
+    final text = await unsealFar(key ?? await open(j['h'], secret), unb64u(j['d']), 'backup');
+    return jsonDecode(utf8.decode(j['z'] == 1 ? gzip.decode(text) : text));
+  }
+
+  /// The key itself, out of a [header].
+  static Future<List<int>> open(Map h, String secret) async {
     final code = cleanCode(secret);
     if (code.length == 20) {
       try {
-        key = await unseal(await hkdf(utf8.encode(code), 'recovery'), unb64u(j['h']['rc']), 'rc');
+        return await unseal(await hkdf(utf8.encode(code), 'recovery'), unb64u(h['rc']), 'rc');
       } on SecretBoxAuthenticationError catch (_) {}
     }
-    if (key == null) {
-      try {
-        key = await unseal(await compute(_argon, (secret, unb64u(j['h']['salt']) as List<int>)), unb64u(j['h']['pw']), 'pw');
-      } on SecretBoxAuthenticationError catch (_) {
-        throw WrongPassword();
-      }
+    try {
+      return await unseal(await compute(_argon, (secret, unb64u(h['salt']) as List<int>)), unb64u(h['pw']), 'pw');
+    } on SecretBoxAuthenticationError catch (_) {
+      throw WrongPassword();
     }
-    final text = await unsealFar(key, unb64u(j['d']), 'backup');
-    return jsonDecode(utf8.decode(j['z'] == 1 ? gzip.decode(text) : text));
   }
+
+  /// What the server may see to let somebody in. It is made from the password
+  /// or the code by a one-way step, so it does not open anything.
+  static Future<String> passProof(String password, String salt) async => hex(await hkdf(await compute(_argon, (password, unb64u(salt) as List<int>)), 'login'));
+  static Future<String> codeProof(String code) async => hex(await hkdf(utf8.encode(cleanCode(code)), 'login code'));
 }
 
 Future<String> hashPin(String pin, String salt) async =>

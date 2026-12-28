@@ -242,6 +242,16 @@ class TodayTab extends StatelessWidget {
         const SizedBox(height: 8),
         Text(a.connected ? a.tr('Is hafte: baayen aap, daayen ${a.partner}', 'This week: you on the left, ${a.partner} on the right') : a.tr('Is hafte aapne ${a.weekCount} kaam kiye', 'Things you did this week: ${a.weekCount}'), style: context.text.bodySmall),
       ])),
+      if (a.server.on && a.premium && a.loginEmail.isEmpty && a.map('ui')['askLogin'] != 'no')
+        Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(a.tr('Phone kho jaye to bhi sab bacha rahe', 'Keep everything, even if you lose this phone'), style: context.text.titleMedium),
+          const SizedBox(height: 4),
+          Text(a.tr('Email aur password se login bana lo. Naye phone par login karte hi chat aur photo wapas.', 'Make a login with email and password. On a new phone, log in and your chats and photos come back.')),
+          Wrap(spacing: 8, children: [
+            TextButton(onPressed: () => context.go(const MakeLoginPage()), child: Text(a.tr('Login banao', 'Make a login'))),
+            TextButton(onPressed: () => a.put({'ui': {...a.map('ui'), 'askLogin': 'no'}}), child: Text(a.tr('Abhi nahi', 'Not now'))),
+          ]),
+        ])),
       if (a.updateWaiting && !a.auto && a.sharesAnything) const SendUpdate(),
       const MedsToday(),
       const QuestionCard(),

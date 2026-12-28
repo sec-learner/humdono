@@ -330,3 +330,22 @@ test('users who gave their email: found, helped, blocked and forgotten', async (
   assert.equal((await db.feedback.findOne({ text: 'named one' })).person, undefined); assert.ok(!JSON.stringify(await db.audit.find({ action: /^user / }).toArray()).includes('example.in'), 'the log holds no emails');
   await put('priya@example.in'); assert.equal((await call('DELETE', path)).s, 200); assert.equal(await db.people.countDocuments({ _id: id }), 0);
 });
+
+test('login: only the right password or code opens it, and it names no backup', async () => {
+  const w = hex(), H = { 'x-write-token': w }, pass = hex(), code = hex(), h = { v: 1, salt: 'c2FsdHNhbHRzYWx0c2FsdA', pw: 'cHc', rc: 'cmM' }, box = 'Ym94';
+  const put = (o = {}, headers = H) => call('PUT', '/api/v1/account', { headers, body: { email: 'Maya@Example.in', pass, code, h, box, ...o } }), post = (p, body) => call('POST', `/api/v1/account/${p}`, { body });
+  const before = (await post('salt', { email: 'maya@example.in' })).j.salt; assert.equal(before.length, h.salt.length); assert.equal((await post('salt', { email: ' MAYA@example.in' })).j.salt, before, 'steady, so it gives nothing away');
+  for (const o of [{ email: 'x' }, { pass: 'short' }, { code: null }, { h: null }, { h: { ...h, pw: '<b>' } }, { box: 'x'.repeat(601) }]) assert.equal((await put(o)).s, 400, JSON.stringify(o));
+  assert.equal((await put({}, {})).s, 401); assert.equal((await put()).s, 200);
+  assert.equal((await post('salt', { email: 'maya@example.in' })).j.salt, h.salt);
+  const got = { email: 'maya@example.in', h, box }; assert.deepEqual((await post('login', { email: 'maya@example.in', pass })).j, got); assert.deepEqual((await post('login', { code })).j, got, 'the recovery code alone is enough');
+  for (const b of [{ email: 'maya@example.in', pass: hex() }, { email: 'no@example.in', pass }, { code: hex() }]) assert.equal((await post('login', b)).s, 401);
+  for (const b of [{ email: { $ne: 1 }, pass }, { email: 'maya@example.in', pass: { $ne: 1 } }, { code: { $ne: 1 } }]) assert.equal((await post('login', b)).s, 400);
+  const row = JSON.stringify(await db.accounts.findOne({ email: 'maya@example.in' })); for (const s of [w, pass, code]) assert.ok(!row.includes(s));
+  assert.equal((await put({ code: hex() }, { 'x-write-token': hex() })).s, 409, 'nobody else can take it over');
+  const pass2 = hex(); assert.equal((await put({ pass: pass2 })).s, 200); assert.equal((await post('login', { email: 'maya@example.in', pass })).s, 401); assert.equal((await post('login', { email: 'maya@example.in', pass: pass2 })).s, 200);
+  const list = (await call('GET', '/admin/api/people?q=maya@example.in', { cookie: owner })).j; assert.equal(list.logins, 1); assert.ok(list.login.at); assert.ok(!JSON.stringify(list).includes('Ym94'));
+  assert.equal((await call('POST', '/admin/api/logins/remove', { cookie: await login('editor'), body: { email: 'maya@example.in' } })).s, 403);
+  assert.equal((await call('GET', '/api/v1/account', { headers: H })).j.email, 'maya@example.in'); assert.equal((await call('POST', '/admin/api/logins/remove', { cookie: owner, body: { email: 'maya@example.in' } })).s, 200); assert.equal((await call('GET', '/api/v1/account', { headers: H })).s, 404);
+  await put(); assert.equal((await call('DELETE', '/api/v1/account', { headers: { 'x-write-token': hex() } })).s, 200); assert.equal(await db.accounts.countDocuments(), 1); await call('DELETE', '/api/v1/account', { headers: H }); assert.equal(await db.accounts.countDocuments(), 0);
+});

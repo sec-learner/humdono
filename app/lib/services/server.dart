@@ -70,6 +70,14 @@ class Server {
   Future<Uint8List> getBackup(String id) async => (await _go('GET', '/backup/$id', wait: 90)).bodyBytes;
   Future<void> deleteBackup(String id, String write) => _go('DELETE', '/backup/$id', headers: {'x-write-token': write});
 
+  Future<Map<String, dynamic>> _json(String method, String path, Map body, [String? write]) async =>
+      jsonDecode(utf8.decode((await _go(method, path, body: utf8.encode(jsonEncode(body)), headers: {'content-type': 'application/json', 'x-write-token': ?write})).bodyBytes));
+  Future<String> loginSalt(String email) async => (await _json('POST', '/account/salt', {'email': email}))['salt'];
+  Future<Map<String, dynamic>> login(Map proof) => _json('POST', '/account/login', proof);
+  Future<void> putLogin(String write, Map login) => _json('PUT', '/account', login, write);
+  Future<void> seenLogin(String write) => _go('GET', '/account', headers: {'x-write-token': write});
+  Future<void> dropLogin(String write) => _go('DELETE', '/account', headers: {'x-write-token': write});
+
   Future<Set<String>> parts(String id, String write) async => {...List<String>.from(jsonDecode((await _go('GET', '/backup/$id/parts', headers: {'x-write-token': write})).body)['parts'])};
   Future<void> putPart(String id, String write, String name, List<int> data) => _go('PUT', '/backup/$id/parts/$name', body: data, headers: {'x-write-token': write}, wait: 120);
   Future<Uint8List> getPart(String id, String name) async => (await _go('GET', '/backup/$id/parts/$name', wait: 120)).bodyBytes;

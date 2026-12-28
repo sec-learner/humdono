@@ -29,7 +29,7 @@ Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam ba
 - [ ] App band karke, aur phone ko raat bhar chhod kar: message ki notification turant aati hai?
 - [ ] Pakki key lagi (upar kadam 2), aur Play apni key se sign kare to uska SHA-256 bhi `.env` ke `ANDROID_CERT` me comma ke baad
 - [ ] Google push set karo (`deploy/README.md`), aur Play ke Data safety form me likho ki push ID (Device or other IDs) app chalane ke liye li jaati hai
-- [ ] Data safety form me ye bhi: email address (optional, app support ke liye), phone ka model aur app version. Kisi se share nahi, user khud mita sakta hai
+- [ ] Data safety form me ye bhi: email address (optional, login aur app support ke liye), phone ka model aur app version. Kisi se share nahi, user khud mita sakta hai
 - [ ] Admin > Pages > Privacy me naya text daal kar publish karo (`server/seed/content.json` me hai)
 - [ ] Play Console me do cheezon ki wajah batani hogi: foreground service “special use” aur battery optimization ki chhoot. Google mana kare to `LineService` hata do, push akela kaafi hai
 - [ ] Har admin ka 2-step login on karo (Mera account)
@@ -39,6 +39,7 @@ Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam ba
 - [ ] Play Store listing ke liye English privacy policy: admin me abhi Hinglish aur Hindi hai
 - [ ] Is saal ke tyohaaron ki sahi date admin panel me daalo
 - [ ] Do asli phone par: photo, chalti photo, surprise, emoji; phir photo ko Gallery me save karna
+- [ ] Login: ek phone par banao, doosre par usi email aur password se login karo, phir sirf recovery code se bhi
 - [ ] Har hafte wala folder backup: folder chuno, file dikhni chahiye
 - [ ] Backup banao, app hatao, dobara install karo, wapas lao: password se aur recovery code se
 - [ ] Play Console: Health apps declaration, Data safety form, 18+ target audience, exact alarm ki wajah (dawai ke reminder)

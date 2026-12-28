@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:humdono/app_state.dart';
+import 'package:humdono/core/crypto.dart';
 import 'package:humdono/core/store.dart';
 import 'package:humdono/services/notify.dart';
 import 'package:humdono/services/server.dart';
@@ -77,8 +78,17 @@ void main() {
     await w.makeVault('meri chai 123');
     await w.cloudBackup();
     final id = w.map('cloud')['id'] as String;
+    final code = await w.makeLogin('Priya@Example.in', 'nayi chai 456');
+    for (final (mail, secret) in [('priya@example.in', 'nayi chai 456'), ('', code)]) {
+      final l = await person('husband', 'X');
+      await l.login(mail, secret);
+      expect([l.name, l.loginEmail], ['Priya', 'priya@example.in']);
+    }
+    await expectLater((await person('husband', 'X')).login('priya@example.in', 'galat'), throwsA(isA<WrongPassword>()));
+    await expectLater(h.makeLogin('priya@example.in', 'kuch aur 789'), throwsA(isA<ServerError>().having((e) => e.status, 'status', 409)));
+    await h.put({'cloud': null});
     final fresh = await person('husband', 'X');
-    await fresh.restoreCloud(id, 'meri chai 123');
+    await fresh.restoreCloud(id, 'nayi chai 456');
     expect(fresh.name, 'Priya');
     await until(() => fresh.album.isNotEmpty, 'the photo comes back from the server');
     expect(await fresh.pic(fresh.album.single), bytes);

@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFileSync, readdirSync } from 'node:fs';
-import { randomBytes, randomInt } from 'node:crypto';
+import { createHmac, randomBytes, randomInt } from 'node:crypto';
 import { KINDS, validate, publishProblems } from './schema.js';
 import { inspect, ApkError } from './apk.js';
 import { landing } from './site.js';
@@ -215,6 +215,38 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     c.res.setHeader('content-type', 'application/octet-stream'); c.res.setHeader('cache-control', 'no-store'); c.res.end(r.body);
   });
   on('DELETE', '/api/v1/backup/:id/parts/:part', async (c) => { const id = await owned(c); await db.parts.deleteOne({ _id: `${id}/${part(c)}` }); return { ok: true }; });
+
+  // Login. The password and the recovery code stay on the phone: what arrives
+  // is made from them and opens nothing. `h` holds the backup key, locked by
+  // each of the two, and `box` holds the backup's ID, locked by that key. So
+  // this table does not say which backup belongs to an email.
+  const mailOf = (v) => { const e = typeof v === 'string' ? v.trim().toLowerCase() : ''; need(e.length <= 254 && /^[^\s@<>"',;:()\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(e), 400, 'That email does not look right'); return e; };
+  const proof = (v) => { need(typeof v === 'string' && /^[a-f0-9]{64}$/.test(v), 400, 'Invalid request'); return sha(v); };
+  const sealed = (v, max) => { need(typeof v === 'string' && v.length <= max && /^[\w-]+$/.test(v), 400, 'Invalid request'); return v; };
+  const WRONG = 'Wrong email, password or recovery code.', QUARTER = 15 * 60e3;
+  await db.counters.updateOne({ _id: 'salt' }, { $setOnInsert: { key: randomBytes(32).toString('hex') } }, { upsert: true });
+  const saltKey = (await db.counters.findOne({ _id: 'salt' })).key;
+  on('POST', '/api/v1/account/salt', async (c) => {
+    limit(`salt:${c.ip}`, 60, QUARTER); const email = mailOf((await json(c, 4e3)).email), a = await db.accounts.findOne({ email });
+    // An unknown email gets a steady made-up answer, so this tells nobody who has a login.
+    return { salt: a?.h.salt ?? createHmac('sha256', saltKey).update(email).digest().subarray(0, 16).toString('base64url') };
+  });
+  on('POST', '/api/v1/account/login', async (c) => {
+    limit(`enter:${c.ip}`, 30, QUARTER); const b = await json(c, 4e3); let a;
+    if (b.code) a = await db.accounts.findOne({ code: proof(b.code) });
+    else { const email = mailOf(b.email), pass = proof(b.pass); limit(`enter:${email}`, 15, QUARTER); a = await db.accounts.findOne({ email, pass }); }
+    need(a, 401, WRONG); return { email: a.email, h: a.h, box: a.box };
+  });
+  on('PUT', '/api/v1/account', async (c) => {
+    limit(`account:${c.ip}`, 20, HOUR); const id = wtok(c), b = await json(c, 4e3), old = await db.accounts.findOne({ _id: id }); if (!old) await requirePremium(c);
+    need(b.h && typeof b.h === 'object' && b.h.v === 1, 400, 'Invalid request');
+    const doc = { email: mailOf(b.email), pass: proof(b.pass), code: proof(b.code), h: { v: 1, salt: sealed(b.h.salt, 40), pw: sealed(b.h.pw, 200), rc: sealed(b.h.rc, 200) }, box: sealed(b.box, 600), seen: now() };
+    await db.accounts.updateOne({ _id: id }, { $set: doc, $setOnInsert: { at: now() } }, { upsert: true }).catch((e) => { throw e.code === 11000 ? new Http(409, 'This email already has a login. Log in with it, or use another email.') : e; });
+    return { ok: true };
+  });
+  // With each backup. "404" tells the app that this login is gone.
+  on('GET', '/api/v1/account', async (c) => { limit(`accountget:${c.ip}`, 3000, HOUR); const a = await db.accounts.findOneAndUpdate({ _id: wtok(c) }, { $set: { seen: now() } }); need(a, 404, 'This login is no longer here'); return { email: a.email }; });
+  on('DELETE', '/api/v1/account', async (c) => { limit(`account:${c.ip}`, 20, HOUR); await db.accounts.deleteOne({ _id: wtok(c) }); return { ok: true }; });
 
   on('POST', '/api/v1/premium/redeem', async (c) => {
     limit(`redeem:${c.ip}`, 10, HOUR);
@@ -502,6 +534,7 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     const list = await db.feedback.find().sort({ done: 1, _id: -1 }).limit(300).toArray(), who = new Map((await db.people.find({ _id: { $in: [...new Set(list.map((f) => f.person).filter(Boolean))] } }).toArray()).map((p) => [p._id, p]));
     return rows(list).map(({ person, ...f }) => ({ ...f, user: who.has(person) ? { code: code(person), ...(c.user.role === 'owner' && { id: person, email: who.get(person).email }) } : null }));
   }, 'viewer');
+  const loginOf = (email) => db.accounts.findOne({ email }, { projection: { _id: 0, at: 1, seen: 1 } });
   const personRow = ({ _id, ...p }, n = 0, open = 0) => ({ id: _id, code: code(_id), ...p, feedback: n, open });
   on('GET', `${A}/people`, async (c) => {
     const u = new URL(c.req.url, 'http://x').searchParams, q = (u.get('q') ?? '').trim().toLowerCase().slice(0, 100), show = u.get('show') ?? 'all', f = {};
@@ -509,10 +542,11 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     if (show === 'blocked') f.blocked = 1; if (show === 'month') f.seen = { $gte: now() - 30 * DAY }; if (show === 'open') f._id = { $in: await db.feedback.distinct('person', { done: 0, person: { $exists: true } }) };
     const list = await db.people.find(f).sort({ seen: -1 }).limit(200).toArray();
     const n = new Map((await db.feedback.aggregate([{ $match: { person: { $in: list.map((p) => p._id) } } }, { $group: { _id: '$person', n: { $sum: 1 }, open: { $sum: { $cond: [{ $eq: ['$done', 0] }, 1, 0] } } } }]).toArray()).map((x) => [x._id, x]));
-    return { list: list.map((p) => personRow(p, n.get(p._id)?.n, n.get(p._id)?.open)), found: await db.people.countDocuments(f), total: await db.people.countDocuments() };
+    return { list: list.map((p) => personRow(p, n.get(p._id)?.n, n.get(p._id)?.open)), found: await db.people.countDocuments(f), total: await db.people.countDocuments(), logins: await db.accounts.countDocuments(), login: await loginOf(q) };
   }, 'owner');
   const person = async (c) => { need(/^[a-f0-9]{64}$/.test(c.p.id), 400, 'Invalid user'); const p = await db.people.findOne({ _id: c.p.id }); need(p, 404, 'This user is no longer here'); return p; };
-  on('GET', `${A}/people/:id`, async (c) => { const p = await person(c), list = rows(await db.feedback.find({ person: p._id }, { projection: { person: 0 } }).sort({ _id: -1 }).limit(100).toArray()); return { ...personRow(p, list.length), list }; }, 'owner');
+  on('GET', `${A}/people/:id`, async (c) => { const p = await person(c), list = rows(await db.feedback.find({ person: p._id }, { projection: { person: 0 } }).sort({ _id: -1 }).limit(100).toArray()); return { ...personRow(p, list.length), list, login: await loginOf(p.email) }; }, 'owner');
+  on('POST', `${A}/logins/remove`, async (c) => { need((await db.accounts.deleteOne({ email: mailOf((await json(c)).email) })).deletedCount, 404, 'This email has no login'); await audit(c.user.email, 'login removed'); return { ok: true }; }, 'owner');
   on('PUT', `${A}/people/:id`, async (c) => {
     const p = await person(c), b = await json(c); need(typeof b.blocked === 'boolean' && typeof b.note === 'string' && b.note.length <= 1000, 400, 'Invalid request');
     await db.people.updateOne({ _id: p._id }, { $set: { blocked: b.blocked ? 1 : 0, note: b.note.trim() } });
