@@ -6,22 +6,16 @@ Poora tarika `deploy/README.md` me hai: Docker, MongoDB, Nginx, Certbot, Cloudfl
 
 ## 2. App ko sign karna
 
-```bash
-keytool -genkey -v -keystore ~/humdono-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
-```
+Key ek hi baar banti hai aur kabhi nahi badalti. Kho gayi to purane users ko update nahi diya ja sakta. Kisi ko mat bhejo, chat ya git me mat daalo.
 
-`app/android/key.properties` banao (ye git me nahi jaati):
+1. Server par `./deploy/key.sh new`. Key `~/humdono-key` me banti hai. Us folder ki do copy surakshit jagah rakho.
+2. GitHub > Settings > Secrets and variables > Actions me do secret: `KEYSTORE` (`key-for-github.txt` ka poora text) aur `KEYSTORE_PASSWORD` (`password.txt`).
+3. GitHub > Actions > Build APK > Run workflow. Sign ki hui APK "Artifacts" me milti hai. Version pehle `app/pubspec.yaml` me badhao.
+4. Server par `./deploy/key.sh on`: ab website sirf isi key wali APK legi.  Phir server se `~/humdono-key` hata do, copy jaanch kar.
 
-```
-storeFile=/poora/raasta/humdono-upload.jks
-storePassword=...
-keyAlias=upload
-keyPassword=...
-```
+Test key wali app (1.8.0 tak) ke upar ye install nahi hoti: backup, uninstall, install, restore.
 
-```bash
-cd app && flutter build appbundle --release --dart-define=SERVER_URL=https://humdono.equzex.com
-```
+Play Store ke liye wahi key upload key ban sakti hai: `flutter build appbundle`. Play App Signing me apni key hi dena, warna website aur Play wali app alag key ki ho jayengi.
 
 Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam badalna ho to pehle badlo.
 
@@ -33,7 +27,7 @@ Package ID `app.humdono.care` Play par jaane ke baad kabhi nahi badalta. Naam ba
 - [ ] Xiaomi, Vivo, Oppo, Samsung par: phone restart ke baad dawai ka reminder, raat bhar ke baad reminder, lock screen par kya dikhta hai
 - [ ] Do asli phone par: link se judna, QR scan, chat, reply, unpair
 - [ ] App band karke, aur phone ko raat bhar chhod kar: message ki notification turant aati hai?
-- [ ] Pakki key ka SHA-256 server ke `.env` me `ANDROID_CERT` me daalo
+- [ ] Pakki key lagi (upar kadam 2), aur Play apni key se sign kare to uska SHA-256 bhi `.env` ke `ANDROID_CERT` me comma ke baad
 - [ ] Google push set karo (`deploy/README.md`), aur Play ke Data safety form me likho ki push ID (Device or other IDs) app chalane ke liye li jaati hai
 - [ ] Admin > Pages > Privacy me naya text daal kar publish karo (`server/seed/content.json` me hai)
 - [ ] Play Console me do cheezon ki wajah batani hogi: foreground service “special use” aur battery optimization ki chhoot. Google mana kare to `LineService` hata do, push akela kaafi hai

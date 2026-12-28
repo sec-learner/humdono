@@ -1,0 +1,43 @@
+# Builds the app and signs it with the permanent key. Started by hand:
+# Actions > Build APK > Run workflow. Needs two repository secrets,
+# KEYSTORE and KEYSTORE_PASSWORD (see docs/LAUNCH.md).
+name: Build APK
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency: apk
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      FLUTTER: 3.50.4
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Get Flutter
+        run: |
+          git clone -q --depth 1 --branch "$FLUTTER" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Download packages
+        working-directory: app
+        run: flutter pub get --enforce-lockfile
+      - name: Build and sign
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: bash deploy/build-apk.sh
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/humdono.jks" app/android/key.properties
+      - uses: actions/upload-artifact@v7
+        with:
+          name: humdono-apk
+          path: out/*.apk
+          if-no-files-found: error
+          retention-days: 14

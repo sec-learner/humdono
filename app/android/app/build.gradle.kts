@@ -6,7 +6,7 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Create android/key.properties (see docs/LAUNCH.md) to sign for the Play Store.
+// Create android/key.properties (deploy/build-apk.sh does) to sign for release.
 val keyFile = rootProject.file("key.properties")
 val keys = Properties().apply { if (keyFile.exists()) keyFile.inputStream().use { load(it) } }
 

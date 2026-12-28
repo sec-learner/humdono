@@ -6,3 +6,4 @@ node_modules/
 key.properties
 .env
 .env.*
+out/

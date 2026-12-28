@@ -84,5 +84,5 @@ class _HumdonoAppState extends State<HumdonoApp> {
 class _Update extends StatelessWidget {
   const _Update();
   @override
-  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(context.app.tr('Ye version purana ho gaya hai. Play Store se Humdono update karo. Aapka data waisa hi rahega.', 'This version is too old. Update Humdono from the Play Store. Your data will stay as it is.'), textAlign: TextAlign.center, style: context.text.titleLarge)))));
+  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: Center(child: Padding(padding: const EdgeInsets.all(28), child: Text(context.app.tr('Ye version purana ho gaya hai. humdono.equzex.com se naya version purane ke upar hi install karo. Aapka data waisa hi rahega.', 'This version is too old. Get the new one from humdono.equzex.com and install it over this one. Your data will stay as it is.'), textAlign: TextAlign.center, style: context.text.titleLarge)))));
 }
