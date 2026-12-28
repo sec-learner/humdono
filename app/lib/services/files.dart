@@ -29,6 +29,16 @@ class Files {
         return await _ch.invokeMethod<bool>('gallery', {'path': path, 'name': name, 'mime': mime}) == true || await saveAs(path, mime: mime) != null;
       });
 
+  /// Like "Xiaomi 23053RN02A, Android 14". Goes along with a problem report.
+  static Future<String> phone() async {
+    if (!can) return '';
+    try {
+      return await _ch.invokeMethod<String>('phone') ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
   /// Those the phone cannot draw.
   static Future<Set<String>> missing(List<String> emoji) async {
     if (!can) return const {};

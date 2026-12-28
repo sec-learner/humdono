@@ -82,6 +82,7 @@ class MainActivity : FlutterFragmentActivity() {
                 "folder" -> ask(null, result, Intent(Intent.ACTION_OPEN_DOCUMENT_TREE))
                 "intoFolder" -> work(result) { intoFolder(Uri.parse(s("tree")), File(s("path")), s("name"), call.argument<List<String>>("old")!!) }
                 "gallery" -> work(result) { toGallery(File(s("path")), s("name"), s("mime")) }
+                "phone" -> result.success("${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}")
                 // Emoji newer than the phone would show as empty boxes.
                 "glyphs" -> work(result) { val p = Paint(); (call.arguments as List<*>).filter { !p.hasGlyph(it as String) } }
                 else -> result.notImplemented()

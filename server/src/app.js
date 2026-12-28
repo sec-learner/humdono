@@ -14,6 +14,8 @@ const BLOB_SIZE = 3 * 1024 * 1024, BLOB_TTL = 30 * DAY, PARTS_TOTAL = 400 * 1024
 // The app file is kept in small pieces, so neither memory nor Nginx's upload
 // limit has to grow for it.
 const APK_PIECE = 1024 * 1024, APK_MAX = 250e6, APK_KEEP = 3, APK_STREAMS = 100;
+// Someone who has not opened the app for a year is forgotten.
+const PERSON_TTL = 365 * DAY;
 const RANK = { viewer: 0, editor: 1, owner: 2 };
 const EVENTS = { open: /^all$/, active_week: /^\d{4}-W\d{2}\|\d{1,3}$/, nudge_sent: /^[a-z0-9-]{1,40}$/, nudge_open: /^[a-z0-9-]{1,40}$/, task_done: /^[a-z0-9-]{1,40}$/ };
 
@@ -49,8 +51,11 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
   const newest = await db.versions.findOne({}, { sort: { _id: -1 } }); setPub(newest._id, newest.bundle);
   const published = () => pub;
   const dropApks = async (q) => { const ids = (await db.apks.find(q, { projection: { _id: 1 } }).toArray()).map((x) => x._id); if (ids.length) { await db.apks.deleteMany({ _id: { $in: ids } }); await db.apkparts.deleteMany({ apk: { $in: ids } }); } return ids.length; };
+  // What someone wrote stays, but no longer says who wrote it.
+  const forget = async (q) => { const ids = (await db.people.find(q, { projection: { _id: 1 } }).toArray()).map((x) => x._id); if (ids.length) { await db.feedback.updateMany({ person: { $in: ids } }, { $unset: { person: '' } }); await db.people.deleteMany({ _id: { $in: ids } }); } return ids.length; };
   const sweep = () => Promise.all([
     db.relay.deleteMany({ at: { $lt: now() - RELAY_TTL } }), db.blobs.deleteMany({ at: { $lt: now() - BLOB_TTL } }), db.sessions.deleteMany({ expires_at: { $lt: now() } }), db.phones.deleteMany({ at: { $lt: now() - 90 * DAY } }), db.premium.deleteMany({ expires_at: { $lt: now() - 30 * DAY } }),
+    forget({ seen: { $lt: now() - PERSON_TTL } }),
     dropApks({ ready: 0, at: { $lt: now() - 6 * HOUR } }),
   ]).catch((e) => console.error('sweep', e.message));
   await sweep(); const timer = setInterval(sweep, HOUR); timer.unref();
@@ -230,10 +235,26 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
     if (ok.length) await db.stats.bulkWrite(ok.map((e) => ({ updateOne: { filter: { _id: `${day}/${e.e}/${e.k}` }, update: { $set: { day, event: e.e, key: e.k }, $inc: { n: e.n } }, upsert: true } })));
     return { ok: true, saved: ok.length };
   });
+  // ---------- people who gave us their email, only so that we can help ----------
+  // Never tied to mailboxes, photos or backups: those stay nameless.
+  const personId = (k) => { need(typeof k === 'string' && /^[a-f0-9]{64}$/.test(k), 400, 'Invalid user'); return sha(k); };
+  const about = (b) => ({ build: String(b.build ?? '').slice(0, 40), phone: String(b.phone ?? '').replace(/[^\x20-\x7e]/g, '').slice(0, 80), lang: b.lang === 'hg' ? 'hg' : 'en' });
+  on('PUT', '/api/v1/person/:key', async (c) => {
+    limit(`person:${c.ip}`, 60, HOUR); const id = personId(c.p.key); limit(`personid:${id}`, 20, HOUR);
+    const b = await json(c, 4e3), email = str(b.email, 254, 'Enter your email').toLowerCase(); need(/^[^\s@<>"',;:()\\]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(email), 400, 'That email does not look right');
+    await db.people.updateOne({ _id: id }, { $set: { email, ...about(b), seen: now() }, $setOnInsert: { at: now(), blocked: 0, note: '' } }, { upsert: true }); return { ok: true };
+  });
+  // Once a day. "404" tells the app that we no longer know this person.
+  on('POST', '/api/v1/person/:key', async (c) => {
+    limit(`personseen:${c.ip}`, 3000, HOUR); const r = await db.people.updateOne({ _id: personId(c.p.key) }, { $set: { ...about(await json(c, 4e3)), seen: now() } });
+    need(r.matchedCount, 404, 'Unknown user'); return { ok: true };
+  });
+  on('DELETE', '/api/v1/person/:key', async (c) => { limit(`person:${c.ip}`, 60, HOUR); await forget({ _id: personId(c.p.key) }); return { ok: true }; });
   on('POST', '/api/v1/feedback', async (c) => {
     limit(`fb:${c.ip}`, 10, HOUR); const b = await json(c, 10e3);
     const text = str(b.text, 2000, 'Write something (up to 2000 characters)');
-    await db.feedback.insertOne({ _id: await db.next('feedback'), at: now(), kind: ['bug', 'idea', 'other'].includes(b.kind) ? b.kind : 'other', text, build: String(b.build ?? '').slice(0, 40), done: 0 });
+    const who = b.person ? await db.people.findOne({ _id: personId(b.person) }) : null; need(!who?.blocked, 403, 'We are not taking more feedback from this email.');
+    await db.feedback.insertOne({ _id: await db.next('feedback'), ...(who && { person: who._id }), phone: about(b).phone, at: now(), kind: ['bug', 'idea', 'other'].includes(b.kind) ? b.kind : 'other', text, build: String(b.build ?? '').slice(0, 40), done: 0 });
     c.res.statusCode = 201; return { ok: true };
   });
 
@@ -475,7 +496,29 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
   }, 'owner');
   on('DELETE', `${A}/codes/:code`, async (c) => { await db.codes.deleteOne({ _id: c.p.code }); await audit(c.user.email, 'premium code deleted', c.p.code.slice(0, 4) + '…'); return { ok: true }; }, 'owner');
 
-  on('GET', `${A}/feedback`, async () => rows(await db.feedback.find().sort({ done: 1, _id: -1 }).limit(300).toArray()), 'viewer');
+  // Emails are for owners. Others see only the short user code.
+  const code = (id) => id.slice(0, 8).toUpperCase().replace(/(.{4})/, '$1-');
+  on('GET', `${A}/feedback`, async (c) => {
+    const list = await db.feedback.find().sort({ done: 1, _id: -1 }).limit(300).toArray(), who = new Map((await db.people.find({ _id: { $in: [...new Set(list.map((f) => f.person).filter(Boolean))] } }).toArray()).map((p) => [p._id, p]));
+    return rows(list).map(({ person, ...f }) => ({ ...f, user: who.has(person) ? { code: code(person), ...(c.user.role === 'owner' && { id: person, email: who.get(person).email }) } : null }));
+  }, 'viewer');
+  const personRow = ({ _id, ...p }, n = 0, open = 0) => ({ id: _id, code: code(_id), ...p, feedback: n, open });
+  on('GET', `${A}/people`, async (c) => {
+    const u = new URL(c.req.url, 'http://x').searchParams, q = (u.get('q') ?? '').trim().toLowerCase().slice(0, 100), show = u.get('show') ?? 'all', f = {};
+    if (q) { const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), hex = q.replace(/-/g, ''); f.$or = [{ email: { $regex: safe } }, ...(/^[a-f0-9]{1,64}$/.test(hex) ? [{ _id: { $regex: `^${hex}` } }] : [])]; }
+    if (show === 'blocked') f.blocked = 1; if (show === 'month') f.seen = { $gte: now() - 30 * DAY }; if (show === 'open') f._id = { $in: await db.feedback.distinct('person', { done: 0, person: { $exists: true } }) };
+    const list = await db.people.find(f).sort({ seen: -1 }).limit(200).toArray();
+    const n = new Map((await db.feedback.aggregate([{ $match: { person: { $in: list.map((p) => p._id) } } }, { $group: { _id: '$person', n: { $sum: 1 }, open: { $sum: { $cond: [{ $eq: ['$done', 0] }, 1, 0] } } } }]).toArray()).map((x) => [x._id, x]));
+    return { list: list.map((p) => personRow(p, n.get(p._id)?.n, n.get(p._id)?.open)), found: await db.people.countDocuments(f), total: await db.people.countDocuments() };
+  }, 'owner');
+  const person = async (c) => { need(/^[a-f0-9]{64}$/.test(c.p.id), 400, 'Invalid user'); const p = await db.people.findOne({ _id: c.p.id }); need(p, 404, 'This user is no longer here'); return p; };
+  on('GET', `${A}/people/:id`, async (c) => { const p = await person(c), list = rows(await db.feedback.find({ person: p._id }, { projection: { person: 0 } }).sort({ _id: -1 }).limit(100).toArray()); return { ...personRow(p, list.length), list }; }, 'owner');
+  on('PUT', `${A}/people/:id`, async (c) => {
+    const p = await person(c), b = await json(c); need(typeof b.blocked === 'boolean' && typeof b.note === 'string' && b.note.length <= 1000, 400, 'Invalid request');
+    await db.people.updateOne({ _id: p._id }, { $set: { blocked: b.blocked ? 1 : 0, note: b.note.trim() } });
+    if (!!p.blocked !== b.blocked) await audit(c.user.email, b.blocked ? 'user blocked' : 'user unblocked', code(p._id)); return { ok: true };
+  }, 'owner');
+  on('DELETE', `${A}/people/:id`, async (c) => { const p = await person(c); await forget({ _id: p._id }); await audit(c.user.email, 'user deleted', code(p._id)); return { ok: true }; }, 'owner');
   on('POST', `${A}/feedback/:id`, async (c) => { await db.feedback.updateOne({ _id: Number(c.p.id) }, { $set: { done: (await json(c)).done ? 1 : 0 } }); return { ok: true }; }, 'editor');
   on('DELETE', `${A}/feedback/:id`, async (c) => { await db.feedback.deleteOne({ _id: Number(c.p.id) }); await audit(c.user.email, 'feedback deleted', `#${c.p.id}`); return { ok: true }; }, 'editor');
 

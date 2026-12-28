@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import '../core/dates.dart';
 import 'backup_page.dart';
+import '../app_state.dart';
 import 'kit.dart';
+import 'settings_page.dart' show EmailField, badEmail;
 
 class Onboarding extends StatefulWidget {
   const Onboarding({super.key});
@@ -11,7 +13,7 @@ class Onboarding extends StatefulWidget {
 
 class _OnboardingState extends State<Onboarding> {
   int step = 0;
-  final me = TextEditingController(), them = TextEditingController();
+  final me = TextEditingController(), them = TextEditingController(), mail = TextEditingController();
   bool? wife, married;
   bool adult = false, periodOn = true;
   int? last;
@@ -20,17 +22,21 @@ class _OnboardingState extends State<Onboarding> {
   void dispose() {
     me.dispose();
     them.dispose();
+    mail.dispose();
     super.dispose();
   }
 
   Future<void> _finish() async {
     final a = context.appNow;
     if (every > 0 || a.map('link').isNotEmpty) await a.notify.ask();
+    final m = mail.text.trim();
+    if (m.isNotEmpty) await a.setEmail(m, later: true);
     await a.put({
       'settings': {...a.map('settings'), 'periodOn': periodOn, 'usualLen': length, 'nudgeEvery': every, 'nudgeAt': at},
       if (wife! && periodOn && last != null) 'periods': [{'s': last}],
       'profile': {'name': me.text.trim(), 'partner': them.text.trim(), 'gender': wife! ? 'f' : 'm', 'mode': wife! ? 'wife' : 'husband', 'married': married},
     });
+    a.greet().ignore();
   }
 
   @override
@@ -60,9 +66,14 @@ class _OnboardingState extends State<Onboarding> {
         const SizedBox(height: 18),
         TextField(controller: me, maxLength: 24, decoration: InputDecoration(labelText: a.tr('Aapka naam', 'Your name'))),
         TextField(controller: them, maxLength: 24, decoration: InputDecoration(labelText: a.tr('Partner ka naam', 'Your partner\'s name'))),
+        if (a.server.on) Padding(padding: const EdgeInsets.only(bottom: 10), child: EmailField(mail)),
         CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: adult, onChanged: (v) => setState(() => adult = v!), title: Text(a.tr('Meri umar 18 ya usse zyada hai', 'I am 18 or older'))),
         const SizedBox(height: 8),
-        Doing(a.tr('Aage', 'Next'), wife != null && married != null && adult ? () async => setState(() => step = wife! ? 2 : 3) : null),
+        Doing(a.tr('Aage', 'Next'), wife != null && married != null && adult ? () async {
+          final m = mail.text.trim();
+          if (m.isNotEmpty && !AppState.goodEmail(m)) return context.say(badEmail(a));
+          setState(() => step = wife! ? 2 : 3);
+        } : null),
       ],
       [
         Text(a.tr('Period ka andaza chahiye?', 'Do you want period estimates?'), style: h),

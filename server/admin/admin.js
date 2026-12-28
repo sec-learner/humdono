@@ -46,7 +46,7 @@ function login() {
 const PAGES = {
   dashboard: ['Dashboard', dashboard], task: ['Care tasks', () => items('task')], nudge: ['Notifications and popups', () => items('nudge')],
   lesson: ['Lessons', () => items('lesson')], question: ['Daily questions', () => items('question')], idea: ['Date and gift ideas', () => items('idea')], event: ['Festivals', () => items('event')], love: ['Love messages', () => items('love')], wish: ['Food and requests', () => items('wish')], shayari: ['Shayari', () => items('shayari')], game: ['This or that', () => items('game')], phase: ['Cycle wording', () => items('phase')], page: ['Privacy and terms', () => items('page')],
-  config: ['App settings', () => items('config')], publish: ['Publish', publish], feedback: ['Feedback', feedback],
+  config: ['App settings', () => items('config')], publish: ['Publish', publish], feedback: ['Feedback', () => feedback()], people: ['Users', () => people(), 'owner'],
   apk: ['App download', apkPage, 'owner'], codes: ['Premium codes', codes, 'owner'], users: ['Team', users, 'owner'], audit: ['Activity log', auditPage, 'owner'], account: ['My account', account],
 };
 let main, dirty = false;
@@ -230,10 +230,53 @@ async function publish() {
 }
 
 // ---------- others ----------
+const KIND = { bug: 'Problem', idea: 'Idea', other: 'Other' };
+const feedbackItem = (f, redo, who) => h('li', { class: 'item' + (f.done ? ' off' : '') }, h('span', { class: 'mut small' }, [KIND[f.kind], when(f.at), `build ${f.build || '?'}`, f.phone].filter(Boolean).join(' · ')), h('p', { class: 'lines' }, f.text), who,
+  can('editor') && h('div', { class: 'row' }, h('button', { onclick: run(async () => { await api('POST', '/feedback/' + f.id, { done: !f.done }); redo(); }) }, f.done ? 'Reopen' : 'Done'), h('button', { class: 'bad', onclick: run(async () => { if (!confirm('Delete this feedback for good?')) return; await api('DELETE', '/feedback/' + f.id); redo(); }) }, 'Delete')));
+const openPerson = (id) => run(async () => { main.replaceChildren(...(await personPage(id)).filter(Boolean)); scrollTo(0, 0); });
+const mail = (email) => h('a', { href: `mailto:${encodeURIComponent(email).replace('%40', '@')}?subject=Humdono` }, 'Write an email');
+let fbShow = { kind: 'all', state: 'all' };
 async function feedback() {
-  const rows = await api('GET', '/feedback'), K = { bug: 'Problem', idea: 'Idea', other: 'Other' };
-  return [head('Feedback', 'Sent from inside the app. The sender is not identified.'), rows.length ? h('ul', { class: 'list' }, rows.map((f) => h('li', { class: 'item' + (f.done ? ' off' : '') }, h('span', { class: 'mut small' }, `${K[f.kind]} · ${when(f.at)} · build ${f.build || '?'}`), h('p', {}, f.text),
-    can('editor') && h('div', { class: 'row' }, h('button', { onclick: run(async () => { await api('POST', '/feedback/' + f.id, { done: !f.done }); route(); }) }, f.done ? 'Reopen' : 'Done'), h('button', { class: 'bad', onclick: run(async () => { if (!confirm('Delete this feedback for good?')) return; await api('DELETE', '/feedback/' + f.id); route(); }) }, 'Delete'))))) : h('div', { class: 'card' }, 'No feedback yet.')];
+  const rows = await api('GET', '/feedback'), list = h('ul', { class: 'list' }), count = h('span', { class: 'mut small' });
+  const kind = sel({ all: 'Type: all', ...KIND }, fbShow.kind, { 'aria-label': 'Type' }), state = sel({ all: 'New and done: all', new: 'New', done: 'Done' }, fbShow.state, { 'aria-label': 'State' });
+  const draw = () => {
+    fbShow = { kind: kind.value, state: state.value }; const l = rows.filter((f) => (kind.value === 'all' || f.kind === kind.value) && (state.value === 'all' || !!f.done === (state.value === 'done')));
+    count.textContent = `${l.length} ${l.length === 1 ? 'message' : 'messages'}`; list.hidden = !l.length;
+    list.replaceChildren(...l.map((f) => feedbackItem(f, route, !f.user ? h('span', { class: 'mut small' }, 'No email given') : f.user.id ? h('div', { class: 'row' }, h('b', {}, f.user.email), h('button', { onclick: openPerson(f.user.id) }, `User ${f.user.code}`), mail(f.user.email)) : h('span', { class: 'mut small' }, `User ${f.user.code}`))));
+  };
+  kind.onchange = state.onchange = draw; draw();
+  return [head('Feedback', 'Sent from inside the app. People choose whether to add their email.'), rows.length ? [h('div', { class: 'row filters' }, h('div', {}, kind), h('div', {}, state), count), list] : h('div', { class: 'card' }, 'No feedback yet.')].flat();
+}
+
+// ---------- users ----------
+let seek = { q: '', show: 'all' };
+async function people() {
+  const q = h('input', { type: 'search', placeholder: 'Email or user code', 'aria-label': 'Search', value: seek.q }), show = sel({ all: 'Users: all', open: 'With open feedback', month: 'Active in the last 30 days', blocked: 'Blocked' }, seek.show, { 'aria-label': 'Show' });
+  const list = h('ul', { class: 'list' }), count = h('span', { class: 'mut small' }), none = h('div', { class: 'card', hidden: true });
+  let turn = 0, wait;
+  const load = async () => {
+    const mine = ++turn; seek = { q: q.value, show: show.value };
+    const d = await api('GET', `/people?${new URLSearchParams(seek)}`); if (mine !== turn) return;
+    count.textContent = d.found > d.list.length ? `${d.list.length} of ${d.found}. Search to narrow it down.` : `${d.found} ${d.found === 1 ? 'user' : 'users'}`;
+    list.hidden = !(none.hidden = d.list.length > 0); none.textContent = d.total ? 'Nobody fits this search.' : 'Nobody has added an email yet. The field is in the app from version 1.9.0.';
+    list.replaceChildren(...d.list.map((p) => h('li', {}, h('button', { class: 'item', onclick: openPerson(p.id) }, h('div', { class: 'row' }, h('b', { class: 'hash' }, p.email), p.blocked ? h('span', { class: 'tag error' }, 'Blocked') : null, p.open > 0 && h('span', { class: 'badge' }, `${p.open} open`)),
+      h('span', { class: 'mut small' }, [`User ${p.code}`, `build ${p.build || '?'}`, p.phone, `last seen ${when(p.seen)}`].filter(Boolean).join(' · ')), p.note && h('span', { class: 'small' }, p.note)))));
+  };
+  q.oninput = () => { clearTimeout(wait); wait = setTimeout(run(load), 250); }; show.onchange = run(load); await load();
+  return [head('Users', 'People who gave their email so that you can help them. Chats, photos and period data are not visible here or anywhere else in this panel.'), h('div', { class: 'row filters' }, h('div', {}, q), h('div', {}, show), count), list, none];
+}
+async function personPage(id) {
+  const p = await api('GET', '/people/' + id), note = h('textarea', { maxlength: 1000, value: p.note, placeholder: 'Only your team sees this', oninput: () => (dirty = true) }), redo = openPerson(id);
+  const save = (blocked) => run(async () => { await api('PUT', '/people/' + id, { blocked, note: note.value }); dirty = false; toast(blocked !== !!p.blocked ? (blocked ? 'Blocked.' : 'Unblocked.') : 'Saved.'); redo(); });
+  const line = (a, b) => h('tr', {}, h('td', { class: 'mut' }, a), h('td', { class: 'hash' }, b));
+  return [head(p.email, `User ${p.code}. The same code stands in their app under Settings, My email.`, h('button', { onclick: route }, 'Back')),
+    h('div', { class: 'card stack' }, p.blocked ? h('p', { class: 'err' }, 'Blocked: this user cannot send feedback under this email.') : null,
+      h('table', {}, h('tbody', {}, line('Email', `${p.email} (typed by the user, not confirmed)`), line('App', `build ${p.build || '?'}, ${p.lang === 'hg' ? 'Hinglish' : 'English'}`), line('Phone', p.phone || 'not known'), line('Added', when(p.at)), line('Last seen', when(p.seen)))),
+      h('div', { class: 'row' }, mail(p.email), h('button', { onclick: run(async () => { await navigator.clipboard.writeText(p.email); toast('Email copied.'); }) }, 'Copy email'))),
+    h('div', { class: 'card stack' }, field('Note', note), h('div', { class: 'row' }, h('button', { class: 'pri', onclick: save(!!p.blocked) }, 'Save note'),
+      h('button', { onclick: (e) => { if (p.blocked || confirm('Block this user? They can still use the app and chat, but cannot send feedback under this email.')) save(!p.blocked)(e); } }, p.blocked ? 'Unblock' : 'Block'),
+      h('button', { class: 'bad', onclick: run(async () => { if (!confirm('Delete this user? The email, note and phone details are removed. Their app keeps working, and what they wrote stays without a name.')) return; await api('DELETE', '/people/' + id); dirty = false; toast('Deleted.'); route(); }) }, 'Delete user'))),
+    h('h2', {}, 'Feedback from this user'), p.list.length ? h('ul', { class: 'list' }, p.list.map((f) => feedbackItem(f, redo))) : h('p', { class: 'mut' }, 'None yet.')];
 }
 async function codes() {
   const rows = await api('GET', '/codes'), n = (v, max) => h('input', { type: 'number', min: 1, max, value: v, required: true });

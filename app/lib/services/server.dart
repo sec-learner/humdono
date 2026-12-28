@@ -86,5 +86,10 @@ class Server {
   }
 
   Future<void> stats(List<Map<String, dynamic>> events) => _go('POST', '/stats', body: utf8.encode(jsonEncode({'events': events})));
-  Future<void> feedback(String kind, String text, String build) => _go('POST', '/feedback', body: utf8.encode(jsonEncode({'kind': kind, 'text': text, 'build': build})));
+  Future<void> feedback(String kind, String text, Map<String, String> about, {String? person}) => _go('POST', '/feedback', body: utf8.encode(jsonEncode({'kind': kind, 'text': text, ...about, 'person': ?person})));
+
+  /// The email someone chose to give us, so that we can help them.
+  Future<void> putPerson(String key, String email, Map<String, String> about) => _go('PUT', '/person/$key', body: utf8.encode(jsonEncode({'email': email, ...about})));
+  Future<void> seenPerson(String key, Map<String, String> about) => _go('POST', '/person/$key', body: utf8.encode(jsonEncode(about)));
+  Future<void> dropPerson(String key) => _go('DELETE', '/person/$key');
 }

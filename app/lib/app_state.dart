@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'package:cryptography/dart.dart' show DartSha256;
 import 'package:flutter/foundation.dart';
 import 'core/alarms.dart';
 import 'core/content.dart';
@@ -11,6 +12,7 @@ import 'core/insights.dart';
 import 'core/nudges.dart';
 import 'core/store.dart';
 import 'core/tasks.dart';
+import 'services/files.dart';
 import 'services/notify.dart';
 import 'services/server.dart';
 import 'services/watch.dart';
@@ -301,6 +303,7 @@ class AppState extends ChangeNotifier {
     });
     await reschedule();
     refreshContent().then((_) => sendStats()).ignore();
+    greet().ignore();
     if (auto) syncNow().ignore();
     if (inviting) checkInvite().ignore();
     backupIfDue();
@@ -393,6 +396,44 @@ class AppState extends ChangeNotifier {
     final seen = [...List<String>.from(ui['seen'] ?? const []), id];
     put({'ui': {...ui, 'seen': seen.length > 6 ? seen.sublist(seen.length - 6) : seen}}).ignore();
   }
+
+  // ---------- the person's own email, only if they want help from us ----------
+  // The key is made here and used for nothing else, so the server cannot tie
+  // the email to a mailbox, a photo or a backup.
+  String get email => map('person')['email'] ?? '';
+  static final _mail = RegExp(r'''^[^\s@<>"',;:()\\]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$''');
+  static bool goodEmail(String s) => s.length <= 254 && _mail.hasMatch(s);
+  /// The same short code stands in our admin panel.
+  String get userCode => email.isEmpty ? '' : hex(const DartSha256().hashSync(utf8.encode(map('person')['key'])).bytes).substring(0, 8).toUpperCase().replaceFirstMapped(RegExp('.{4}'), (m) => '${m[0]}-');
+  Future<Map<String, String>> _about() async => {'build': '$build', 'phone': await Files.phone(), 'lang': en ? 'en' : 'hg'};
+
+  /// An empty text removes the email from the server too. Throws when offline.
+  Future<void> setEmail(String s, {bool later = false}) async {
+    final p = map('person');
+    if (s.isEmpty) {
+      if (p.isNotEmpty) await server.dropPerson(p['key']);
+      return put({'person': null});
+    }
+    final next = {'key': p['key'] ?? hex(randomBytes(32)), 'email': s};
+    // Kept first when there is no hurry: it goes out when there is internet.
+    if (later) return put({'person': next});
+    await server.putPerson(next['key'], s, await _about());
+    await put({'person': {...next, 'day': today, 'build': build}});
+  }
+
+  Future<void> greet() async {
+    final p = map('person');
+    if (p.isEmpty || !server.on || (p['day'] == today && p['build'] == build)) return;
+    try {
+      p['day'] == null ? await server.putPerson(p['key'], p['email'], await _about()) : await server.seenPerson(p['key'], await _about());
+      if (map('person')['email'] == p['email']) await put({'person': {...p, 'day': today, 'build': build}});
+    } on ServerError catch (e) {
+      // Deleted by us, or refused: the app must not go on showing it.
+      if ((e.status == 404 || e.status == 400) && map('person')['email'] == p['email']) await put({'person': null});
+    }
+  }
+
+  Future<void> sendFeedback(String kind, String text, {required bool named}) async => server.feedback(kind, text, await _about(), person: named && email.isNotEmpty ? map('person')['key'] : null);
 
   // ---------- anonymous totals, only with permission ----------
   void count(String e, String k) {

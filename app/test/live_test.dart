@@ -89,7 +89,31 @@ void main() {
     await h.finishTask();
     await h.sendStats();
     expect(h.map('stats'), isEmpty);
-    await h.server.feedback('idea', 'live test', '1');
+    await h.sendFeedback('idea', 'live test, no name', named: true);
+    // An email typed offline goes out later; one typed online at once.
+    await h.setEmail('rahul@example.in', later: true);
+    await h.greet();
+    expect(h.map('person')['day'], h.today);
+    expect(h.userCode, matches(RegExp(r'^[0-9A-F]{4}-[0-9A-F]{4}$')));
+    // ignore: avoid_print
+    print('user code ${h.userCode}');
+    expect('${h.snapshot()}', isNot(contains('example.in')), reason: 'the partner never gets it');
+    await h.sendFeedback('bug', 'live test, with email', named: true);
+    await expectLater(h.setEmail('not an email'), throwsA(isA<ServerError>()));
+    expect(h.email, 'rahul@example.in');
+    // Deleted on the server: the app stops showing it.
+    final key = h.map('person')['key'];
+    await h.server.dropPerson(key);
+    await h.put({'person': {...h.map('person'), 'day': h.today - 1}});
+    await h.greet();
+    expect(h.email, '');
+    await h.setEmail('rahul@example.in');
+    await h.setEmail('');
+    expect(h.map('person'), isEmpty);
+    if (Platform.environment['KEEP'] != null) {
+      await h.setEmail('rahul@example.in');
+      await h.sendFeedback('bug', 'Notification nahi aata', named: true);
+    }
     await expectLater(h.redeem('GALAT'), throwsA(isA<ServerError>()));
   }, skip: url == null ? 'set SERVER to run' : false, timeout: const Timeout(Duration(minutes: 1)));
 }

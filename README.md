@@ -104,6 +104,7 @@ Message partner tak usi locked update me jaata hai jisme baaki jaankari jaati ha
 - **Emoji** (`ui/emoji.dart`): list `assets/emoji.json` (emojibase, MIT). `actOf` batata hai ki kaunsi emoji kaise hilegi.
 - **Surprise** (`ui/gift.dart`): 2.5D, yaani shape ki parten jo hilane par alag alag chalti hain. Shader ya model file nahi, isliye har screen par saaf.
 - **Chalti photo** (`core/movie.dart`): poore rang ke JPEG frame ek file me. GIF ke 256 rang se daane aate the; GIF ab sirf doosri app me share ya gallery me save karte waqt banta hai. 1.7.0 ya purani app ise nahi khol paati, dono phone update karo.
+- **Users** (admin, sirf owner): jinhone app me apna email diya. Email optional hai, uski key alag banti hai, isliye server use mailbox, photo ya backup se nahi jod sakta. App hatane par ya ek saal na kholne par mit jaata hai.
 - **Website** (`server/src/site.js`, `apk.js`): `/` English, `/hinglish` Hinglish, bina script aur cookie ke. APK admin se upload hoti hai, signature ki jaanch ke baad. Screenshots `server/admin/site/` me hain, asli app se liye hue.
 - **Admin, "Add many at once"** (`server/src/bulk.js`, `sheet.js`): shayari, love messages, This or that aur khane/saamaan ki list ke liye Excel template. Upload par pehle har row dikhti hai, phir save hota hai.
 

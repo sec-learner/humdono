@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:math';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:humdono/app_state.dart';
 import 'package:humdono/core/dates.dart';
 import 'package:humdono/core/store.dart';
@@ -163,6 +165,51 @@ void main() {
     await t.tap(find.text('Hinglish').last);
     await t.pumpAndSettle();
     expect(a.hindi, false);
+    await done(t, a);
+  });
+
+  testWidgets('email: optional at the start, checked, sent later, taken back', (t) async {
+    final calls = <String>[];
+    final a = AppState(store: MemoryStore(), notify: Notify(), server: Server('http://x', client: MockClient((r) async {
+      calls.add('${r.method} ${r.url.path.split('/')[3]} ${r.body}');
+      return http.Response('{}', 200);
+    })), now: () => DateTime(2026, 6, 10, 10));
+    await a.load(seed);
+    await show(t, a, const Onboarding(), size: const Size(390, 1100));
+    await t.tap(find.text('Start'));
+    await t.pumpAndSettle();
+    for (final x in ['Man', 'Married', 'I am 18 or older']) {
+      await t.tap(find.text(x));
+      await t.pumpAndSettle();
+    }
+    await t.enterText(find.byType(TextField).last, 'rahul@x');
+    await t.tap(find.text('Next'));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('That email does not look right. Please check it.'), findsOneWidget);
+    await t.enterText(find.byType(TextField).last, ' rahul@example.in ');
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Next'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Show today\'s idea'));
+    await t.pumpAndSettle();
+    expect(a.onboarded, true);
+    expect(a.onboarded, true);
+    // The phone's model is asked for outside the test's own clock.
+    Future<void> real() async {
+      for (var i = 0; i < 5; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 30)));
+        await t.pumpAndSettle();
+      }
+    }
+
+    await real();
+    expect(calls.where((c) => c.startsWith('PUT person') && c.contains('rahul@example.in')), hasLength(1));
+    await show(t, a, Scaffold(body: SingleChildScrollView(child: const EmailSheet())));
+    await t.tap(find.text('Remove my email'));
+    await real();
+    expect(calls.any((c) => c.startsWith('DELETE person')), true);
+    expect(a.email, '');
     await done(t, a);
   });
 
@@ -499,7 +546,7 @@ void main() {
         final screens = <Widget>[
           const Home(), const DayPage().scaffold, const RemindersPage().scaffold, const UsPage().scaffold, const ReminderEditor(), const PartnerWorkPage(), const LikesPage(),
           const SharePage(), const PairPage(), const PremiumPage(), const BackupPage(), const RestorePage(), const RecoveryPage('ABCDEFGHJKLMNPQRSTUV'), const SettingsPage(), const ReportPage(),
-          const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const Onboarding(),
+          const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const EmailSheet().scaffold, const FeedbackSheet().scaffold, const Onboarding(),
           const IdeasPage(), const MonthPage(), const BreathPage(), const InfoPage(), const AnswersPage(), const CalendarPage(), const InsightsPage(), DaySheet(d - 26).scaffold,
           const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const ChatPage(), const JoinedPage(), const MoreSheet().scaffold, const ActSheet({'id': 'l1', 'k': 'note', 'x': 'x', 'out': false}).scaffold, const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,
           const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(), const GamePage(), const RoundPage('r1'), const RoundPage('r2'), const RoundPage('gone'), const TripCards().scaffold, const StoryPage(), const GiftMaker(), const AlbumPage(), const PhotoSheet().scaffold, const WallSheet().scaffold, const QuickEdit().scaffold, const ChatSearch(), const PhotoPage('p1'), GiftPage(a.loveOf('g1')!),

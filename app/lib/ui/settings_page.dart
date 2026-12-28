@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import '../app_state.dart';
 import '../core/content.dart' show Tx;
 import '../services/server.dart';
 import 'backup_page.dart';
@@ -62,6 +63,7 @@ class SettingsPage extends StatelessWidget {
       Heading(a.tr('App ke baare me', 'About the app')),
       Rows([
         if (a.server.on) SwitchListTile(title: Text(a.tr('Anonymous ginti bhejo', 'Send anonymous counts')), subtitle: Text(a.tr('App kitni baar khuli, bas itna. Naam ya health data nahi.', 'How often the app is opened, that\'s all. No name, no health data.')), value: a.setting('stats', false), onChanged: (v) => a.set('stats', v)),
+        if (a.server.on) ListTile(title: Text(a.tr('Mera email', 'My email')), subtitle: Text(a.email.isEmpty ? a.tr('Zaroori nahi. Sirf isliye ki hum madad kar sakein.', 'Optional. Only so that we can help you.') : '${a.email}\n${a.tr('User code', 'User code')} ${a.userCode}'), trailing: const Icon(Icons.chevron_right), onTap: () => context.sheet(const EmailSheet())),
         if (a.server.on) ListTile(title: Text(a.tr('Feedback do', 'Send feedback')), trailing: const Icon(Icons.chevron_right), onTap: () => context.sheet(const FeedbackSheet())),
         for (final id in ['privacy', 'terms', 'delete-data']) if (page[id] != null) text(id, const Tx('', '')),
         ListTile(title: Text(a.tr('Photo kiski hain', 'Photo credits')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const CreditsPage())),
@@ -74,6 +76,7 @@ class SettingsPage extends StatelessWidget {
         if (!await context.sure(a.tr('Sab data mita dein?', 'Delete all data?'), a.tr('Is phone se sab kuch hamesha ke liye mit jayega.${cloud ? ' Cloud backup bhi mitega.' : ''}', 'Everything on this phone will be gone forever.${cloud ? ' The cloud backup will be deleted too.' : ''}'), a.tr('Mitao', 'Delete'), danger: true)) return;
         try {
           if (cloud) await a.cloudDelete();
+          if (a.email.isNotEmpty) await a.setEmail('');
         } on ServerError catch (e) {
           // Stop here: wiping now would throw away the only key that can delete the cloud copy.
           if (context.mounted) context.say(serverError(context, e));
@@ -124,10 +127,12 @@ class FeedbackSheet extends StatefulWidget {
 
 class _FeedbackSheetState extends State<FeedbackSheet> {
   final c = TextEditingController();
+  late final mail = TextEditingController(text: context.appNow.email);
   String kind = 'bug';
   @override
   void dispose() {
     c.dispose();
+    mail.dispose();
     super.dispose();
   }
 
@@ -138,12 +143,17 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
       Chips<String>(options: {'bug': a.tr('Dikkat', 'Problem'), 'idea': a.tr('Sujhav', 'Suggestion'), 'other': a.tr('Kuch aur', 'Something else')}, selected: {kind}, onTap: (k) => setState(() => kind = k)),
       const SizedBox(height: 12),
       TextField(controller: c, minLines: 4, maxLines: 8, maxLength: 2000, decoration: InputDecoration(labelText: a.tr('Kya hua, ya kya chahiye', 'What happened, or what would you like'))),
-      Text(a.tr('Ye hum padhte hain. Isme niji ya health ki baat mat likho.', 'We read these. Please don\'t include anything private or about your health.'), style: context.text.bodySmall),
+      EmailField(mail),
+      const SizedBox(height: 10),
+      Text(a.tr('Ye hum padhte hain, saath me app ka version aur phone ka model. Isme niji ya health ki baat mat likho.', 'We read this, together with the app version and phone model. Please don\'t include anything private or about your health.'), style: context.text.bodySmall),
       const SizedBox(height: 12),
       Doing(a.tr('Bhejo', 'Send'), () async {
         if (c.text.trim().isEmpty) return;
+        final m = mail.text.trim();
+        if (m.isNotEmpty && !AppState.goodEmail(m)) return context.say(badEmail(a));
         try {
-          await a.server.feedback(kind, c.text.trim(), '${a.build}');
+          if (m.isNotEmpty && m != a.email) await a.setEmail(m);
+          await a.sendFeedback(kind, c.text.trim(), named: m.isNotEmpty);
           if (!context.mounted) return;
           Navigator.pop(context);
           context.say(a.tr('Mil gaya. Shukriya.', 'Got it. Thank you.'));
@@ -151,6 +161,62 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
           if (context.mounted) context.say(serverError(context, e));
         }
       }),
+    ]);
+  }
+}
+
+String badEmail(AppState a) => a.tr('Ye email sahi nahi lag raha. Ek baar dekh lo.', 'That email does not look right. Please check it.');
+
+class EmailField extends StatelessWidget {
+  final TextEditingController c;
+  const EmailField(this.c, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app;
+    return TextField(controller: c, keyboardType: TextInputType.emailAddress, autocorrect: false, autofillHints: const [AutofillHints.email], decoration: InputDecoration(labelText: a.tr('Aapka email (zaroori nahi)', 'Your email (optional)'), helperText: a.tr('Sirf isliye ki dikkat aane par hum madad kar sakein.', 'Only so that we can help you if something goes wrong.'), helperMaxLines: 3));
+  }
+}
+
+class EmailSheet extends StatefulWidget {
+  const EmailSheet({super.key});
+  @override
+  State<EmailSheet> createState() => _EmailSheetState();
+}
+
+class _EmailSheetState extends State<EmailSheet> {
+  late final c = TextEditingController(text: context.appNow.email);
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  Future<void> _set(String s, String done) async {
+    final a = context.appNow;
+    try {
+      await a.setEmail(s);
+      if (!mounted) return;
+      Navigator.pop(context);
+      context.say(done);
+    } on ServerError catch (e) {
+      if (mounted) context.say(serverError(context, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      EmailField(c),
+      const SizedBox(height: 12),
+      Text(a.tr('Hume dikhega: ye email, app ka version, phone ka model aur app aakhri baar kab khuli. Chat, photo aur period ki jaankari kabhi nahi. Partner ko bhi ye email nahi dikhta.', 'We will see this email, the app version, your phone model and when the app was last opened. Never your chats, photos or period details. Your partner does not see this email either.'), style: context.text.bodySmall),
+      const SizedBox(height: 14),
+      Doing(a.tr('Save karo', 'Save'), () async {
+        final m = c.text.trim();
+        if (!AppState.goodEmail(m)) return context.say(badEmail(a));
+        await _set(m, a.tr('Save ho gaya.', 'Saved.'));
+      }),
+      if (a.email.isNotEmpty) Center(child: TextButton(style: TextButton.styleFrom(foregroundColor: context.pal.bad), onPressed: () => _set('', a.tr('Email hata diya. Server se bhi.', 'Email removed, from the server too.')), child: Text(a.tr('Mera email hatao', 'Remove my email')))),
     ]);
   }
 }

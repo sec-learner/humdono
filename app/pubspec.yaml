@@ -2,7 +2,7 @@ name: humdono
 description: "Humdono: roz ek chhota kaam, ek dusre ke liye."
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.8.1+12
+version: 1.9.0+13
 
 environment:
   sdk: ^3.14.4

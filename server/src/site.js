@@ -17,7 +17,7 @@ const EN = {
   priv: 'It stays between you two', facts: [
     ['Only your two phones can read the chat', 'Messages and photos are locked on one phone and opened on the other. Our server only passes on the locked parcel.'],
     ['She decides what he sees', 'Period and mood are shared only if she switches that on, and she can switch it off again at any time. Her notes are never shown to him.'],
-    ['No name, no number, no account', 'You connect with a link or a QR code. The app has no ads and does not ask where you are.'],
+    ['No phone number, no account', 'You connect with a link or a QR code. You may add an email so that we can help you, but you do not have to. The app has no ads and does not ask where you are.'],
   ],
   how: 'How to install it', steps: [['Download the file', 'Open this page on your Android phone and tap the button.'], ['Allow it once', 'Android asks because the app does not come from the Play Store. Allow your browser to install it.'], ['Do the same on the other phone', 'Then open Humdono, go to Us, and connect with a link or a QR code.']],
   update: 'Already have Humdono? Install the new version over the old one. Do not uninstall it first, or your data goes with it.',
@@ -38,7 +38,7 @@ const HG = {
   priv: 'Baat aap dono ke beech rehti hai', facts: [
     ['Chat sirf aapke do phone padh sakte hain', 'Message aur photo ek phone par lock hote hain aur dusre par khulte hain. Hamara server sirf band packet aage badhata hai.'],
     ['Kya dikhana hai, wife tay karti hai', 'Period aur mood tabhi share hote hain jab wo khud on karein, aur kabhi bhi wapas off kar sakti hain. Unke notes pati ko kabhi nahi dikhte.'],
-    ['Na naam, na number, na account', 'Link ya QR code se judte ho. App me ads nahi hain, aur ye nahi poochhti ki aap kahan ho.'],
+    ['Na phone number, na account', 'Link ya QR code se judte ho. Madad ke liye email de sakte ho, par zaroori nahi. App me ads nahi hain, aur ye nahi poochhti ki aap kahan ho.'],
   ],
   how: 'Install kaise karein', steps: [['File download karo', 'Ye page apne Android phone par kholo aur button dabao.'], ['Ek baar allow karo', 'Android isliye poochhta hai kyunki app Play Store se nahi aayi. Apne browser ko install karne do.'], ['Dusre phone par bhi yahi karo', 'Phir Humdono kholo, Us me jao, aur link ya QR code se jud jao.']],
   update: 'Humdono pehle se hai? Naya version purane ke upar hi install karo. Pehle uninstall mat karna, warna data bhi chala jayega.',

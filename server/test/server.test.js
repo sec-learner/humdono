@@ -304,3 +304,29 @@ test('many items from one sheet: checked first, saved after, only by editors', a
   const it = await db.items.findOne({ kind: 'love', id: c.j.rows[0].id }); assert.deepEqual([it.data.text.hi, it.data.text.hg, it.data.mood, it.status], ['तुम हो तो सब है', 'Tum ho to sab hai', 'pyar', 'live']);
   assert.equal((await call('POST', '/admin/api/bulk/love/save', { cookie: editor, body: { file: csv, status: 'live' } })).s, 422, 'the same file twice adds nothing');
 });
+test('users who gave their email: found, helped, blocked and forgotten', async () => {
+  const key = hex(), id = sha(key), path = `/api/v1/person/${key}`, put = (email, k = key) => call('PUT', `/api/v1/person/${k}`, { body: { email, build: '13', phone: 'Xiaomi X, Android 14\n', lang: 'hg', note: 'hack', blocked: 1 } });
+  for (const bad of ['', 'x', 'a@b', 'a b@c.in', '<x>@c.in', `${'a'.repeat(255)}@c.in`, { $ne: 1 }]) assert.equal((await put(bad)).s, 400, JSON.stringify(bad));
+  assert.equal((await put('a@b.in', 'short')).s, 400); assert.equal((await call('POST', path, { body: { build: '13' } })).s, 404, 'only an email makes a user');
+  assert.equal((await put(' Priya.K+x@Example.in ')).s, 200); assert.equal((await put('other@example.in', hex())).s, 200);
+  const row = await db.people.findOne({ _id: id }); assert.deepEqual([row.email, row.phone, row.note, row.blocked], ['priya.k+x@example.in', 'Xiaomi X, Android 14', '', 0]);
+  const fb = (body) => call('POST', '/api/v1/feedback', { body: { kind: 'bug', build: '13', ...body } });
+  assert.equal((await fb({ text: 'named one', person: key })).s, 201); assert.equal((await fb({ text: 'nameless one' })).s, 201); assert.equal((await fb({ text: 'stranger', person: hex() })).s, 201);
+
+  const ed = await login('editor');
+  for (const [m, p] of [['GET', ''], ['GET', `/${id}`], ['PUT', `/${id}`], ['DELETE', `/${id}`]]) { assert.equal((await call(m, `/admin/api/people${p}`, { cookie: ed, body: m === 'PUT' ? {} : undefined })).s, 403); assert.equal((await call(m, `/admin/api/people${p}`, { body: m === 'PUT' ? {} : undefined })).s, 401); }
+  const code = `${id.slice(0, 4)}-${id.slice(4, 8)}`.toUpperCase(), seen = async (cookie, text) => (await call('GET', '/admin/api/feedback', { cookie })).j.find((f) => f.text === text);
+  assert.deepEqual((await seen(owner, 'named one')).user, { code, id, email: 'priya.k+x@example.in' }); assert.deepEqual((await seen(ed, 'named one')).user, { code }, 'editors do not see emails');
+  for (const t of ['nameless one', 'stranger']) assert.equal((await seen(owner, t)).user, null); assert.equal((await seen(ed, 'named one')).person, undefined);
+
+  const find = async (q, show = 'all') => (await call('GET', `/admin/api/people?${new URLSearchParams({ q, show })}`, { cookie: owner })).j.list.map((p) => p.email);
+  assert.equal((await find('')).length, 2); assert.deepEqual(await find('PRIYA'), ['priya.k+x@example.in']); assert.deepEqual(await find('.k+x@'), ['priya.k+x@example.in']); assert.deepEqual(await find(code), ['priya.k+x@example.in']);
+  assert.deepEqual(await find('.*'), []); assert.deepEqual(await find('', 'open'), ['priya.k+x@example.in']); assert.deepEqual(await find('', 'blocked'), []); assert.equal((await find('', 'month')).length, 2);
+  assert.equal((await call('PUT', `/admin/api/people/${id}`, { cookie: owner, body: { blocked: true, note: ' Old phone ' } })).s, 200);
+  assert.equal((await fb({ text: 'again', person: key })).s, 403); await put('new@example.in'); assert.deepEqual(await find('', 'blocked'), ['new@example.in'], 'a new email does not lift the block');
+  const one = (await call('GET', `/admin/api/people/${id}`, { cookie: owner })).j; assert.deepEqual([one.note, one.list.map((f) => f.text)], ['Old phone', ['named one']]);
+
+  assert.equal((await call('DELETE', `/admin/api/people/${id}`, { cookie: owner })).s, 200); assert.equal((await call('POST', path, { body: {} })).s, 404); assert.equal((await seen(owner, 'named one')).user, null);
+  assert.equal((await db.feedback.findOne({ text: 'named one' })).person, undefined); assert.ok(!JSON.stringify(await db.audit.find({ action: /^user / }).toArray()).includes('example.in'), 'the log holds no emails');
+  await put('priya@example.in'); assert.equal((await call('DELETE', path)).s, 200); assert.equal(await db.people.countDocuments({ _id: id }), 0);
+});
