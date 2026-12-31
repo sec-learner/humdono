@@ -66,7 +66,7 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 
 ## Content ke naye hisse
 
-`question` (roz ka sawaal), `idea` (date aur gift), `event` (tyohaar). Diwali jaise din ki date har saal badalti hai: admin panel me “Same date every year” off rakh kar sahi date daalo.
+`question` (roz ka sawaal), `idea` (date aur gift), `event` (tyohaar). 63 tyohaar aur khaas din hain, wish ki lines aur saath karne ke idea ke saath (`ui/fest_page.dart`). Diwali jaise din ki date har saal badalti hai: admin me “Same date every year” off rakho, agli date daalo, aur neeche aage ke saal ki dates. 2031 tak ki dates bhari hui hain (panchang ke hisaab se nikaali, Eid chaand par ek din badal sakti hai). Aage ke saal ki dates 2031 se pehle admin me jodni hongi.
 
 `love` (pyar ke message aur coupon) aur `shayari`. Shayari me shayar ke dehant ka saal zaroori hai: 60 saal poore na hue hon to server save nahi karta. Apni likhi line ke liye saal 0 daalo. Text hamesha kisi chhapi kitaab se milao.
 
@@ -87,6 +87,14 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 Message, GIF, khane ki farmaish, “ghar aa rahe hain”, thank you aur roz ke sawaal ke jawab, sab “Chat” me jama rehte hain. Ghadi = jaana baaki, ek tick = server tak, do tick = unke phone tak. “Padh liya” kabhi nahi dikhta. 500 se zyada hone par purane message `love:0`, `love:1` naam ke hisson me chale jaate hain, chat me dikhte rehte hain.
 
 Message partner tak usi locked update me jaata hai jisme baaki jaankari jaati hai. Partner ka phone le le to dobara nahi bheja jaata. “Dekh liya” kabhi nahi dikhaya jaata, sirf wo reaction jo partner khud de.
+
+Ek message par dono apna emoji laga sakte hain. Paane wale ka emoji pehle jaisa `r` me hai (purani app bhi dikhati hai), baaki sab `em` me: `e1` mera, `e2` partner ka. Dono phone par 1.11.0 chahiye.
+
+## Ek dusre ke baare me
+
+`ui/know_page.dart`: “About partner” me wo sab jo partner ne dikhana chuna hai (period ki pichhli aur agli date, pasand, kaam ka waqt), “About me” me apni pasand. Har cheez ka switch Us > Kya dikhana hai me, shuru me off. “Where do I find it?” page har cheez ka seedha raasta hai: naya feature ho to wahan bhi jodo.
+
+App din me ek baar `GET /api/v1/app` se dekhti hai ki website par nayi APK hai ya nahi, aur Today par card dikhati hai.
 
 ## Ghar aur khana
 

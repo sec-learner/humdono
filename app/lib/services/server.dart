@@ -78,6 +78,11 @@ class Server {
   Future<void> seenLogin(String write) => _go('GET', '/account', headers: {'x-write-token': write});
   Future<void> dropLogin(String write) => _go('DELETE', '/account', headers: {'x-write-token': write});
 
+  Future<Map<String, dynamic>> latest() async {
+    final j = jsonDecode(utf8.decode((await _go('GET', '/app')).bodyBytes)) as Map;
+    return j['code'] is int && j['version'] is String ? {'code': j['code'], 'version': j['version']} : {};
+  }
+
   Future<Set<String>> parts(String id, String write) async => {...List<String>.from(jsonDecode((await _go('GET', '/backup/$id/parts', headers: {'x-write-token': write})).body)['parts'])};
   Future<void> putPart(String id, String write, String name, List<int> data) => _go('PUT', '/backup/$id/parts/$name', body: data, headers: {'x-write-token': write}, wait: 120);
   Future<Uint8List> getPart(String id, String name) async => (await _go('GET', '/backup/$id/parts/$name', wait: 120)).bodyBytes;

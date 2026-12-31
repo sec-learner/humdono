@@ -17,6 +17,7 @@ const Lab reminderTypes = {
 };
 const Lab repeats = {'once': ('Ek baar', 'Once'), 'daily': ('Roz', 'Daily'), 'weekly': ('Hafte me', 'Weekly'), 'monthly': ('Mahine me', 'Monthly')};
 const Lab shareLabels = {
+  'about': ('“Mere baare me”', '“About me”'), 'history': ('Pichhle period ki dates', 'Dates of past periods'),
   'phase': ('Aaj kaisa din ho sakta hai', 'How today may feel'), 'range': ('Agle period ki range', 'Next period range'), 'symptoms': ('Aaj ke symptoms', 'Today\'s symptoms'),
   'need': ('“Aaj mujhe chahiye”', '“Today I need”'), 'work': ('Mera kaam ka waqt', 'My work hours'), 'day': ('“Aaj mera din”', '“My day today”'),
   'preg': ('Pregnancy ka hafta', 'Pregnancy week'), 'shop': ('Bazaar ki list', 'Shopping list'), 'dates': ('Birthday aur checkup ki dates', 'Birthday and checkup dates'),
@@ -60,6 +61,27 @@ Map<String, String>? offers(AppState a, J x) {
   final l = repliesTo(x);
   return l == null ? null : {if (asksToBring(x)) 'none': say(a, l)['none']!, for (final e in say(a, l).entries) if (e.key != 'none') e.key: e.value};
 }
+/// What a person tells about themselves, for the partner to look up.
+const Lab aboutFields = {
+  'food': ('Khane me sabse pasand', 'Favourite food'), 'drink': ('Chai ya coffee, kaisi', 'Tea or coffee, and how'), 'sweet': ('Meetha ya snack', 'Sweet or snack'), 'nofood': ('Jo nahi khaate', 'What I don\'t eat'),
+  'gift': ('Kaisa gift achha lagta hai', 'Gifts I like'), 'colour': ('Pasand ka rang', 'Favourite colour'), 'size': ('Kapde, joote, ring ka size', 'Clothes, shoe and ring size'), 'song': ('Gaana ya film', 'Song or film'),
+  'low': ('Mann udaas ho to kya achha lagta hai', 'What helps when I feel low'), 'angry': ('Gussa aaye to kya karein', 'What to do when I am angry'), 'bad': ('Kya achha nahi lagta', 'What bothers me'), 'dream': ('Ek sapna', 'A dream of mine'),
+  'pain': ('Period ke dino me kya aaraam deta hai', 'What helps me during my period'),
+};
+const Lab festGroups = {
+  'hindu': ('Hindu', 'Hindu'), 'muslim': ('Muslim', 'Muslim'), 'sikh': ('Sikh', 'Sikh'), 'isai': ('Isai', 'Christian'), 'jain': ('Jain aur Bauddh', 'Jain and Buddhist'), 'kshetra': ('Alag alag rajya', 'Regional'),
+  'desh': ('Desh aur chhutti', 'National'), 'pyar': ('Pyar wale din', 'For couples'), 'parivaar': ('Parivaar aur dost', 'Family and friends'),
+};
+
+/// Whether the receiver's emoji on this message travels as its answer `r`.
+bool _asAnswer(J x) => x['out'] != true && repliesTo(x) == null && !ownButtons.contains(x['k']);
+/// My emoji on a message, and theirs. Each person has one.
+String? myMark(J x) => _asAnswer(x) ? reactionOf(x['r']) : x['e1'];
+String? theirMark(J x) => x['out'] == true && repliesTo(x) == null && !ownButtons.contains(x['k']) ? reactionOf(x['r']) : x['e2'];
+Future<void> setMark(AppState a, J x, String? emoji) async {
+  _asAnswer(x) ? await a.reactLove(x['id'], emoji == null ? null : reactionKey(emoji)) : await a.markLove(x['id'], emoji);
+  if (a.auto) a.syncNow().ignore();
+}
 /// Kinds whose bubble has buttons of its own.
 const ownButtons = {'game', 'choose', 'round', 'picks'};
 const Lab groups = {
@@ -76,6 +98,7 @@ const reactions = {'heart': '❤️', 'hug': '🤗', 'laugh': '😄', 'eyes': '�
 String? reactionOf(String? r) => reactions[r] ?? r;
 String reactionKey(String emoji) => reactions.entries.where((e) => e.value == emoji).firstOrNull?.key ?? emoji;
 const Lab shareNotes = {
+  'about': ('Pasand, size, kya achha nahi lagta: jo aapne likha', 'Likes, sizes, what bothers you: what you wrote'), 'history': ('Kab aaya tha aur kab khatam hua, pichhle 6', 'When it came and ended, the last 6'),
   'meds': ('Sirf ginti, dawai ka naam nahi', 'Only the count, never the medicine name'), 'info': ('Blood group, allergy, doctor', 'Blood group, allergies, doctor'),
   'phase': ('Sirf “aaram ke din” jaisi baat, date nahi', 'Only words like “days of rest”, no dates'), 'range': ('3 se 5 din ki range, taaki tayyari ho sake', 'A 3 to 5 day range, so they can prepare'),
   'symptoms': ('Sirf aaj ke, notes kabhi nahi', 'Only today\'s, never your notes'),

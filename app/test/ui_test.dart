@@ -10,7 +10,9 @@ import 'package:humdono/core/store.dart';
 import 'package:humdono/services/notify.dart';
 import 'package:humdono/services/server.dart';
 import 'package:humdono/ui/emoji.dart';
+import 'package:humdono/ui/fest_page.dart';
 import 'package:humdono/ui/fun_page.dart';
+import 'package:humdono/ui/know_page.dart';
 import 'package:humdono/ui/gift.dart';
 import 'package:humdono/ui/photo_page.dart';
 import 'package:humdono/ui/round_page.dart';
@@ -256,10 +258,49 @@ void main() {
     await t.pumpAndSettle();
     await t.pageBack();
     await t.pumpAndSettle();
+    // The list of first steps goes, then the login card alone asks once more.
+    await t.tap(find.text('Hide this card'));
+    await t.pumpAndSettle();
     await t.tap(find.text('Not now'));
     await t.pumpAndSettle();
     expect(find.text('Make a login'), findsNothing);
     expect(calls.where((c) => c.contains('account')), isEmpty);
+    await done(t, a);
+  });
+
+  testWidgets('a festival wish goes out, and I can react to my own message', (t) async {
+    final a = await make(mode: 'husband', lang: 'en');
+    await a.put({'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'peer': {'n': 'Priya', 'm': 'wife', 'hist': [[a.today - 1, null], [a.today - 30, a.today - 26]], 'about': {'food': 'Rajma'}}});
+    await show(t, a, const FestPage(), size: const Size(390, 6000));
+    await t.tap(find.text('Muslim'));
+    await t.pumpAndSettle();
+    expect(find.text('🪔'), findsNothing);
+    await t.tap(find.text('All'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('दिवाली'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Another line'));
+    await t.pumpAndSettle();
+    final line = a.festival('e-diwali')!.wishes[1].get(true);
+    expect(find.text(line), findsOneWidget);
+    await a.sendLove('fest', line, extra: {'e': 'e-diwali'});
+    await t.pumpWidget(const SizedBox());
+    await show(t, a, const ChatPage());
+    await t.longPress(find.text(line));
+    await t.pumpAndSettle();
+    await t.tap(find.byWidgetPredicate((w) => w is BigEmoji && w.emoji == '😍'));
+    await t.pumpAndSettle();
+    expect(a.allLove.single['e1'], '😍');
+    expect(find.text('😍'), findsOneWidget);
+    // What she shows is in one place.
+    await show(t, a, const PartnerPage(), size: const Size(390, 3000));
+    expect(find.textContaining('On their period, day 2'), findsWidgets);
+    expect(find.text('Rajma'), findsOneWidget);
+    expect(find.textContaining('after 29 days'), findsOneWidget);
+    await show(t, a, const HelpPage(), size: const Size(390, 3000));
+    await t.enterText(find.byType(TextField), 'pin');
+    await t.pumpAndSettle();
+    expect(find.byType(ListTile), findsOneWidget);
     await done(t, a);
   });
 
@@ -563,7 +604,7 @@ void main() {
         await a.put({
           'periods': [{'s': d - 59, 'e': d - 55}, {'s': d - 26, 'e': d - 22}],
           'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'share': {'phase': true},
-          'peer': {'n': 'Priyadarshini', 'phases': [[d, 'slow']], 'range': [d + 2, d + 5], 'need': {'d': d, 'v': 'chai'}, 'day': {'d': d, 'v': ['tired', 'talk']}, 'sym': {'d': d, 'v': ['cramps', 'mood']}, 'work': {'days': [1, 2, 3, 4, 5], 'start': 600, 'end': 1140, 'leave': 540, 'off': []}, 'care': [d]},
+          'peer': {'n': 'Priyadarshini', 'phases': [[d, 'slow']], 'range': [d + 2, d + 5], 'hist': [[d - 27, d - 23], [d - 56, d - 51]], 'about': {'food': 'Rajma chawal, maa ke haath jaisa', 'angry': 'Thodi der akela chhod do, phir chai'}, 'need': {'d': d, 'v': 'chai'}, 'day': {'d': d, 'v': ['tired', 'talk']}, 'sym': {'d': d, 'v': ['cramps', 'mood']}, 'work': {'days': [1, 2, 3, 4, 5], 'start': 600, 'end': 1140, 'leave': 540, 'off': []}, 'care': [d]},
           'reminders': [{'id': 'a', 'type': 'medicine', 'title': 'BP ki dawai subah khane ke baad', 't': 540, 'rep': 'weekly', 'wds': [1, 2, 3, 4, 5, 6, 7], 'day': d, 'on': true, 'stock': 3}, {'id': 'b', 'type': 'birthday', 'title': 'Mummy ji ka birthday', 't': 540, 'day': d + 3, 'on': true}],
           'chores': [{'id': 'c', 'title': 'Doodh', 'mine': true, 'at': 1}, {'id': 'e', 'title': 'Bijli ka bill', 'mine': false, 'at': 1}],
           'shop': [{'id': 's', 'title': 'Atta aur doodh aur bachche ki dawai', 'got': true, 'at': 1}],
@@ -586,6 +627,7 @@ void main() {
             {'id': 'c1', 'd': d, 'at': 34, 'k': 'choose', 'x': 'Raat ko kya khayein? Tum chuno.', 'o': ['Paneer butter masala', 'Sarson ka saag, makki ki roti'], 'out': false, 'seen': d}, {'id': 'c2', 'd': d, 'at': 35, 'k': 'choose', 'x': 'Aaj kya khayein?', 'o': ['Poha', 'Upma'], 'r': '1', 'out': true},
             {'id': 'b2', 'd': d, 'at': 36, 'k': 'bring', 'x': 'Aaj hi ye chahiye: Doodh ×2, Dhaniya, mirch, nimbu', 'o': ['Doodh ×2', 'Dhaniya, mirch, nimbu'], 'r': 'got:0', 'out': false, 'seen': d},
             {'id': 'y2', 'd': d, 'at': a.clockNow().millisecondsSinceEpoch - 600000, 'k': 'way', 'x': 'Raaste me hoon', 'st': 'left', 'v': '🚌', 'eta': 620, 'out': false, 'seen': d}, {'id': 'y3', 'd': d, 'at': a.clockNow().millisecondsSinceEpoch - 500000, 'k': 'way', 'x': 'Raaste me hoon', 'st': 'near', 'out': true}, {'id': 'y4', 'd': d, 'at': a.clockNow().millisecondsSinceEpoch - 5 * 3600000, 'k': 'way', 'x': 'Kab tak ghar aana hoga?', 'st': 'ask', 'out': false, 'seen': d},
+            {'id': 'f1', 'd': d, 'at': 40, 'k': 'fest', 'x': 'Shubh Diwali! Mere ghar ki roshni tum ho.', 'e': 'e-diwali', 'out': false, 'seen': d, 'e1': '😍', 'e2': '❤️'}, {'id': 'f2', 'd': d, 'at': 41, 'k': 'fest', 'x': 'Naya tyohaar', 'e': 'e-kal', 'out': true, 'r': 'e:🔥', 'e1': '😄'},
             {'id': 'l5', 'd': d, 'at': 5, 'k': 'coupon', 'x': 'Ek date', 'out': true, 'r': 'hug', 'u': d},
           ],
           'info': {'blood': 'B+'}, 'gifts': [{'id': 'g', 'x': 'Haath ki ghadi', 'p': 125000, 'got': false}],
@@ -597,6 +639,7 @@ void main() {
           const Home(), const DayPage().scaffold, const RemindersPage().scaffold, const UsPage().scaffold, const ReminderEditor(), const PartnerWorkPage(), const LikesPage(),
           const SharePage(), const PairPage(), const PremiumPage(), const BackupPage(), const RestorePage(), const MakeLoginPage(), const LoginPage(), const RecoveryPage('ABCDEFGHJKLMNPQRSTUV'), const SettingsPage(), const ReportPage(),
           const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const EmailSheet().scaffold, const FeedbackSheet().scaffold, const Onboarding(),
+          const FestPage(), const FestDay('e-diwali'), FestCardPage({'id': 'f1', 'k': 'fest', 'x': 'Shubh Diwali! Mere ghar ki roshni tum ho.', 'e': 'e-diwali', 'out': false}), const PartnerPage(), const AboutMePage(), const HelpPage(),
           const IdeasPage(), const MonthPage(), const BreathPage(), const InfoPage(), const AnswersPage(), const CalendarPage(), const InsightsPage(), DaySheet(d - 26).scaffold,
           const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const ChatPage(), const JoinedPage(), const MoreSheet().scaffold, const ActSheet({'id': 'l1', 'k': 'note', 'x': 'x', 'out': false}).scaffold, const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,
           const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(), const GamePage(), const RoundPage('r1'), const RoundPage('r2'), const RoundPage('gone'), const TripCards().scaffold, const StoryPage(), const GiftMaker(), const AlbumPage(), const PhotoSheet().scaffold, const WallSheet().scaffold, const QuickEdit().scaffold, const ChatSearch(), const PhotoPage('p1'), GiftPage(a.loveOf('g1')!),

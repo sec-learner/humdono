@@ -44,6 +44,7 @@ test('from the admin panel to the phone', async () => {
   assert.match(await text('/'), /opens here soon/, 'an upload alone changes nothing'); assert.equal((await upload(b)).s, 409);
   assert.equal((await api('POST', `/apk/${up.j.id}/live`, owner, { on: true })).s, 200);
   for (const p of ['/', '/hinglish']) assert.match(await text(p), /href="\/download\/humdono-1\.0\.0\.apk"/);
+  const v = await (await get('/api/v1/app')).json(); assert.equal(v.version, '1.0.0'); assert.ok(v.code > 0); assert.deepEqual(Object.keys(v), ['code', 'version'], 'nothing else is told');
   const url = '/download/humdono-1.0.0.apk', r = await get(url); assert.ok(Buffer.from(await r.arrayBuffer()).equals(b));
   assert.deepEqual([r.headers.get('content-type'), r.headers.get('content-length'), r.headers.get('content-disposition')], ['application/vnd.android.package-archive', String(b.length), 'attachment; filename="humdono-1.0.0.apk"']);
   const tag = r.headers.get('etag');

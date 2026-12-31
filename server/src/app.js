@@ -306,6 +306,8 @@ export async function createApp(db, { trustProxy = false, secureCookie = true, a
   for (const [path, hinglish] of [['/', false], ['/hinglish', true]]) on('GET', path, async (c) => { const a = await apkLive(); html(c, landing(hinglish, a && { ...a, href: `/download/${apkName(a)}` })); });
 
   let streams = 0;
+  // The app asks once a day whether the website has a newer one.
+  on('GET', '/api/v1/app', async (c) => { limit(`app:${c.ip}`, 6000, HOUR); const a = await apkLive(); return a ? { code: a.code, version: a.version } : {}; });
   on('GET', '/download/:file', async (c) => {
     limit(`apk:${c.ip}`, 300, HOUR);
     const a = await apkLive(); if (!a) { c.res.writeHead(302, { location: '/' }).end(); return; }

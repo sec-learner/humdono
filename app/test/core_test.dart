@@ -10,6 +10,7 @@ import 'package:humdono/core/movie.dart';
 import 'package:humdono/core/photo.dart';
 import 'package:image/image.dart' as img;
 import 'package:humdono/app_state.dart';
+import 'package:humdono/ui/labels.dart';
 import 'package:humdono/core/alarms.dart';
 import 'package:humdono/core/content.dart';
 import 'package:humdono/core/crypto.dart';
@@ -383,6 +384,77 @@ void main() {
       await h.syncNow();
       await w.syncNow();
       expect(relay.quiet.length, n, reason: 'the two phones must fall silent');
+    });
+    test('both put their own emoji on the same message, and take it back', () async {
+      final (w, h) = await couple(relay: FakeRelay());
+      Future<void> both() async {
+        for (var i = 0; i < 3; i++) {
+          await w.syncNow();
+          await h.syncNow();
+        }
+      }
+
+      await w.sendLove('note', 'Tum ho to ghar hai');
+      await w.sendLove('bring', 'Doodh', extra: {'o': ['Doodh']});
+      await both();
+      final [n, b] = [for (final x in h.list('love')) x['id'] as String];
+      await setMark(h, h.loveOf(n)!, '❤️');
+      await setMark(w, w.loveOf(n)!, '😂');
+      await setMark(h, h.loveOf(b)!, '👍');
+      await setMark(w, w.loveOf(b)!, '🙏');
+      await h.reactLove(b, 'ok');
+      await both();
+      for (final id in [n, b]) {
+        expect([myMark(w.loveOf(id)!), theirMark(w.loveOf(id)!)], [theirMark(h.loveOf(id)!), myMark(h.loveOf(id)!)]);
+      }
+      expect([myMark(w.loveOf(n)!), theirMark(w.loveOf(n)!), myMark(w.loveOf(b)!), theirMark(w.loveOf(b)!), w.loveOf(b)!['r']], ['😂', '❤️', '🙏', '👍', 'ok']);
+      await setMark(w, w.loveOf(n)!, null);
+      await both();
+      expect([theirMark(h.loveOf(n)!), myMark(h.loveOf(n)!)], [null, '❤️']);
+      expect(w.updateWaiting || h.updateWaiting, false);
+    });
+    test('period dates and "about me" are seen only when turned on', () async {
+      final (w, h) = await couple(relay: FakeRelay());
+      final d = w.today;
+      await w.put({'periods': [for (final s in [84, 56, 28]) {'s': d - s, 'e': d - s + 4}], 'about': {'food': 'Rajma'}});
+      Future<void> both() async {
+        await w.syncNow();
+        await h.syncNow();
+      }
+
+      await w.share('need', true);
+      await both();
+      expect([h.peer['about'], h.peerPeriods.length], [null, 0]);
+      await w.share('about', true);
+      await w.share('history', true);
+      await both();
+      expect(h.peer['about'], {'food': 'Rajma'});
+      expect([for (final p in h.peerPeriods) (p.start, p.end)], [(d - 28, d - 24), (d - 56, d - 52), (d - 84, d - 80)]);
+      await w.share('history', false);
+      await both();
+      expect(h.peerPeriods, isEmpty);
+    });
+    test('festivals: the right day in every year, and reminders only for chosen ones', () async {
+      var now = DateTime(2027, 10, 20, 9);
+      final a = AppState(store: MemoryStore(), notify: Notify(), server: Server(''), now: () => now);
+      await a.load(File('assets/content.json').readAsStringSync());
+      await a.put({'profile': {'name': 'A', 'partner': 'B', 'mode': 'husband', 'married': true}});
+      final e = a.festival('e-diwali')!, small = a.festival('e-govardhan')!;
+      expect(a.eventDay(e), dayOf(DateTime(2027, 10, 29)));
+      expect([a.follows(e), a.follows(small)], [true, false]);
+      expect(a.alarms().where((x) => x.title.contains('Diwali') || x.title.contains('दिवाली')).length, 2);
+      expect(a.alarms().where((x) => x.title.contains('गोवर्धन') || x.title.contains('Govardhan')), isEmpty);
+      await a.follow(small, true);
+      await a.follow(e, false);
+      expect([a.alarms().where((x) => x.title.contains('Diwali') || x.title.contains('दिवाली')).length, a.alarms().where((x) => x.title.contains('गोवर्धन') || x.title.contains('Govardhan')).length], [0, 2]);
+      now = DateTime(2028, 1, 2, 9);
+      expect(a.eventDay(e), dayOf(DateTime(2028, 10, 17)));
+      for (final f in a.content.events) {
+        expect([f.wishes.isNotEmpty, f.tips.isNotEmpty, f.yearly || f.more.isNotEmpty], [true, true, true], reason: f.id);
+      }
+      for (var i = 1; i < a.festivals.length; i++) {
+        expect(a.festivals[i].$1 >= a.festivals[i - 1].$1, true);
+      }
     });
     test('food and errands: a request, an answer, and coming home', () async {
       final relay = FakeRelay();

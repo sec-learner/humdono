@@ -12,7 +12,9 @@ import 'chat_page.dart';
 import 'cycle_page.dart';
 import 'day_page.dart';
 import 'emoji.dart' show burst;
+import 'fest_page.dart';
 import 'kit.dart';
+import 'know_page.dart';
 import 'labels.dart';
 import 'lists.dart';
 import 'love_page.dart';
@@ -199,11 +201,14 @@ class TodayTab extends StatelessWidget {
     return Body([
       Row(children: [
         Expanded(child: Text('${weekdayName(weekdayOf(a.today), a.en)}, ${shortDate(a.today)}', style: context.text.bodySmall)),
+        IconButton(tooltip: a.tr('Kya kahan milega', 'Where do I find it?'), onPressed: () => context.go(const HelpPage()), icon: const Icon(Icons.help_outline)),
         IconButton(tooltip: a.tr('Settings', 'Settings'), onPressed: () => context.go(const SettingsPage()), icon: const Icon(Icons.settings_outlined)),
       ]),
       const LoveArrived(),
       const TripCards(),
       const ToBring(),
+      const NewerCard(),
+      const FestCard(),
       Text(a.tr('Aaj main ${a.partner} ke liye kya karun?', 'What can I do for ${a.partner} today?'), style: context.text.headlineMedium),
       const SizedBox(height: 14),
       Panel(
@@ -242,7 +247,8 @@ class TodayTab extends StatelessWidget {
         const SizedBox(height: 8),
         Text(a.connected ? a.tr('Is hafte: baayen aap, daayen ${a.partner}', 'This week: you on the left, ${a.partner} on the right') : a.tr('Is hafte aapne ${a.weekCount} kaam kiye', 'Things you did this week: ${a.weekCount}'), style: context.text.bodySmall),
       ])),
-      if (a.server.on && a.premium && a.loginEmail.isEmpty && a.map('ui')['askLogin'] != 'no')
+      const StartCard(),
+      if (!StartCard.showing(a) && a.server.on && a.premium && a.loginEmail.isEmpty && a.map('ui')['askLogin'] != 'no')
         Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(a.tr('Phone kho jaye to bhi sab bacha rahe', 'Keep everything, even if you lose this phone'), style: context.text.titleMedium),
           const SizedBox(height: 4),
@@ -274,7 +280,11 @@ class TodayTab extends StatelessWidget {
         DayMoodChips(onPicked: () => _offerShare(context, 'day')),
       const SizedBox(height: 14),
       OutlinedButton.icon(onPressed: () => context.sheet(const ThankSheet()), icon: Icon(Icons.favorite, color: p.haldi), label: Text(a.tr('${a.partner} ko Thank you bolo', 'Say thank you to ${a.partner}'))),
-      if (soon.isNotEmpty) ...[Heading(a.tr('Aane wale din', 'Coming up')), Rows([for (final s in soon) ListTile(title: Text(s.$2), trailing: Text(s.$3, style: context.text.bodySmall))])],
+      Heading(a.tr('Aane wale din', 'Coming up')),
+      Rows([
+        for (final s in soon) ListTile(title: Text(s.$2), trailing: Text(s.$3, style: context.text.bodySmall)),
+        ListTile(leading: const Icon(Icons.celebration_outlined), title: Text(a.tr('Saal bhar ke tyohaar', 'Festivals of the year')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const FestPage())),
+      ]),
     ]);
   }
 
@@ -307,7 +317,7 @@ class TodayTab extends StatelessWidget {
     if (a.setting('festivals', true)) {
       for (final e in a.content.events) {
         final n = a.eventDay(e);
-        if (n != null && n - a.today <= 14) out.add((n, '${e.title.get(a.hindi)}. ${e.body.get(a.hindi)}', at(n)));
+        if (n != null && n - a.today <= 14 && a.follows(e)) out.add((n, '${e.emoji} ${e.title.get(a.hindi)}', at(n)));
       }
     }
     final c = a.periodOn ? a.cycle : null;
@@ -319,7 +329,9 @@ class TodayTab extends StatelessWidget {
 }
 
 class PartnerToday extends StatelessWidget {
-  const PartnerToday({super.key});
+  /// With a way to everything else they show.
+  final bool all;
+  const PartnerToday({super.key, this.all = true});
   @override
   Widget build(BuildContext context) {
     final a = context.app, w = a.peerWork, peer = a.peer;
@@ -333,7 +345,9 @@ class PartnerToday extends StatelessWidget {
       if (meds != null) (Icons.medication_outlined, a.tr('Dawai: ${meds[1]} me se ${meds[0]} li', 'Medicine: ${meds[0]} of ${meds[1]} taken')),
       if (a.peerNeed != null) (Icons.front_hand_outlined, a.tr('Unhe chahiye: ${say(a, needs)[a.peerNeed]}', 'They need: ${say(a, needs)[a.peerNeed]}')),
       if (a.peerDay.isNotEmpty) (Icons.sentiment_satisfied_alt, a.peerDay.map((k) => say(a, dayMoods)[k]).nonNulls.join(', ')),
-      if (phase != null) (Icons.spa_outlined, '${phase.name.get(a.hindi)}. ${phase.him.get(a.hindi)}'),
+      if (!all) ...[] else if (a.peerPeriods.firstOrNull case final p? when p.end == null && a.today - p.start < 10) (Icons.water_drop_outlined, a.tr('Period chal raha hai, din ${a.today - p.start + 1}', 'On their period, day ${a.today - p.start + 1}'))
+      else if (peer['range'] case [final int from, final int to] when to >= a.today && a.peerDue == null) (Icons.event_outlined, a.tr('Agla period lagbhag ${rangeText(from, to, a.en)}', 'Next period around ${rangeText(from, to, a.en)}')),
+      if (phase != null && all) (Icons.spa_outlined, '${phase.name.get(a.hindi)}. ${phase.him.get(a.hindi)}'),
       if (sym.isNotEmpty) (Icons.healing_outlined, sym.map((k) => say(a, symptoms)[k]).nonNulls.join(', ')),
       if (w != null) (Icons.work_outline, AppState.worksOn(w, a.today) ? a.tr('Kaam ${clock(w['start'])} se ${clock(w['end'])}, nikalna ${clock(w['leave'])}', 'Work ${clock(w['start'])} to ${clock(w['end'])}, leaves at ${clock(w['leave'])}') : a.tr('Aaj chhutti hai', 'Day off today')),
     ];
@@ -343,6 +357,7 @@ class PartnerToday extends StatelessWidget {
         Text(a.tr('Jud jaoge to unka din yahan dikhega. Bina jude bhi app poora chalta hai.', 'Connect and their day will show here. The app works fully without that too.')),
         Align(alignment: Alignment.centerLeft, child: TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => context.go(const PairPage()), child: Text(a.tr('${a.partner} ko jodo', 'Connect ${a.partner}')))),
       ] else if (lines.isEmpty) Text(a.tr('Abhi unhone kuch share nahi kiya hai. Ye unki marzi hai.', 'They have not shared anything yet. That is their choice.')),
+      if (a.paired && all) Align(alignment: Alignment.centerLeft, child: TextButton.icon(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => context.go(const PartnerPage()), icon: const Icon(Icons.person_outline), label: Text(a.tr('${a.partner} ke baare me sab', 'Everything about ${a.partner}')))),
     ]));
   }
 }

@@ -221,11 +221,15 @@ class SharePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.app;
-    final keys = [for (final k in shareKeys) if (switch (k) { 'phase' || 'range' || 'symptoms' => a.periodOn, 'preg' => a.due != null, 'need' => a.wife, 'day' => !a.wife, _ => true }) k];
+    final keys = [for (final k in shareKeys) if (switch (k) { 'phase' || 'range' || 'history' || 'symptoms' => a.periodOn, 'preg' => a.due != null, 'need' => a.wife, 'day' => !a.wife, _ => true }) k];
     if (!a.paired) return const PairPage();
     return SubPage(fresh ? a.tr('Jud gaye! Kya dikhana hai?', 'Connected! What do you want to show?') : a.tr('Kya dikhana hai', 'What to show'), [
       Text(a.tr('Jo on karoge, sirf wahi ${a.partner} ko dikhega. Kabhi bhi band kar sakte ho.', '${a.partner} sees only what you turn on. You can turn it off any time.')),
       const SizedBox(height: 14),
+      if (!keys.every(a.shares)) Doing(a.tr('Sab kuch dikhao', 'Show everything'), quiet: true, () async {
+        if (await context.sure(a.tr('Sab dikhayein?', 'Show everything?'), a.tr('Neeche ki saari cheezein ${a.partner} ko dikhengi. Jo nahi dikhana, wo baad me band kar do.', '${a.partner} will see everything in the list below. You can turn off single things afterwards.'), a.tr('Dikhao', 'Show'))) await a.put({'share': {...a.map('share'), for (final k in keys) k: true}});
+      }),
+      const SizedBox(height: 12),
       Rows([for (final k in keys) SwitchListTile(title: Text(say(a, shareLabels)[k]!), subtitle: shareNotes[k] == null ? null : Text(say(a, shareNotes)[k]!), value: a.shares(k), onChanged: (v) => a.share(k, v))]),
       Text(a.tr('Band karne ka asar unke phone par agle update ke saath hoga.', 'Turning something off reaches their phone with your next update.'), style: context.text.bodySmall),
       const SizedBox(height: 14),

@@ -49,7 +49,22 @@ class Festival {
   final DateTime date;
   final bool yearly;
   final Tx title, body;
-  Festival(Map j) : id = j['id'], date = DateTime.parse('${j['date']}T00:00:00Z'), yearly = j['yearly'], title = Tx.of(j['title']), body = Tx.of(j['body']);
+  /// The dates of later years, for days that go by the moon or the sun.
+  final List<DateTime> more;
+  final String group, emoji, look;
+  /// [big] ones remind everybody. [moon] ones may turn out a day off.
+  final bool big, moon;
+  final List<Tx> wishes, tips;
+  Festival(Map j)
+      : id = j['id'], date = DateTime.parse('${j['date']}T00:00:00Z'), yearly = j['yearly'], title = Tx.of(j['title']), body = Tx.of(j['body']),
+        more = [for (final m in RegExp(r'\d{4}-\d\d-\d\d').allMatches('${j['dates'] ?? ''}')) DateTime.parse('${m[0]}T00:00:00Z')],
+        group = j['group'] ?? 'desh', emoji = j['emoji'] ?? '🎉', look = j['look'] ?? 'rang', big = j['big'] ?? true, moon = j['moon'] ?? false,
+        wishes = _lines(j['wish']), tips = _lines(j['tips']);
+  static List<Tx> _lines(dynamic j) {
+    List<String> cut(String k) => [for (final s in '${(j as Map?)?[k] ?? ''}'.split('\n')) if (s.trim().isNotEmpty) s.trim()];
+    final hg = cut('hg'), hi = cut('hi');
+    return [for (var i = 0; i < hg.length && i < hi.length; i++) Tx(hg[i], hi[i])];
+  }
 }
 
 class LoveLine {

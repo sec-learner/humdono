@@ -3,6 +3,7 @@ import '../app_state.dart';
 import '../core/content.dart' show Tx;
 import '../services/server.dart';
 import 'backup_page.dart';
+import 'fest_page.dart';
 import 'kit.dart';
 import 'lock.dart';
 import 'pregnancy_page.dart';
@@ -48,6 +49,7 @@ class SettingsPage extends StatelessWidget {
         SwitchListTile(title: Text(a.tr('Lock screen par dawai ka naam chhupao', 'Hide medicine names on the lock screen')), value: a.setting('hidePrivate', true), onChanged: (v) => a.set('hidePrivate', v)),
         SwitchListTile(title: Text(a.tr('Widget par pyar ka message', 'Love message on the widget')), subtitle: Text(a.tr('Kholne ke baad din bhar home screen par dikhega. Phone dekhne wala koi bhi padh sakta hai.', 'After you open it, it stays on your home screen that day. Anyone looking at your phone can read it.')), value: a.setting('widgetLove', false), onChanged: (v) => a.set('widgetLove', v)),
         SwitchListTile(title: Text(a.tr('Tyohaar aur khaas din ki yaad', 'Reminders for festivals and special days')), value: a.setting('festivals', true), onChanged: (v) => a.set('festivals', v)),
+        ListTile(title: Text(a.tr('Kaun se tyohaar', 'Choose the festivals')), trailing: const Icon(Icons.chevron_right), onTap: () => context.go(const FestPage())),
         ListTile(title: Text(a.tr('Test notification bhejo', 'Send a test notification')), subtitle: Text(a.tr('Yaad na aaye to: phone Settings > Battery > Humdono > No restrictions. Xiaomi, Vivo, Oppo me Autostart bhi on karo.', 'Not getting reminders? Phone Settings > Battery > Humdono > No restrictions. On Xiaomi, Vivo and Oppo also turn on Autostart.')), onTap: () => a.notify.test(a.tr('Yaad aise dikhegi', 'This is how a reminder looks'), a.tr('Notification theek chal raha hai.', 'Notifications are working.'))),
       ]),
       Heading(a.tr('Suraksha', 'Security')),

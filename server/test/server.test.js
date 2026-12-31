@@ -46,6 +46,13 @@ test('seed content is valid and publishable', () => {
   }
   assert.deepEqual(publishProblems(s), []);
 });
+test('festivals: wrong later dates and uneven lines are refused', () => {
+  const s = JSON.parse(readFileSync(new URL('../seed/content.json', import.meta.url))), { id, ...d } = s.event.find((e) => e.id === 'e-diwali');
+  assert.deepEqual(validate('event', { ...d, dates: '2028-10-17 2029-11-05' }).data.dates, '2028-10-17, 2029-11-05');
+  for (const dates of ['17 Oct 2028', '2028-02-31', '2028-13-01']) assert.match(validate('event', { ...d, dates }).errors[0], /is not a date/);
+  assert.match(validate('event', { ...d, wish: { hg: 'a\nb', hi: 'अ' } }).errors[0], /same number of lines/);
+  assert.deepEqual(validate('event', { ...d, dates: '', tips: undefined }).errors, []);
+});
 test('content is served with etag', async () => {
   const a = await call('GET', '/api/v1/content'); assert.equal(a.s, 200); assert.ok(a.j.task.length > 10);
   assert.equal((await call('GET', '/api/v1/content', { headers: { 'if-none-match': a.h.get('etag') } })).s, 304);

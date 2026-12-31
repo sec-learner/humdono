@@ -114,14 +114,14 @@ class LoveSheet extends StatelessWidget {
           if (context.mounted) await deliver(context);
         }),
         const SizedBox(height: 12),
-      ] else if (!mine) ...[
-        QuickRow(chosen: reactionOf(x['r']), onPick: (e) async {
-          if (e != null) burst(context, e);
-          await a.reactLove(id, e == null ? null : reactionKey(e));
-          if (a.auto) a.syncNow().ignore();
-        }),
-        const SizedBox(height: 12),
-      ] else if (x['r'] != null)
+      ],
+      QuickRow(chosen: myMark(x), onPick: (e) async {
+        if (e != null) burst(context, e);
+        await setMark(a, x, e);
+      }),
+      const SizedBox(height: 12),
+      if (theirMark(x) != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${a.partner}: ${theirMark(x)}', style: context.text.titleMedium)),
+      if (mine && answers != null && x['r'] != null)
         Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${a.partner}: ${replyText(a, x) ?? ''}', style: context.text.titleMedium)),
       if (mine && const {'yes', 'got'}.contains(x['r'])) Padding(padding: const EdgeInsets.only(bottom: 12), child: Doing(a.tr('Thank you bolo', 'Say thank you'), () => context.open(const ThankSheet()))),
       if (coupon && x['u'] != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(a.tr('${shortDate(x['u'])} ko istemal hua', 'Used on ${shortDate(x['u'])}'))),

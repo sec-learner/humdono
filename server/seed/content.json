@@ -1686,6 +1686,12 @@
    "id": "e-newyear",
    "date": "2027-01-01",
    "yearly": true,
+   "dates": "",
+   "group": "desh",
+   "emoji": "🎆",
+   "look": "raat",
+   "big": true,
+   "moon": false,
    "title": {
     "hg": "Naya saal",
     "hi": "नया साल"
@@ -1693,12 +1699,323 @@
    "body": {
     "hg": "Saath baith kar is saal ki ek hi khwahish likho.",
     "hi": "साथ बैठ कर इस साल की एक ही ख़्वाहिश लिखो।"
+   },
+   "wish": {
+    "hg": "Naya saal mubarak! Is saal bhi sabse pyari jagah tumhare paas hai.\nSaal badla hai, saath nahi. Happy New Year!\nIs saal ka pehla message tumhare naam.",
+    "hi": "नया साल मुबारक! इस साल भी सबसे प्यारी जगह तुम्हारे पास है।\nसाल बदला है, साथ नहीं। हैप्पी न्यू ईयर!\nइस साल का पहला मैसेज तुम्हारे नाम।"
+   },
+   "tips": {
+    "hg": "Pichhle saal ki teen achhi baatein ek dusre ko batao.\nIs saal ghoomne ki ek jagah aaj hi tay kar lo.",
+    "hi": "पिछले साल की तीन अच्छी बातें एक दूसरे को बताओ।\nइस साल घूमने की एक जगह आज ही तय कर लो।"
+   }
+  },
+  {
+   "id": "e-lohri",
+   "date": "2027-01-14",
+   "yearly": false,
+   "dates": "2028-01-14, 2029-01-13, 2030-01-13, 2031-01-14",
+   "group": "sikh",
+   "emoji": "🔥",
+   "look": "aag",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Lohri",
+    "hi": "लोहड़ी"
+   },
+   "body": {
+    "hg": "Aag ke paas baith kar moongfali aur rewdi saath khao.",
+    "hi": "आग के पास बैठ कर मूँगफली और रेवड़ी साथ खाओ।"
+   },
+   "wish": {
+    "hg": "Lohri mubarak! Is aag ki garmahat jaisa apna saath bana rahe.\nRewdi jaisi meethi Lohri tumhe mubarak.",
+    "hi": "लोहड़ी मुबारक! इस आग की गरमाहट जैसा अपना साथ बना रहे।\nरेवड़ी जैसी मीठी लोहड़ी तुम्हें मुबारक।"
+   },
+   "tips": {
+    "hg": "Moongfali, rewdi, gajak aur popcorn lete aao.\nShaadi ke baad pehli Lohri ho to photo zaroor lo.",
+    "hi": "मूँगफली, रेवड़ी, गजक और पॉपकॉर्न लेते आओ।\nशादी के बाद पहली लोहड़ी हो तो फ़ोटो ज़रूर लो।"
+   }
+  },
+  {
+   "id": "e-sankranti",
+   "date": "2027-01-15",
+   "yearly": false,
+   "dates": "2028-01-15, 2029-01-14, 2030-01-14, 2031-01-15",
+   "group": "hindu",
+   "emoji": "🪁",
+   "look": "suraj",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Makar Sankranti aur Pongal",
+    "hi": "मकर संक्रांति और पोंगल"
+   },
+   "body": {
+    "hg": "Til ke laddu ek dusre ko apne haath se khilao.",
+    "hi": "तिल के लड्डू एक दूसरे को अपने हाथ से खिलाओ।"
+   },
+   "wish": {
+    "hg": "Til-gud jaisi mithaas hamesha rahe. Makar Sankranti ki shubhkaamnayein!\nPatang kitni bhi oopar jaye, dor tumhare haath me achhi lagti hai.\nPongal ki bahut shubhkaamnayein! Khushiyan aise hi ubalti rahein.",
+    "hi": "तिल-गुड़ जैसी मिठास हमेशा रहे। मकर संक्रांति की शुभकामनाएँ!\nपतंग कितनी भी ऊपर जाए, डोर तुम्हारे हाथ में अच्छी लगती है।\nपोंगल की बहुत शुभकामनाएँ! ख़ुशियाँ ऐसे ही उबलती रहें।"
+   },
+   "tips": {
+    "hg": "Chhat par saath patang udao. Ek udaye, ek charkhi pakde.\nKhichdi ya pongal saath me banao.",
+    "hi": "छत पर साथ पतंग उड़ाओ। एक उड़ाए, एक चरखी पकड़े।\nखिचड़ी या पोंगल साथ में बनाओ।"
+   }
+  },
+  {
+   "id": "e-gobind",
+   "date": "2027-01-15",
+   "yearly": false,
+   "dates": "2028-01-04",
+   "group": "sikh",
+   "emoji": "🙏",
+   "look": "suraj",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Guru Gobind Singh Jayanti",
+    "hi": "गुरु गोबिंद सिंह जयंती"
+   },
+   "body": {
+    "hg": "Saath gurudwara jao aur langar me haath bantao.",
+    "hi": "साथ गुरुद्वारा जाओ और लंगर में हाथ बँटाओ।"
+   },
+   "wish": {
+    "hg": "Guru Gobind Singh ji ke prakash parv ki lakh lakh vadhaiyan!",
+    "hi": "गुरु गोबिंद सिंह जी के प्रकाश पर्व की लख लख वधाइयाँ!"
+   },
+   "tips": {
+    "hg": "Seva ka ek kaam saath karo.",
+    "hi": "सेवा का एक काम साथ करो।"
+   }
+  },
+  {
+   "id": "e-republic",
+   "date": "2027-01-26",
+   "yearly": true,
+   "dates": "",
+   "group": "desh",
+   "emoji": "🇮🇳",
+   "look": "jhanda",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Republic Day",
+    "hi": "गणतंत्र दिवस"
+   },
+   "body": {
+    "hg": "Chhutti hai: subah ki parade aur garam nashta saath.",
+    "hi": "छुट्टी है: सुबह की परेड और गरम नाश्ता साथ।"
+   },
+   "wish": {
+    "hg": "Gantantra Diwas ki shubhkaamnayein! Jai Hind!\nAaj desh ka din hai, aur chhutti hamari. Republic Day mubarak!",
+    "hi": "गणतंत्र दिवस की शुभकामनाएँ! जय हिंद!\nआज देश का दिन है, और छुट्टी हमारी। रिपब्लिक डे मुबारक!"
+   },
+   "tips": {
+    "hg": "Parade saath dekho, nashta tirange rang ka banao.",
+    "hi": "परेड साथ देखो, नाश्ता तिरंगे रंग का बनाओ।"
+   }
+  },
+  {
+   "id": "e-basant",
+   "date": "2027-02-11",
+   "yearly": false,
+   "dates": "2028-01-31, 2029-01-19, 2030-02-07, 2031-01-27",
+   "group": "hindu",
+   "emoji": "🌼",
+   "look": "suraj",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Basant Panchami",
+    "hi": "बसंत पंचमी"
+   },
+   "body": {
+    "hg": "Aaj dono kuch peela pehno.",
+    "hi": "आज दोनों कुछ पीला पहनो।"
+   },
+   "wish": {
+    "hg": "Basant Panchami ki shubhkaamnayein! Tum ho to har mausam basant hai.\nSarson ke phool jaisi khili rahe ye muskaan. Shubh Basant Panchami!",
+    "hi": "बसंत पंचमी की शुभकामनाएँ! तुम हो तो हर मौसम बसंत है।\nसरसों के फूल जैसी खिली रहे ये मुस्कान। शुभ बसंत पंचमी!"
+   },
+   "tips": {
+    "hg": "Peele chawal ya kesari halwa saath banao.",
+    "hi": "पीले चावल या केसरी हलवा साथ बनाओ।"
+   }
+  },
+  {
+   "id": "e-rose",
+   "date": "2027-02-07",
+   "yearly": true,
+   "dates": "",
+   "group": "pyar",
+   "emoji": "🌹",
+   "look": "dil",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Rose Day",
+    "hi": "रोज़ डे"
+   },
+   "body": {
+    "hg": "Ek phool kaafi hai, guldasta zaroori nahi.",
+    "hi": "एक फूल काफ़ी है, गुलदस्ता ज़रूरी नहीं।"
+   },
+   "wish": {
+    "hg": "Ek gulab tumhare naam. Happy Rose Day!\nPhool to bahana hai, baat dil ki hai.",
+    "hi": "एक गुलाब तुम्हारे नाम। हैप्पी रोज़ डे!\nफूल तो बहाना है, बात दिल की है।"
+   },
+   "tips": {
+    "hg": "Ek phool kharid kar do, ya gamle me laga kar.",
+    "hi": "एक फूल ख़रीद कर दो, या गमले में लगा कर।"
+   }
+  },
+  {
+   "id": "e-propose",
+   "date": "2027-02-08",
+   "yearly": true,
+   "dates": "",
+   "group": "pyar",
+   "emoji": "💍",
+   "look": "dil",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Propose Day",
+    "hi": "प्रपोज़ डे"
+   },
+   "body": {
+    "hg": "Pehli baar kaise kaha tha? Aaj phir se kaho.",
+    "hi": "पहली बार कैसे कहा था? आज फिर से कहो।"
+   },
+   "wish": {
+    "hg": "Aaj phir se poochhna hai: umar bhar saath?\nJawab pata hai, phir bhi poochhne me maza hai. Happy Propose Day!",
+    "hi": "आज फिर से पूछना है: उम्र भर साथ?\nजवाब पता है, फिर भी पूछने में मज़ा है। हैप्पी प्रपोज़ डे!"
+   },
+   "tips": {
+    "hg": "Apni kahani me wo din likho jab baat shuru hui thi.",
+    "hi": "अपनी कहानी में वो दिन लिखो जब बात शुरू हुई थी।"
+   }
+  },
+  {
+   "id": "e-chocolate",
+   "date": "2027-02-09",
+   "yearly": true,
+   "dates": "",
+   "group": "pyar",
+   "emoji": "🍫",
+   "look": "dil",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Chocolate Day",
+    "hi": "चॉकलेट डे"
+   },
+   "body": {
+    "hg": "Chhoti si chocolate chupke se unke bag me rakh do.",
+    "hi": "छोटी सी चॉकलेट चुपके से उनके बैग में रख दो।"
+   },
+   "wish": {
+    "hg": "Chocolate se bhi meethe insaan ko Happy Chocolate Day!\nAadhi chocolate meri, aadhi tumhari. Chalo, poori tumhari.",
+    "hi": "चॉकलेट से भी मीठे इंसान को हैप्पी चॉकलेट डे!\nआधी चॉकलेट मेरी, आधी तुम्हारी। चलो, पूरी तुम्हारी।"
+   },
+   "tips": {
+    "hg": "Ek chocolate do hisson me, chai ke saath.",
+    "hi": "एक चॉकलेट दो हिस्सों में, चाय के साथ।"
+   }
+  },
+  {
+   "id": "e-teddy",
+   "date": "2027-02-10",
+   "yearly": true,
+   "dates": "",
+   "group": "pyar",
+   "emoji": "🧸",
+   "look": "dil",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Teddy Day",
+    "hi": "टेडी डे"
+   },
+   "body": {
+    "hg": "Teddy na mile to ek lambi si jhappi chalegi.",
+    "hi": "टेडी न मिले तो एक लंबी सी झप्पी चलेगी।"
+   },
+   "wish": {
+    "hg": "Teddy se zyada mulayam tumhari baatein hain. Happy Teddy Day!",
+    "hi": "टेडी से ज़्यादा मुलायम तुम्हारी बातें हैं। हैप्पी टेडी डे!"
+   },
+   "tips": {
+    "hg": "Bachpan ke pasandida khilaune ki kahani sunao.",
+    "hi": "बचपन के पसंदीदा खिलौने की कहानी सुनाओ।"
+   }
+  },
+  {
+   "id": "e-promise",
+   "date": "2027-02-11",
+   "yearly": true,
+   "dates": "",
+   "group": "pyar",
+   "emoji": "🤝",
+   "look": "dil",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Promise Day",
+    "hi": "प्रॉमिस डे"
+   },
+   "body": {
+    "hg": "Ek chhota vaada karo jo sach me nibha sako.",
+    "hi": "एक छोटा वादा करो जो सच में निभा सको।"
+   },
+   "wish": {
+    "hg": "Vaada: har din thoda sa waqt sirf hamara.\nBade vaade nahi, bas roz ka saath. Happy Promise Day!",
+    "hi": "वादा: हर दिन थोड़ा सा वक़्त सिर्फ़ हमारा।\nबड़े वादे नहीं, बस रोज़ का साथ। हैप्पी प्रॉमिस डे!"
+   },
+   "tips": {
+    "hg": "Dono ek ek vaada likho aur fridge par laga do.",
+    "hi": "दोनों एक एक वादा लिखो और फ़्रिज पर लगा दो।"
+   }
+  },
+  {
+   "id": "e-hug",
+   "date": "2027-02-12",
+   "yearly": true,
+   "dates": "",
+   "group": "pyar",
+   "emoji": "🤗",
+   "look": "dil",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Hug Day",
+    "hi": "हग डे"
+   },
+   "body": {
+    "hg": "Bees second ki jhappi, bina kuch bole.",
+    "hi": "बीस सेकंड की झप्पी, बिना कुछ बोले।"
+   },
+   "wish": {
+    "hg": "Door ho ya paas, ye jhappi tumhare liye. Happy Hug Day!\nAaj ki saari thakaan ek jhappi me utaar do.",
+    "hi": "दूर हो या पास, ये झप्पी तुम्हारे लिए। हैप्पी हग डे!\nआज की सारी थकान एक झप्पी में उतार दो।"
+   },
+   "tips": {
+    "hg": "Darwaza khulte hi sabse pehle gale milo.",
+    "hi": "दरवाज़ा खुलते ही सबसे पहले गले मिलो।"
    }
   },
   {
    "id": "e-valentine",
    "date": "2027-02-14",
    "yearly": true,
+   "dates": "",
+   "group": "pyar",
+   "emoji": "💘",
+   "look": "dil",
+   "big": true,
+   "moon": false,
    "title": {
     "hg": "Valentine's Day",
     "hi": "वैलेंटाइन डे"
@@ -1706,12 +2023,80 @@
    "body": {
     "hg": "Mehenga zaroori nahi, khaas zaroori hai.",
     "hi": "महँगा ज़रूरी नहीं, ख़ास ज़रूरी है।"
+   },
+   "wish": {
+    "hg": "Happy Valentine's Day! Dil ka pata wahi hai: tum.\nPyar ka ek din nahi hota, par kehne ka bahana achha hai.\nAaj ka har gaana tumhare naam.",
+    "hi": "हैप्पी वैलेंटाइन डे! दिल का पता वही है: तुम।\nप्यार का एक दिन नहीं होता, पर कहने का बहाना अच्छा है।\nआज का हर गाना तुम्हारे नाम।"
+   },
+   "tips": {
+    "hg": "Pehli mulaqat wali jagah ya waisa hi khana dohrao.\nHaath se ek chitthi likho, do line bhi kaafi hain.",
+    "hi": "पहली मुलाक़ात वाली जगह या वैसा ही खाना दोहराओ।\nहाथ से एक चिट्ठी लिखो, दो लाइन भी काफ़ी हैं।"
+   }
+  },
+  {
+   "id": "e-ramzan",
+   "date": "2027-02-09",
+   "yearly": false,
+   "dates": "2028-01-29, 2029-01-17, 2030-01-07, 2030-12-27",
+   "group": "muslim",
+   "emoji": "🌙",
+   "look": "chaand",
+   "big": true,
+   "moon": true,
+   "title": {
+    "hg": "Ramzan shuru",
+    "hi": "रमज़ान शुरू"
+   },
+   "body": {
+    "hg": "Sehri me ek dusre ko pyar se jagao.",
+    "hi": "सहरी में एक दूसरे को प्यार से जगाओ।"
+   },
+   "wish": {
+    "hg": "Ramzan mubarak! Allah hamare ghar par rehmat rakhe.\nIs mahine ki har dua me tumhara naam hai.",
+    "hi": "रमज़ान मुबारक! अल्लाह हमारे घर पर रहमत रखे।\nइस महीने की हर दुआ में तुम्हारा नाम है।"
+   },
+   "tips": {
+    "hg": "Iftar ki taiyari saath karo, khajoor pehle se la kar rakho.",
+    "hi": "इफ़्तार की तैयारी साथ करो, खजूर पहले से ला कर रखो।"
+   }
+  },
+  {
+   "id": "e-shivratri",
+   "date": "2027-03-06",
+   "yearly": false,
+   "dates": "2028-02-23, 2029-02-11, 2030-03-02, 2031-02-20",
+   "group": "hindu",
+   "emoji": "🔱",
+   "look": "raat",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Maha Shivratri",
+    "hi": "महाशिवरात्रि"
+   },
+   "body": {
+    "hg": "Saath mandir jao. Vrat ho to phal kaat kar do.",
+    "hi": "साथ मंदिर जाओ। व्रत हो तो फल काट कर दो।"
+   },
+   "wish": {
+    "hg": "Maha Shivratri ki shubhkaamnayein! Bholenath hamara saath banaye rakhein.\nShiv aur Parvati jaisa saath ho apna. Har Har Mahadev!",
+    "hi": "महाशिवरात्रि की शुभकामनाएँ! भोलेनाथ हमारा साथ बनाए रखें।\nशिव और पार्वती जैसा साथ हो अपना। हर हर महादेव!"
+   },
+   "tips": {
+    "hg": "Vrat ka khana dono ke liye: sabudana, phal, doodh.\nShaam ki aarti saath karo.",
+    "hi": "व्रत का खाना दोनों के लिए: साबूदाना, फल, दूध।\nशाम की आरती साथ करो।"
    }
   },
   {
    "id": "e-women",
    "date": "2027-03-08",
    "yearly": true,
+   "dates": "",
+   "group": "parivaar",
+   "emoji": "💐",
+   "look": "phool",
+   "big": true,
+   "moon": false,
    "title": {
     "hg": "Women's Day",
     "hi": "महिला दिवस"
@@ -1719,12 +2104,1214 @@
    "body": {
     "hg": "Aaj ghar ka ek kaam hamesha ke liye apne naam kar lo.",
     "hi": "आज घर का एक काम हमेशा के लिए अपने नाम कर लो।"
+   },
+   "wish": {
+    "hg": "Happy Women's Day! Himmat kya hoti hai, ye tumse seekha.\nJo tum roz karti ho, wo dikhta hai. Shukriya.",
+    "hi": "हैप्पी विमेंस डे! हिम्मत क्या होती है, ये तुमसे सीखा।\nजो तुम रोज़ करती हो, वो दिखता है। शुक्रिया।"
+   },
+   "tips": {
+    "hg": "Unka ek sapna poochho aur uske liye ek ghanta nikalo.",
+    "hi": "उनका एक सपना पूछो और उसके लिए एक घंटा निकालो।"
+   }
+  },
+  {
+   "id": "e-eid",
+   "date": "2027-03-10",
+   "yearly": false,
+   "dates": "2028-02-27, 2029-02-15, 2030-02-05, 2031-01-25",
+   "group": "muslim",
+   "emoji": "🌙",
+   "look": "chaand",
+   "big": true,
+   "moon": true,
+   "title": {
+    "hg": "Eid-ul-Fitr",
+    "hi": "ईद-उल-फ़ितर"
+   },
+   "body": {
+    "hg": "Sewai saath banao aur Eidi me ek chhota surprise rakho.",
+    "hi": "सेवई साथ बनाओ और ईदी में एक छोटा सरप्राइज़ रखो।"
+   },
+   "wish": {
+    "hg": "Eid mubarak! Mera chaand to roz ghar par hota hai.\nDua hai ki har Eid tumhare saath aaye. Eid mubarak!",
+    "hi": "ईद मुबारक! मेरा चाँद तो रोज़ घर पर होता है।\nदुआ है कि हर ईद तुम्हारे साथ आए। ईद मुबारक!"
+   },
+   "tips": {
+    "hg": "Naye kapde ek dusre ki pasand se chuno.\nSewai ya sheer khurma saath banao.",
+    "hi": "नए कपड़े एक दूसरे की पसंद से चुनो।\nसेवई या शीर ख़ुरमा साथ बनाओ।"
+   }
+  },
+  {
+   "id": "e-holika",
+   "date": "2027-03-21",
+   "yearly": false,
+   "dates": "2028-03-10, 2029-02-28, 2030-03-19, 2031-03-08",
+   "group": "hindu",
+   "emoji": "🔥",
+   "look": "aag",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Holika Dahan",
+    "hi": "होलिका दहन"
+   },
+   "body": {
+    "hg": "Kal rang hai: tel, purane kapde aur gulaal aaj hi rakh lo.",
+    "hi": "कल रंग है: तेल, पुराने कपड़े और गुलाल आज ही रख लो।"
+   },
+   "wish": {
+    "hg": "Holika Dahan ki shubhkaamnayein! Saari pareshaniyan isi aag me jal jayein.",
+    "hi": "होलिका दहन की शुभकामनाएँ! सारी परेशानियाँ इसी आग में जल जाएँ।"
+   },
+   "tips": {
+    "hg": "Purani ek narazgi aaj chhod do.",
+    "hi": "पुरानी एक नाराज़गी आज छोड़ दो।"
+   }
+  },
+  {
+   "id": "e-holi",
+   "date": "2027-03-22",
+   "yearly": false,
+   "dates": "2028-03-11, 2029-03-01, 2030-03-20, 2031-03-09",
+   "group": "hindu",
+   "emoji": "🎨",
+   "look": "rang",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Holi",
+    "hi": "होली"
+   },
+   "body": {
+    "hg": "Pehla rang ek dusre ko, pyar se aur poochh kar.",
+    "hi": "पहला रंग एक दूसरे को, प्यार से और पूछ कर।"
+   },
+   "wish": {
+    "hg": "Holi mubarak! Mere har rang me tum ho.\nRang utar jayenge, ye saath nahi. Happy Holi!\nBura na maano, pehla gulaal mera hoga!",
+    "hi": "होली मुबारक! मेरे हर रंग में तुम हो।\nरंग उतर जाएँगे, ये साथ नहीं। हैप्पी होली!\nबुरा न मानो, पहला गुलाल मेरा होगा!"
+   },
+   "tips": {
+    "hg": "Subah hi ek dusre ke baalon me tel laga do.\nGujiya aur thandai, phir dopahar ko lambi neend.",
+    "hi": "सुबह ही एक दूसरे के बालों में तेल लगा दो।\nगुजिया और ठंडाई, फिर दोपहर को लंबी नींद।"
+   }
+  },
+  {
+   "id": "e-goodfriday",
+   "date": "2027-03-26",
+   "yearly": false,
+   "dates": "2028-04-14, 2029-03-30, 2030-04-19, 2031-04-11",
+   "group": "isai",
+   "emoji": "✝️",
+   "look": "raat",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Good Friday",
+    "hi": "गुड फ़्राइडे"
+   },
+   "body": {
+    "hg": "Shaant din hai. Saath prarthana karo.",
+    "hi": "शांत दिन है। साथ प्रार्थना करो।"
+   },
+   "wish": {
+    "hg": "Aaj ke shaant din me tumhare liye prarthana.",
+    "hi": "आज के शांत दिन में तुम्हारे लिए प्रार्थना।"
+   },
+   "tips": {
+    "hg": "Church saath jao, ya ghar par thodi der shaant baitho.",
+    "hi": "चर्च साथ जाओ, या घर पर थोड़ी देर शांत बैठो।"
+   }
+  },
+  {
+   "id": "e-easter",
+   "date": "2027-03-28",
+   "yearly": false,
+   "dates": "2028-04-16, 2029-04-01, 2030-04-21, 2031-04-13",
+   "group": "isai",
+   "emoji": "🐣",
+   "look": "phool",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Easter",
+    "hi": "ईस्टर"
+   },
+   "body": {
+    "hg": "Ande saath rangne me bachpan yaad aa jata hai.",
+    "hi": "अंडे साथ रंगने में बचपन याद आ जाता है।"
+   },
+   "wish": {
+    "hg": "Happy Easter! Nayi shuruaat, wahi pyara saath.",
+    "hi": "हैप्पी ईस्टर! नई शुरुआत, वही प्यारा साथ।"
+   },
+   "tips": {
+    "hg": "Nashta khaas banao, ghar par ek chocolate chhupao.",
+    "hi": "नाश्ता ख़ास बनाओ, घर पर एक चॉकलेट छुपाओ।"
+   }
+  },
+  {
+   "id": "e-gudipadwa",
+   "date": "2027-04-07",
+   "yearly": false,
+   "dates": "2028-03-27, 2029-04-14, 2030-04-03, 2031-03-24",
+   "group": "kshetra",
+   "emoji": "🥭",
+   "look": "suraj",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Gudi Padwa, Ugadi, Navratri",
+    "hi": "गुड़ी पड़वा, उगादी, नवरात्रि"
+   },
+   "body": {
+    "hg": "Hindu naya saal: darwaze par toran saath lagao.",
+    "hi": "हिंदू नया साल: दरवाज़े पर तोरण साथ लगाओ।"
+   },
+   "wish": {
+    "hg": "Gudi Padwa ki hardik shubhkaamnayein! Nav varsh khushiyan laye.\nUgadi ki shubhkaamnayein! Khatta meetha jo bhi ho, saath ho.\nChaitra Navratri ki shubhkaamnayein! Jai Mata Di!",
+    "hi": "गुड़ी पड़वा की हार्दिक शुभकामनाएँ! नव वर्ष ख़ुशियाँ लाए।\nउगादी की शुभकामनाएँ! खट्टा मीठा जो भी हो, साथ हो।\nचैत्र नवरात्रि की शुभकामनाएँ! जय माता दी!"
+   },
+   "tips": {
+    "hg": "Rangoli saath banao, tedhi bane to aur achhi.",
+    "hi": "रंगोली साथ बनाओ, टेढ़ी बने तो और अच्छी।"
+   }
+  },
+  {
+   "id": "e-baisakhi",
+   "date": "2027-04-14",
+   "yearly": false,
+   "dates": "2028-04-13, 2029-04-14, 2030-04-14, 2031-04-14",
+   "group": "sikh",
+   "emoji": "🌾",
+   "look": "suraj",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Baisakhi",
+    "hi": "बैसाखी"
+   },
+   "body": {
+    "hg": "Gurudwara, phir mele ki chaat.",
+    "hi": "गुरुद्वारा, फिर मेले की चाट।"
+   },
+   "wish": {
+    "hg": "Baisakhi di lakh lakh vadhaiyan!\nFasal ki tarah apni khushiyan bhi lehlahayein. Baisakhi mubarak!",
+    "hi": "बैसाखी दी लख लख वधाइयाँ!\nफ़सल की तरह अपनी ख़ुशियाँ भी लहलहाएँ। बैसाखी मुबारक!"
+   },
+   "tips": {
+    "hg": "Bhangra ka ek gaana lagao aur saath naacho.",
+    "hi": "भांगड़ा का एक गाना लगाओ और साथ नाचो।"
+   }
+  },
+  {
+   "id": "e-bihu",
+   "date": "2027-04-15",
+   "yearly": false,
+   "dates": "2028-04-14, 2029-04-15, 2030-04-15, 2031-04-15",
+   "group": "kshetra",
+   "emoji": "🥁",
+   "look": "suraj",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Bihu, Vishu, Poila Boishakh",
+    "hi": "बिहू, विशु, पोइला बोइशाख"
+   },
+   "body": {
+    "hg": "Naya saal hai: ghar ka khaas khana saath banao.",
+    "hi": "नया साल है: घर का ख़ास खाना साथ बनाओ।"
+   },
+   "wish": {
+    "hg": "Shubho Noboborsho! Naya saal bahut mubarak.\nBohag Bihu ki shubhkaamnayein!\nVishu ki shubhkaamnayein! Subah sabse pehle tumhe dekhna hai.",
+    "hi": "शुभो नोबोबोर्षो! नया साल बहुत मुबारक।\nबोहाग बिहू की शुभकामनाएँ!\nविशु की शुभकामनाएँ! सुबह सबसे पहले तुम्हें देखना है।"
+   },
+   "tips": {
+    "hg": "Ek dusre ke ghar ka pakwan seekho.",
+    "hi": "एक दूसरे के घर का पकवान सीखो।"
+   }
+  },
+  {
+   "id": "e-ambedkar",
+   "date": "2027-04-14",
+   "yearly": true,
+   "dates": "",
+   "group": "desh",
+   "emoji": "📘",
+   "look": "jhanda",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Ambedkar Jayanti",
+    "hi": "अंबेडकर जयंती"
+   },
+   "body": {
+    "hg": "Barabari ki baat ghar se shuru hoti hai: kaam baant lo.",
+    "hi": "बराबरी की बात घर से शुरू होती है: काम बाँट लो।"
+   },
+   "wish": {
+    "hg": "Ambedkar Jayanti ki shubhkaamnayein! Jai Bhim!",
+    "hi": "अंबेडकर जयंती की शुभकामनाएँ! जय भीम!"
+   },
+   "tips": {
+    "hg": "Samvidhan ki prastavana saath padho, do minute lagte hain.",
+    "hi": "संविधान की प्रस्तावना साथ पढ़ो, दो मिनट लगते हैं।"
+   }
+  },
+  {
+   "id": "e-ramnavami",
+   "date": "2027-04-15",
+   "yearly": false,
+   "dates": "2028-04-03, 2029-04-22, 2030-04-12, 2031-04-01",
+   "group": "hindu",
+   "emoji": "🏹",
+   "look": "suraj",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Ram Navami",
+    "hi": "राम नवमी"
+   },
+   "body": {
+    "hg": "Subah saath pooja, phir halwa puri.",
+    "hi": "सुबह साथ पूजा, फिर हलवा पूरी।"
+   },
+   "wish": {
+    "hg": "Ram Navami ki shubhkaamnayein! Jai Shri Ram!",
+    "hi": "राम नवमी की शुभकामनाएँ! जय श्री राम!"
+   },
+   "tips": {
+    "hg": "Halwa, puri aur chane saath banao.",
+    "hi": "हलवा, पूरी और चने साथ बनाओ।"
+   }
+  },
+  {
+   "id": "e-mahavir",
+   "date": "2027-04-19",
+   "yearly": false,
+   "dates": "2028-04-07, 2029-04-26, 2030-04-16, 2031-04-05",
+   "group": "jain",
+   "emoji": "🪷",
+   "look": "phool",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Mahavir Jayanti",
+    "hi": "महावीर जयंती"
+   },
+   "body": {
+    "hg": "Aaj kisi se bhi kadwi baat nahi.",
+    "hi": "आज किसी से भी कड़वी बात नहीं।"
+   },
+   "wish": {
+    "hg": "Mahavir Jayanti ki shubhkaamnayein! Jai Jinendra!",
+    "hi": "महावीर जयंती की शुभकामनाएँ! जय जिनेंद्र!"
+   },
+   "tips": {
+    "hg": "Pakshiyon ke liye paani aur daana rakho.",
+    "hi": "पक्षियों के लिए पानी और दाना रखो।"
+   }
+  },
+  {
+   "id": "e-hanuman",
+   "date": "2027-04-20",
+   "yearly": false,
+   "dates": "2028-04-09, 2029-04-28, 2030-04-18, 2031-04-07",
+   "group": "hindu",
+   "emoji": "🙏",
+   "look": "aag",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Hanuman Jayanti",
+    "hi": "हनुमान जयंती"
+   },
+   "body": {
+    "hg": "Shaam ko saath mandir, laddu ka prasad.",
+    "hi": "शाम को साथ मंदिर, लड्डू का प्रसाद।"
+   },
+   "wish": {
+    "hg": "Hanuman Jayanti ki shubhkaamnayein! Jai Bajrangbali!",
+    "hi": "हनुमान जयंती की शुभकामनाएँ! जय बजरंगबली!"
+   },
+   "tips": {
+    "hg": "Boondi ke laddu lete aao.",
+    "hi": "बूँदी के लड्डू लेते आओ।"
+   }
+  },
+  {
+   "id": "e-akshaya",
+   "date": "2027-05-09",
+   "yearly": false,
+   "dates": "2028-04-27, 2029-05-16, 2030-05-05, 2031-04-24",
+   "group": "hindu",
+   "emoji": "🪙",
+   "look": "suraj",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Akshaya Tritiya",
+    "hi": "अक्षय तृतीया"
+   },
+   "body": {
+    "hg": "Sona zaroori nahi: ek gullak saath shuru karo.",
+    "hi": "सोना ज़रूरी नहीं: एक गुल्लक साथ शुरू करो।"
+   },
+   "wish": {
+    "hg": "Akshaya Tritiya ki shubhkaamnayein! Jo kabhi kam na ho, wo apna saath.",
+    "hi": "अक्षय तृतीया की शुभकामनाएँ! जो कभी कम न हो, वो अपना साथ।"
+   },
+   "tips": {
+    "hg": "Ek saanjha sapna chuno aur uske liye bachat shuru karo.",
+    "hi": "एक साँझा सपना चुनो और उसके लिए बचत शुरू करो।"
+   }
+  },
+  {
+   "id": "e-mother",
+   "date": "2027-05-09",
+   "yearly": false,
+   "dates": "2028-05-14, 2029-05-13, 2030-05-12, 2031-05-11",
+   "group": "parivaar",
+   "emoji": "🤱",
+   "look": "phool",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Mother's Day",
+    "hi": "मदर्स डे"
+   },
+   "body": {
+    "hg": "Dono maaon ko aaj ek ek phone.",
+    "hi": "दोनों माँओं को आज एक एक फ़ोन।"
+   },
+   "wish": {
+    "hg": "Happy Mother's Day! Hamare ghar ki jaan ho tum.\nDono maaon ko phone karna hai, saath me karein?",
+    "hi": "हैप्पी मदर्स डे! हमारे घर की जान हो तुम।\nदोनों माँओं को फ़ोन करना है, साथ में करें?"
+   },
+   "tips": {
+    "hg": "Ek dusre ki maa ko khud phone karo.\nBacche hain to unse ek card banwao.",
+    "hi": "एक दूसरे की माँ को ख़ुद फ़ोन करो।\nबच्चे हैं तो उनसे एक कार्ड बनवाओ।"
+   }
+  },
+  {
+   "id": "e-bakrid",
+   "date": "2027-05-17",
+   "yearly": false,
+   "dates": "2028-05-06, 2029-04-25, 2030-04-14, 2031-04-03",
+   "group": "muslim",
+   "emoji": "🕌",
+   "look": "chaand",
+   "big": true,
+   "moon": true,
+   "title": {
+    "hg": "Eid-ul-Adha (Bakrid)",
+    "hi": "ईद-उल-अज़हा (बक़रीद)"
+   },
+   "body": {
+    "hg": "Dawat ki taiyari baant lo, ek par bojh na aaye.",
+    "hi": "दावत की तैयारी बाँट लो, एक पर बोझ न आए।"
+   },
+   "wish": {
+    "hg": "Eid-ul-Adha mubarak! Allah hamari duaayein qubool kare.",
+    "hi": "ईद-उल-अज़हा मुबारक! अल्लाह हमारी दुआएँ क़ुबूल करे।"
+   },
+   "tips": {
+    "hg": "Mehmaan jaane ke baad safai saath karo.",
+    "hi": "मेहमान जाने के बाद सफ़ाई साथ करो।"
+   }
+  },
+  {
+   "id": "e-buddha",
+   "date": "2027-05-20",
+   "yearly": false,
+   "dates": "2028-05-08, 2029-05-27, 2030-05-17, 2031-05-07",
+   "group": "jain",
+   "emoji": "🪷",
+   "look": "phool",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Buddha Purnima",
+    "hi": "बुद्ध पूर्णिमा"
+   },
+   "body": {
+    "hg": "Das minute saath shaant baitho, phone door rakh kar.",
+    "hi": "दस मिनट साथ शांत बैठो, फ़ोन दूर रख कर।"
+   },
+   "wish": {
+    "hg": "Buddha Purnima ki shubhkaamnayein! Mann shaant rahe, saath bana rahe.",
+    "hi": "बुद्ध पूर्णिमा की शुभकामनाएँ! मन शांत रहे, साथ बना रहे।"
+   },
+   "tips": {
+    "hg": "Chaandni me thodi der saath tehlo.",
+    "hi": "चाँदनी में थोड़ी देर साथ टहलो।"
+   }
+  },
+  {
+   "id": "e-vatsavitri",
+   "date": "2027-06-04",
+   "yearly": false,
+   "dates": "2028-05-24, 2029-06-11, 2030-05-31, 2031-05-20",
+   "group": "hindu",
+   "emoji": "🌳",
+   "look": "phool",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Vat Savitri",
+    "hi": "वट सावित्री"
+   },
+   "body": {
+    "hg": "Vrat ho to garmi me paani aur aaram ka dhyan rakho.",
+    "hi": "व्रत हो तो गर्मी में पानी और आराम का ध्यान रखो।"
+   },
+   "wish": {
+    "hg": "Vat Savitri ki shubhkaamnayein! Bargad jaisa gehra saath.",
+    "hi": "वट सावित्री की शुभकामनाएँ! बरगद जैसा गहरा साथ।"
+   },
+   "tips": {
+    "hg": "Dono milkar ek paudha lagao.",
+    "hi": "दोनों मिलकर एक पौधा लगाओ।"
+   }
+  },
+  {
+   "id": "e-father",
+   "date": "2027-06-20",
+   "yearly": false,
+   "dates": "2028-06-18, 2029-06-17, 2030-06-16, 2031-06-15",
+   "group": "parivaar",
+   "emoji": "👨‍👧",
+   "look": "phool",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Father's Day",
+    "hi": "फ़ादर्स डे"
+   },
+   "body": {
+    "hg": "Dono pitaon ko aaj ek ek phone.",
+    "hi": "दोनों पिताओं को आज एक एक फ़ोन।"
+   },
+   "wish": {
+    "hg": "Happy Father's Day! Ghar ki himmat ho tum.\nDono papa ko phone karna hai, saath me karein?",
+    "hi": "हैप्पी फ़ादर्स डे! घर की हिम्मत हो तुम।\nदोनों पापा को फ़ोन करना है, साथ में करें?"
+   },
+   "tips": {
+    "hg": "Papa ki ek purani photo dhoondh kar unhe bhejo.",
+    "hi": "पापा की एक पुरानी फ़ोटो ढूँढ कर उन्हें भेजो।"
+   }
+  },
+  {
+   "id": "e-rathyatra",
+   "date": "2027-07-05",
+   "yearly": false,
+   "dates": "2028-06-24, 2029-07-13, 2030-07-02, 2031-06-22",
+   "group": "hindu",
+   "emoji": "🛕",
+   "look": "suraj",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Rath Yatra",
+    "hi": "रथ यात्रा"
+   },
+   "body": {
+    "hg": "Rath yatra saath dekho, TV par bhi chalega.",
+    "hi": "रथ यात्रा साथ देखो, टीवी पर भी चलेगा।"
+   },
+   "wish": {
+    "hg": "Rath Yatra ki shubhkaamnayein! Jai Jagannath!",
+    "hi": "रथ यात्रा की शुभकामनाएँ! जय जगन्नाथ!"
+   },
+   "tips": {
+    "hg": "Khichdi ka prasad ghar par banao.",
+    "hi": "खिचड़ी का प्रसाद घर पर बनाओ।"
+   }
+  },
+  {
+   "id": "e-gurupurnima",
+   "date": "2027-07-18",
+   "yearly": false,
+   "dates": "2028-07-06, 2029-07-25, 2030-07-15, 2031-07-04",
+   "group": "hindu",
+   "emoji": "📿",
+   "look": "chaand",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Guru Purnima",
+    "hi": "गुरु पूर्णिमा"
+   },
+   "body": {
+    "hg": "Jisne kuch sikhaya, aaj use shukriya kaho.",
+    "hi": "जिसने कुछ सिखाया, आज उसे शुक्रिया कहो।"
+   },
+   "wish": {
+    "hg": "Guru Purnima ki shubhkaamnayein! Sabr karna maine tumse seekha.",
+    "hi": "गुरु पूर्णिमा की शुभकामनाएँ! सब्र करना मैंने तुमसे सीखा।"
+   },
+   "tips": {
+    "hg": "Apne purane teacher ko phone karo.",
+    "hi": "अपने पुराने टीचर को फ़ोन करो।"
+   }
+  },
+  {
+   "id": "e-friendship",
+   "date": "2027-08-01",
+   "yearly": false,
+   "dates": "2028-08-06, 2029-08-05, 2030-08-04, 2031-08-03",
+   "group": "parivaar",
+   "emoji": "🫶",
+   "look": "dil",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Friendship Day",
+    "hi": "फ़्रेंडशिप डे"
+   },
+   "body": {
+    "hg": "Pyar se pehle dosti thi. Aaj sirf dost bano.",
+    "hi": "प्यार से पहले दोस्ती थी। आज सिर्फ़ दोस्त बनो।"
+   },
+   "wish": {
+    "hg": "Mere sabse achhe dost ko Happy Friendship Day!",
+    "hi": "मेरे सबसे अच्छे दोस्त को हैप्पी फ़्रेंडशिप डे!"
+   },
+   "tips": {
+    "hg": "Doston ke saath chai ka plan banao.",
+    "hi": "दोस्तों के साथ चाय का प्लान बनाओ।"
+   }
+  },
+  {
+   "id": "e-hariyaliteej",
+   "date": "2027-08-04",
+   "yearly": false,
+   "dates": "2028-07-24, 2029-08-12, 2030-08-02, 2031-07-22",
+   "group": "hindu",
+   "emoji": "🌿",
+   "look": "phool",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Hariyali Teej",
+    "hi": "हरियाली तीज"
+   },
+   "body": {
+    "hg": "Jiske haath me mehendi lage, uska khana aaj doosra khilaye.",
+    "hi": "जिसके हाथ में मेहंदी लगे, उसे खाना आज दूसरा खिलाए।"
+   },
+   "wish": {
+    "hg": "Hariyali Teej ki shubhkaamnayein! Saawan jaisa hara bhara saath.",
+    "hi": "हरियाली तीज की शुभकामनाएँ! सावन जैसा हरा भरा साथ।"
+   },
+   "tips": {
+    "hg": "Ghevar lete aao, jhoola mile to jhoolo.",
+    "hi": "घेवर लेते आओ, झूला मिले तो झूलो।"
+   }
+  },
+  {
+   "id": "e-independence",
+   "date": "2027-08-15",
+   "yearly": true,
+   "dates": "",
+   "group": "desh",
+   "emoji": "🇮🇳",
+   "look": "jhanda",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Independence Day",
+    "hi": "स्वतंत्रता दिवस"
+   },
+   "body": {
+    "hg": "Jhanda saath fehrao, phir ek lambi walk.",
+    "hi": "झंडा साथ फहराओ, फिर एक लंबी वॉक।"
+   },
+   "wish": {
+    "hg": "Swatantrata Diwas ki shubhkaamnayein! Jai Hind!\nAzaadi mubarak! Sapne bhi azaad rahein, saath bhi.",
+    "hi": "स्वतंत्रता दिवस की शुभकामनाएँ! जय हिंद!\nआज़ादी मुबारक! सपने भी आज़ाद रहें, साथ भी।"
+   },
+   "tips": {
+    "hg": "Desh bhakti ka ek purana gaana saath gao.",
+    "hi": "देशभक्ति का एक पुराना गाना साथ गाओ।"
+   }
+  },
+  {
+   "id": "e-navroz",
+   "date": "2027-08-15",
+   "yearly": false,
+   "dates": "2028-08-14, 2029-08-14, 2030-08-14, 2031-08-14",
+   "group": "kshetra",
+   "emoji": "🌷",
+   "look": "phool",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Parsi Naya Saal",
+    "hi": "पारसी नया साल"
+   },
+   "body": {
+    "hg": "Navroz mubarak kehna mat bhoolna.",
+    "hi": "नवरोज़ मुबारक कहना मत भूलना।"
+   },
+   "wish": {
+    "hg": "Navroz mubarak! Naya saal khushiyon bhara ho.",
+    "hi": "नवरोज़ मुबारक! नया साल ख़ुशियों भरा हो।"
+   },
+   "tips": {
+    "hg": "Kuch meetha banao aur padosi ko bhi do.",
+    "hi": "कुछ मीठा बनाओ और पड़ोसी को भी दो।"
+   }
+  },
+  {
+   "id": "e-rakhi",
+   "date": "2027-08-17",
+   "yearly": false,
+   "dates": "2028-08-05, 2029-08-23, 2030-08-13, 2031-08-02",
+   "group": "hindu",
+   "emoji": "🎀",
+   "look": "phool",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Raksha Bandhan",
+    "hi": "रक्षा बंधन"
+   },
+   "body": {
+    "hg": "Rakhi aur mithai pehle se. Bhai-behen ke ghar saath jao.",
+    "hi": "राखी और मिठाई पहले से। भाई-बहन के घर साथ जाओ।"
+   },
+   "wish": {
+    "hg": "Raksha Bandhan ki shubhkaamnayein! Aaj poore parivaar ka din hai.",
+    "hi": "रक्षा बंधन की शुभकामनाएँ! आज पूरे परिवार का दिन है।"
+   },
+   "tips": {
+    "hg": "Door rehne wale bhai-behen ko rakhi hafta bhar pehle bhejo.\nGift ki list dono milkar banao.",
+    "hi": "दूर रहने वाले भाई-बहन को राखी हफ़्ता भर पहले भेजो।\nगिफ़्ट की लिस्ट दोनों मिलकर बनाओ।"
+   }
+  },
+  {
+   "id": "e-milad",
+   "date": "2027-08-15",
+   "yearly": false,
+   "dates": "2028-08-04, 2029-07-25, 2030-07-14, 2031-07-03",
+   "group": "muslim",
+   "emoji": "🕌",
+   "look": "chaand",
+   "big": false,
+   "moon": true,
+   "title": {
+    "hg": "Eid-e-Milad",
+    "hi": "ईद-ए-मिलाद"
+   },
+   "body": {
+    "hg": "Saath dua karo aur kisi zaroorat-mand ko khana do.",
+    "hi": "साथ दुआ करो और किसी ज़रूरतमंद को खाना दो।"
+   },
+   "wish": {
+    "hg": "Eid-e-Milad mubarak! Ghar me sukoon aur barkat rahe.",
+    "hi": "ईद-ए-मिलाद मुबारक! घर में सुकून और बरकत रहे।"
+   },
+   "tips": {
+    "hg": "Kuch meetha bana kar baanto.",
+    "hi": "कुछ मीठा बना कर बाँटो।"
+   }
+  },
+  {
+   "id": "e-janmashtami",
+   "date": "2027-08-25",
+   "yearly": false,
+   "dates": "2028-08-13, 2029-09-01, 2030-08-21, 2031-08-10",
+   "group": "hindu",
+   "emoji": "🦚",
+   "look": "raat",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Janmashtami",
+    "hi": "जन्माष्टमी"
+   },
+   "body": {
+    "hg": "Raat 12 baje ki aarti saath karo.",
+    "hi": "रात 12 बजे की आरती साथ करो।"
+   },
+   "wish": {
+    "hg": "Janmashtami ki shubhkaamnayein! Jai Shri Krishna!\nRadha-Krishna jaisa pyar, thodi si shararat ke saath.",
+    "hi": "जन्माष्टमी की शुभकामनाएँ! जय श्री कृष्ण!\nराधा-कृष्ण जैसा प्यार, थोड़ी सी शरारत के साथ।"
+   },
+   "tips": {
+    "hg": "Jhanki saath sajao, makhan mishri rakho.",
+    "hi": "झाँकी साथ सजाओ, माखन मिश्री रखो।"
+   }
+  },
+  {
+   "id": "e-hartalika",
+   "date": "2027-09-03",
+   "yearly": false,
+   "dates": "2028-08-22, 2029-09-11, 2030-08-31, 2031-09-19",
+   "group": "hindu",
+   "emoji": "🌺",
+   "look": "phool",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Hartalika Teej",
+    "hi": "हरतालिका तीज"
+   },
+   "body": {
+    "hg": "Vrat kathin hota hai: ghar ka kaam aaj baant lo.",
+    "hi": "व्रत कठिन होता है: घर का काम आज बाँट लो।"
+   },
+   "wish": {
+    "hg": "Hartalika Teej ki shubhkaamnayein! Sehat ka khayal sabse pehle.",
+    "hi": "हरतालिका तीज की शुभकामनाएँ! सेहत का ख़याल सबसे पहले।"
+   },
+   "tips": {
+    "hg": "Raat ko jaagna ho to saath jaago.",
+    "hi": "रात को जागना हो तो साथ जागो।"
+   }
+  },
+  {
+   "id": "e-ganesh",
+   "date": "2027-09-04",
+   "yearly": false,
+   "dates": "2028-08-23, 2029-09-11, 2030-09-01, 2031-09-20",
+   "group": "hindu",
+   "emoji": "🐘",
+   "look": "aag",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Ganesh Chaturthi",
+    "hi": "गणेश चतुर्थी"
+   },
+   "body": {
+    "hg": "Modak saath banao, tedhe bhi chalenge.",
+    "hi": "मोदक साथ बनाओ, टेढ़े भी चलेंगे।"
+   },
+   "wish": {
+    "hg": "Ganpati Bappa Morya! Ganesh Chaturthi ki shubhkaamnayein!\nBappa hamare har kaam ki shubh shuruaat karein.",
+    "hi": "गणपति बप्पा मोरया! गणेश चतुर्थी की शुभकामनाएँ!\nबप्पा हमारे हर काम की शुभ शुरुआत करें।"
+   },
+   "tips": {
+    "hg": "Mitti ki murti lao, ghar par hi visarjan karo.",
+    "hi": "मिट्टी की मूर्ति लाओ, घर पर ही विसर्जन करो।"
+   }
+  },
+  {
+   "id": "e-teacher",
+   "date": "2027-09-05",
+   "yearly": true,
+   "dates": "",
+   "group": "desh",
+   "emoji": "📚",
+   "look": "suraj",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Teacher's Day",
+    "hi": "शिक्षक दिवस"
+   },
+   "body": {
+    "hg": "Ek teacher ko phone, jise tum aaj bhi yaad karte ho.",
+    "hi": "एक टीचर को फ़ोन, जिन्हें तुम आज भी याद करते हो।"
+   },
+   "wish": {
+    "hg": "Happy Teacher's Day! Zindagi ke kai sabak tumne sikhaye.",
+    "hi": "हैप्पी टीचर्स डे! ज़िंदगी के कई सबक़ तुमने सिखाए।"
+   },
+   "tips": {
+    "hg": "Aaj ek dusre ko koi ek cheez sikhao.",
+    "hi": "आज एक दूसरे को कोई एक चीज़ सिखाओ।"
+   }
+  },
+  {
+   "id": "e-onam",
+   "date": "2027-09-12",
+   "yearly": false,
+   "dates": "2028-09-01, 2029-08-22, 2030-09-09, 2031-08-30",
+   "group": "kshetra",
+   "emoji": "🌼",
+   "look": "suraj",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Onam",
+    "hi": "ओणम"
+   },
+   "body": {
+    "hg": "Phoolon ki pookalam saath banao.",
+    "hi": "फूलों की पूकलम साथ बनाओ।"
+   },
+   "wish": {
+    "hg": "Onam ki hardik shubhkaamnayein! Onashamsakal!",
+    "hi": "ओणम की हार्दिक शुभकामनाएँ! ओणाशंसकळ!"
+   },
+   "tips": {
+    "hg": "Kele ke patte par sadya saath khao.",
+    "hi": "केले के पत्ते पर सद्या साथ खाओ।"
+   }
+  },
+  {
+   "id": "e-vishwakarma",
+   "date": "2027-09-17",
+   "yearly": true,
+   "dates": "",
+   "group": "hindu",
+   "emoji": "🛠️",
+   "look": "aag",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Vishwakarma Puja",
+    "hi": "विश्वकर्मा पूजा"
+   },
+   "body": {
+    "hg": "Ghar ki ek kharab cheez aaj saath theek karo.",
+    "hi": "घर की एक ख़राब चीज़ आज साथ ठीक करो।"
+   },
+   "wish": {
+    "hg": "Vishwakarma Puja ki shubhkaamnayein! Haathon ka hunar bana rahe.",
+    "hi": "विश्वकर्मा पूजा की शुभकामनाएँ! हाथों का हुनर बना रहे।"
+   },
+   "tips": {
+    "hg": "Gaadi aur auzaar saaf kar ke pooja karo.",
+    "hi": "गाड़ी और औज़ार साफ़ कर के पूजा करो।"
+   }
+  },
+  {
+   "id": "e-navratri",
+   "date": "2027-09-30",
+   "yearly": false,
+   "dates": "2028-09-19, 2029-10-08, 2030-09-28, 2031-10-17",
+   "group": "hindu",
+   "emoji": "🪔",
+   "look": "rang",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Navratri shuru",
+    "hi": "नवरात्रि शुरू"
+   },
+   "body": {
+    "hg": "Ek shaam garba ke liye abhi se khaali rakho.",
+    "hi": "एक शाम गरबा के लिए अभी से ख़ाली रखो।"
+   },
+   "wish": {
+    "hg": "Shubh Navratri! Maa hamare ghar par kripa banaye rakhein.\nNavratri ki shubhkaamnayein! Is baar garba saath me pakka?",
+    "hi": "शुभ नवरात्रि! माँ हमारे घर पर कृपा बनाए रखें।\nनवरात्रि की शुभकामनाएँ! इस बार गरबा साथ में पक्का?"
+   },
+   "tips": {
+    "hg": "Nau din ke rang dekh kar kapde saath chuno.\nVrat wale ke liye khana alag nahi, dono ke liye ek jaisa.",
+    "hi": "नौ दिन के रंग देख कर कपड़े साथ चुनो।\nव्रत वाले के लिए खाना अलग नहीं, दोनों के लिए एक जैसा।"
+   }
+  },
+  {
+   "id": "e-gandhi",
+   "date": "2027-10-02",
+   "yearly": true,
+   "dates": "",
+   "group": "desh",
+   "emoji": "🕊️",
+   "look": "jhanda",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Gandhi Jayanti",
+    "hi": "गांधी जयंती"
+   },
+   "body": {
+    "hg": "Ghar ka ek kona saath saaf karo.",
+    "hi": "घर का एक कोना साथ साफ़ करो।"
+   },
+   "wish": {
+    "hg": "Gandhi Jayanti ki shubhkaamnayein! Aaj ka din shaanti aur sachchai ke naam.",
+    "hi": "गांधी जयंती की शुभकामनाएँ! आज का दिन शांति और सच्चाई के नाम।"
+   },
+   "tips": {
+    "hg": "Chhutti hai: paidal ghoomne niklo.",
+    "hi": "छुट्टी है: पैदल घूमने निकलो।"
+   }
+  },
+  {
+   "id": "e-durgapuja",
+   "date": "2027-10-07",
+   "yearly": false,
+   "dates": "2028-09-26, 2029-10-14, 2030-10-04, 2031-10-23",
+   "group": "kshetra",
+   "emoji": "🌺",
+   "look": "aag",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Durga Ashtami",
+    "hi": "दुर्गा अष्टमी"
+   },
+   "body": {
+    "hg": "Pandal ghoomne ka ek raasta saath banao.",
+    "hi": "पंडाल घूमने का एक रास्ता साथ बनाओ।"
+   },
+   "wish": {
+    "hg": "Durga Ashtami ki shubhkaamnayein! Jai Maa Durga!\nShubho Ashtami! Aaj pandal saath ghoomenge.",
+    "hi": "दुर्गा अष्टमी की शुभकामनाएँ! जय माँ दुर्गा!\nशुभो अष्टमी! आज पंडाल साथ घूमेंगे।"
+   },
+   "tips": {
+    "hg": "Kanya pujan ho to halwa chana saath banao.",
+    "hi": "कन्या पूजन हो तो हलवा चना साथ बनाओ।"
+   }
+  },
+  {
+   "id": "e-dussehra",
+   "date": "2027-10-09",
+   "yearly": false,
+   "dates": "2028-09-27, 2029-10-16, 2030-10-06, 2031-10-25",
+   "group": "hindu",
+   "emoji": "🏹",
+   "look": "aag",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Dussehra",
+    "hi": "दशहरा"
+   },
+   "body": {
+    "hg": "Apni ek buri aadat ka Ravan aaj jalao.",
+    "hi": "अपनी एक बुरी आदत का रावण आज जलाओ।"
+   },
+   "wish": {
+    "hg": "Dussehra ki shubhkaamnayein! Jeet hamesha achhai ki.\nVijayadashami mubarak! Har mushkil se saath jeetenge.",
+    "hi": "दशहरा की शुभकामनाएँ! जीत हमेशा अच्छाई की।\nविजयादशमी मुबारक! हर मुश्किल से साथ जीतेंगे।"
+   },
+   "tips": {
+    "hg": "Mela saath jao, jalebi fafda pakka.",
+    "hi": "मेला साथ जाओ, जलेबी फाफड़ा पक्का।"
+   }
+  },
+  {
+   "id": "e-karwa",
+   "date": "2027-10-18",
+   "yearly": false,
+   "dates": "2028-10-07, 2029-10-26, 2030-10-15, 2031-11-02",
+   "group": "hindu",
+   "emoji": "🌕",
+   "look": "chaand",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Karwa Chauth",
+    "hi": "करवा चौथ"
+   },
+   "body": {
+    "hg": "Vrat ek ka, khayal dono ka. Aaj ghar jaldi aao.",
+    "hi": "व्रत एक का, ख़याल दोनों का। आज घर जल्दी आओ।"
+   },
+   "wish": {
+    "hg": "Karwa Chauth ki shubhkaamnayein! Chaand se pehle tumhe dekhna hai.\nUmar lambi ho, aur har saal tumhare saath ho.\nAaj ka chaand der kare to bhi intezaar saath karenge.",
+    "hi": "करवा चौथ की शुभकामनाएँ! चाँद से पहले तुम्हें देखना है।\nउम्र लंबी हो, और हर साल तुम्हारे साथ हो।\nआज का चाँद देर करे तो भी इंतज़ार साथ करेंगे।"
+   },
+   "tips": {
+    "hg": "Sargi ka saamaan ek din pehle le aao.\nVrat rakhna apni marzi hai. Chaho to dono saath rakho.\nChaand nikalne se pehle paani aur khana taiyar rakho.",
+    "hi": "सरगी का सामान एक दिन पहले ले आओ।\nव्रत रखना अपनी मर्ज़ी है। चाहो तो दोनों साथ रखो।\nचाँद निकलने से पहले पानी और खाना तैयार रखो।"
+   }
+  },
+  {
+   "id": "e-dhanteras",
+   "date": "2027-10-27",
+   "yearly": false,
+   "dates": "2028-10-15, 2029-11-04, 2030-10-24, 2031-11-12",
+   "group": "hindu",
+   "emoji": "🪙",
+   "look": "diya",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Dhanteras",
+    "hi": "धनतेरस"
+   },
+   "body": {
+    "hg": "Ghar ke liye ek kaam ki cheez saath chuno.",
+    "hi": "घर के लिए एक काम की चीज़ साथ चुनो।"
+   },
+   "wish": {
+    "hg": "Dhanteras ki shubhkaamnayein! Sabse badi daulat apna saath hai.",
+    "hi": "धनतेरस की शुभकामनाएँ! सबसे बड़ी दौलत अपना साथ है।"
+   },
+   "tips": {
+    "hg": "Kharcha pehle se tay kar lo, phir bazaar jao.",
+    "hi": "ख़र्चा पहले से तय कर लो, फिर बाज़ार जाओ।"
+   }
+  },
+  {
+   "id": "e-diwali",
+   "date": "2027-10-29",
+   "yearly": false,
+   "dates": "2028-10-17, 2029-11-05, 2030-10-26, 2031-11-14",
+   "group": "hindu",
+   "emoji": "🪔",
+   "look": "diya",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Diwali",
+    "hi": "दिवाली"
+   },
+   "body": {
+    "hg": "Pehla diya dono haath se jalao.",
+    "hi": "पहला दीया दोनों हाथ से जलाओ।"
+   },
+   "wish": {
+    "hg": "Shubh Diwali! Mere ghar ki roshni tum ho.\nDiye hazaar jalein, par ujala tumse hai. Happy Diwali!\nIs Diwali ek diya hamare naam ka bhi.",
+    "hi": "शुभ दिवाली! मेरे घर की रोशनी तुम हो।\nदीये हज़ार जलें, पर उजाला तुमसे है। हैप्पी दिवाली!\nइस दिवाली एक दीया हमारे नाम का भी।"
+   },
+   "tips": {
+    "hg": "Safai ki list baant lo, sab ek par na aaye.\nRangoli aur lights saath lagao, aur ek photo lo.\nDono gharon ko phone karo.",
+    "hi": "सफ़ाई की लिस्ट बाँट लो, सब एक पर न आए।\nरंगोली और लाइट साथ लगाओ, और एक फ़ोटो लो।\nदोनों घरों को फ़ोन करो।"
+   }
+  },
+  {
+   "id": "e-govardhan",
+   "date": "2027-10-30",
+   "yearly": false,
+   "dates": "2028-10-18, 2029-11-06, 2030-10-27, 2031-11-15",
+   "group": "hindu",
+   "emoji": "🐄",
+   "look": "phool",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Govardhan Puja",
+    "hi": "गोवर्धन पूजा"
+   },
+   "body": {
+    "hg": "Diwali ki thakaan hai: aaj aaram saath karo.",
+    "hi": "दिवाली की थकान है: आज आराम साथ करो।"
+   },
+   "wish": {
+    "hg": "Govardhan Puja ki shubhkaamnayein!\nGujarati naya saal mubarak! Saal Mubarak!",
+    "hi": "गोवर्धन पूजा की शुभकामनाएँ!\nगुजराती नया साल मुबारक! साल मुबारक!"
+   },
+   "tips": {
+    "hg": "Annakoot ki sabzi saath banao.",
+    "hi": "अन्नकूट की सब्ज़ी साथ बनाओ।"
+   }
+  },
+  {
+   "id": "e-bhaidooj",
+   "date": "2027-10-31",
+   "yearly": false,
+   "dates": "2028-10-19, 2029-11-07, 2030-10-28, 2031-11-16",
+   "group": "hindu",
+   "emoji": "🎁",
+   "look": "phool",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Bhai Dooj",
+    "hi": "भाई दूज"
+   },
+   "body": {
+    "hg": "Bhai-behen ke yahan jaane ka plan saath banao.",
+    "hi": "भाई-बहन के यहाँ जाने का प्लान साथ बनाओ।"
+   },
+   "wish": {
+    "hg": "Bhai Dooj ki shubhkaamnayein! Parivaar aise hi juda rahe.",
+    "hi": "भाई दूज की शुभकामनाएँ! परिवार ऐसे ही जुड़ा रहे।"
+   },
+   "tips": {
+    "hg": "Nariyal, mithai aur gift ek din pehle rakh lo.",
+    "hi": "नारियल, मिठाई और गिफ़्ट एक दिन पहले रख लो।"
+   }
+  },
+  {
+   "id": "e-chhath",
+   "date": "2027-11-04",
+   "yearly": false,
+   "dates": "2028-10-23, 2029-11-11, 2030-11-01, 2031-11-20",
+   "group": "kshetra",
+   "emoji": "🌅",
+   "look": "suraj",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Chhath Puja",
+    "hi": "छठ पूजा"
+   },
+   "body": {
+    "hg": "Ghaat par saath jao, daura uthane me haath do.",
+    "hi": "घाट पर साथ जाओ, दउरा उठाने में हाथ दो।"
+   },
+   "wish": {
+    "hg": "Chhath Puja ki shubhkaamnayein! Jai Chhathi Maiya!\nDoobte aur ugte dono suraj me tumhara saath rahe.",
+    "hi": "छठ पूजा की शुभकामनाएँ! जय छठी मइया!\nडूबते और उगते दोनों सूरज में तुम्हारा साथ रहे।"
+   },
+   "tips": {
+    "hg": "Thekua banane me saath do, saamaan pehle se la do.",
+    "hi": "ठेकुआ बनाने में साथ दो, सामान पहले से ला दो।"
+   }
+  },
+  {
+   "id": "e-gurpurab",
+   "date": "2027-11-14",
+   "yearly": false,
+   "dates": "2028-11-02, 2029-11-21, 2030-11-10, 2031-11-28",
+   "group": "sikh",
+   "emoji": "🙏",
+   "look": "diya",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Guru Nanak Jayanti",
+    "hi": "गुरु नानक जयंती"
+   },
+   "body": {
+    "hg": "Gurudwara saath jao aur langar me seva karo.",
+    "hi": "गुरुद्वारा साथ जाओ और लंगर में सेवा करो।"
+   },
+   "wish": {
+    "hg": "Gurpurab di lakh lakh vadhaiyan!\nWaheguru hamare ghar par mehar rakhein.",
+    "hi": "गुरपुरब दी लख लख वधाइयाँ!\nवाहेगुरु हमारे घर पर मेहर रखें।"
+   },
+   "tips": {
+    "hg": "Raat ko ghar par diye jalao.",
+    "hi": "रात को घर पर दीये जलाओ।"
+   }
+  },
+  {
+   "id": "e-children",
+   "date": "2027-11-14",
+   "yearly": true,
+   "dates": "",
+   "group": "parivaar",
+   "emoji": "🎈",
+   "look": "rang",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Children's Day",
+    "hi": "बाल दिवस"
+   },
+   "body": {
+    "hg": "Aaj bachpan ka ek khel saath khelo.",
+    "hi": "आज बचपन का एक खेल साथ खेलो।"
+   },
+   "wish": {
+    "hg": "Tumhare andar ke bachche ko Happy Children's Day!",
+    "hi": "तुम्हारे अंदर के बच्चे को हैप्पी चिल्ड्रन्स डे!"
+   },
+   "tips": {
+    "hg": "Bachpan ki photo ek dusre ko dikhao.",
+    "hi": "बचपन की फ़ोटो एक दूसरे को दिखाओ।"
    }
   },
   {
    "id": "e-men",
    "date": "2027-11-19",
    "yearly": true,
+   "dates": "",
+   "group": "parivaar",
+   "emoji": "🧔",
+   "look": "phool",
+   "big": true,
+   "moon": false,
    "title": {
     "hg": "Men's Day",
     "hi": "पुरुष दिवस"
@@ -1732,6 +3319,68 @@
    "body": {
     "hg": "Unse poochho: “tum sach me kaise ho?”",
     "hi": "उनसे पूछो: “तुम सच में कैसे हो?”"
+   },
+   "wish": {
+    "hg": "Happy Men's Day! Sab kuch akele uthana zaroori nahi, saath hoon.\nJo chup chaap karte ho, wo bhi dikhta hai. Shukriya.",
+    "hi": "हैप्पी मेन्स डे! सब कुछ अकेले उठाना ज़रूरी नहीं, साथ हूँ।\nजो चुपचाप करते हो, वो भी दिखता है। शुक्रिया।"
+   },
+   "tips": {
+    "hg": "Aaj unki pasand ka khana aur bina jaldi ki baat.",
+    "hi": "आज उनकी पसंद का खाना और बिना जल्दी की बात।"
+   }
+  },
+  {
+   "id": "e-christmas",
+   "date": "2027-12-25",
+   "yearly": true,
+   "dates": "",
+   "group": "isai",
+   "emoji": "🎄",
+   "look": "raat",
+   "big": true,
+   "moon": false,
+   "title": {
+    "hg": "Christmas",
+    "hi": "क्रिसमस"
+   },
+   "body": {
+    "hg": "Ek chhota gift chhupa kar rakho.",
+    "hi": "एक छोटा गिफ़्ट छुपा कर रखो।"
+   },
+   "wish": {
+    "hg": "Merry Christmas! Mera sabse pyara tohfa tum ho.\nSanta se kuch nahi maanga, tum pehle se ho.",
+    "hi": "मेरी क्रिसमस! मेरा सबसे प्यारा तोहफ़ा तुम हो।\nसैंटा से कुछ नहीं माँगा, तुम पहले से हो।"
+   },
+   "tips": {
+    "hg": "Cake saath banao, ya raat ki lights dekhne niklo.",
+    "hi": "केक साथ बनाओ, या रात की लाइट देखने निकलो।"
+   }
+  },
+  {
+   "id": "e-nyeve",
+   "date": "2027-12-31",
+   "yearly": true,
+   "dates": "",
+   "group": "desh",
+   "emoji": "🥂",
+   "look": "raat",
+   "big": false,
+   "moon": false,
+   "title": {
+    "hg": "Saal ki aakhri raat",
+    "hi": "साल की आख़िरी रात"
+   },
+   "body": {
+    "hg": "Is saal ki sabse pyari yaad ek dusre ko batao.",
+    "hi": "इस साल की सबसे प्यारी याद एक दूसरे को बताओ।"
+   },
+   "wish": {
+    "hg": "Is saal me jo sabse achha hua, wo tumhare saath hua.\nSaal ka aakhri message bhi tumhare naam.",
+    "hi": "इस साल में जो सबसे अच्छा हुआ, वो तुम्हारे साथ हुआ।\nसाल का आख़िरी मैसेज भी तुम्हारे नाम।"
+   },
+   "tips": {
+    "hg": "Saal ki das photo chun kar saath dekho.",
+    "hi": "साल की दस फ़ोटो चुन कर साथ देखो।"
    }
   }
  ],
@@ -9004,8 +10653,8 @@
     "hi": "प्राइवेसी पॉलिसी"
    },
    "body": {
-    "hg": "Ye ek draft hai. Launch se pehle vakeel se jaanch karwayein aur apna naam aur sampark yahan likhein.\n\nAapka data phone par\nPeriod, symptoms, notes, reminders aur pasand aapke phone par encrypted database me rehte hain. Phone number nahi maanga jaata, aur login banana aapki marzi hai.\n\nPartner sharing\nPartner ko sirf wahi dikhta hai jo aap on karte hain. Update aapke phone par lock hota hai aur partner ke phone par khulta hai. Notes kabhi share nahi hote.\n\nServer par kya aata hai\nPartner se judne par message locked ho kar server se guzarte hain, aur naya message aane par server Google ki push service (Firebase) se phone ko jagata hai. Google ko sirf itna pata chalta hai ki is phone ke liye kuch aaya: na message, na naam. Iske liye Google phone ko ek push ID deta hai, jo server par rehti hai jab tak aap jude ho. Turant notification band karne par ye ID hat jaati hai. Jahan Google push nahi chalta, wahan phone server se ek connection khula rakhta hai. Locked message pahunchne tak, ya zyada se zyada 7 din, server par rehta hai. Hum use padh nahi sakte. Cloud backup on ho to locked file server par rehti hai jab tak aap delete na karein. Server jodne walon ka IP address request ke dauraan dekhta hai aur rate limit ke liye thodi der memory me rakhta hai. Raaste me Cloudflare bhi hai, wo bhi IP address dekhta hai, message ke andar ka kuch nahi.\n\nPhoto\nJo photo aap chat me bhejte hain wo aapke phone par lock hoti hai aur locked haalat me server par jaati hai. Partner ke phone tak pahunchte hi server se hat jaati hai, aur zyada se zyada 30 din rehti hai. Photo se cartoon ya GIF aapke phone par hi banta hai, kisi aur company ko nahi bheja jaata. Photo ki location jaankari bhejne se pehle hata di jaati hai. Cloud backup on ho to photo bhi locked haalat me backup me rehti hai.\n\nAnonymous ginti\nSirf aapki permission se: app khulne aur notification ki ginti, bina kisi pehchaan ke. Health data isme nahi hota.\n\nFeedback\nJo aap feedback me likhte hain wo hume dikhta hai, saath me app ka version aur phone ka model. Usme niji jaankari na likhein.\n\nAapka email\nEmail dena zaroori nahi hai. Doge to hum aapko pehchaan kar madad kar sakte hain. Tab server par ye rehta hai: email, app ka version aur bhasha, phone ka model, app aakhri baar kab khuli, aur hamari team ka note. Ye aapki chat, photo, backup ya period ki jaankari se kabhi nahi judta, aur kisi ko becha nahi jaata. Settings > Mera email (My email) se kabhi bhi hata sakte ho. Ek saal app na khole to apne aap mit jaata hai. Server ke backup me purani copy aur 14 din tak reh sakti hai.\n\nLogin\nLogin banate ho to server par email, login banane ka waqt, pichhle backup ka waqt, aur password aur recovery code se bane check code rehte hain. Password aur recovery code khud server par nahi aate. Isliye hum aapka backup khol nahi sakte, aur dono kho jaayein to password badal bhi nahi sakte. Login tab tak rehta hai jab tak aap use na mitaein.\n\nDelete\nSettings > Delete all data (Sab data mitao) se phone ka data, cloud backup aur login mit jaata hai. Sirf cloud backup aur login mitane ke liye: Us (Hum dono) > Backup > Delete cloud backup.\n\nUmar\nApp sirf 18 saal ya usse upar ke logon ke liye hai.\n\nYe medical device nahi hai\nApp kisi bimaari ka ilaaj ya pehchaan nahi karta aur pregnancy rokne ka tareeka nahi hai.",
-    "hi": "यह एक ड्राफ़्ट है। लॉन्च से पहले वकील से जाँच करवाएँ और अपना नाम और संपर्क यहाँ लिखें।\n\nआपका डेटा फ़ोन पर\nपीरियड, लक्षण, नोट्स, रिमाइंडर और पसंद आपके फ़ोन पर एन्क्रिप्टेड डेटाबेस में रहते हैं। फ़ोन नंबर नहीं माँगा जाता, और लॉगिन बनाना आपकी मर्ज़ी है।\n\nपार्टनर शेयरिंग\nपार्टनर को सिर्फ़ वही दिखता है जो आप चालू करते हैं। अपडेट आपके फ़ोन पर लॉक होता है और पार्टनर के फ़ोन पर खुलता है। नोट्स कभी शेयर नहीं होते।\n\nसर्वर पर क्या आता है\nपार्टनर से जुड़ने पर मैसेज लॉक होकर सर्वर से गुज़रते हैं, और नया मैसेज आने पर सर्वर Google की पुश सर्विस (Firebase) से फ़ोन को जगाता है। Google को सिर्फ़ इतना पता चलता है कि इस फ़ोन के लिए कुछ आया: न मैसेज, न नाम। इसके लिए Google फ़ोन को एक पुश ID देता है, जो सर्वर पर रहती है जब तक आप जुड़े हो। तुरंत नोटिफ़िकेशन बंद करने पर ये ID हट जाती है। जहाँ Google पुश नहीं चलता, वहाँ फ़ोन सर्वर से एक कनेक्शन खुला रखता है। लॉक किया मैसेज पहुँचने तक, या ज़्यादा से ज़्यादा 7 दिन, सर्वर पर रहता है। हम उसे पढ़ नहीं सकते। क्लाउड बैकअप चालू हो तो लॉक की हुई फ़ाइल सर्वर पर रहती है जब तक आप डिलीट न करें। सर्वर जुड़ने वालों का IP address रिक्वेस्ट के दौरान देखता है और रेट लिमिट के लिए थोड़ी देर मेमोरी में रखता है। रास्ते में Cloudflare भी है, वह भी IP address देखता है, मैसेज के अंदर का कुछ नहीं।\n\nफ़ोटो\nजो फ़ोटो आप चैट में भेजते हैं वो आपके फ़ोन पर लॉक होती है और लॉक हालत में सर्वर पर जाती है। पार्टनर के फ़ोन तक पहुँचते ही सर्वर से हट जाती है, और ज़्यादा से ज़्यादा 30 दिन रहती है। फ़ोटो से कार्टून या GIF आपके फ़ोन पर ही बनता है, किसी और कंपनी को नहीं भेजा जाता। फ़ोटो की लोकेशन जानकारी भेजने से पहले हटा दी जाती है। क्लाउड बैकअप चालू हो तो फ़ोटो भी लॉक हालत में बैकअप में रहती है।\n\nगुमनाम गिनती\nसिर्फ़ आपकी अनुमति से: ऐप खुलने और नोटिफ़िकेशन की गिनती, बिना किसी पहचान के। हेल्थ डेटा इसमें नहीं होता।\n\nफ़ीडबैक\nजो आप फ़ीडबैक में लिखते हैं वो हमें दिखता है, साथ में ऐप का वर्शन और फ़ोन का मॉडल। उसमें निजी जानकारी न लिखें।\n\nआपका ईमेल\nईमेल देना ज़रूरी नहीं है। देंगे तो हम आपको पहचान कर मदद कर सकते हैं। तब सर्वर पर यह रहता है: ईमेल, ऐप का वर्शन और भाषा, फ़ोन का मॉडल, ऐप आख़िरी बार कब खुला, और हमारी टीम का नोट। यह आपकी चैट, फ़ोटो, बैकअप या पीरियड की जानकारी से कभी नहीं जुड़ता, और किसी को बेचा नहीं जाता। Settings > Mera email (My email) से कभी भी हटा सकते हैं। एक साल ऐप न खोलें तो अपने आप मिट जाता है। सर्वर के बैकअप में पुरानी कॉपी और 14 दिन तक रह सकती है।\n\nलॉगिन\nलॉगिन बनाते हैं तो सर्वर पर ईमेल, लॉगिन बनाने का समय, पिछले बैकअप का समय, और पासवर्ड और रिकवरी कोड से बने जाँच कोड रहते हैं। पासवर्ड और रिकवरी कोड ख़ुद सर्वर पर नहीं आते। इसलिए हम आपका बैकअप खोल नहीं सकते, और दोनों खो जाएँ तो पासवर्ड बदल भी नहीं सकते। लॉगिन तब तक रहता है जब तक आप उसे न मिटाएँ।\n\nडिलीट\nSettings > Delete all data (Sab data mitao) से फ़ोन का डेटा, क्लाउड बैकअप और लॉगिन मिट जाता है। सिर्फ़ क्लाउड बैकअप और लॉगिन मिटाने के लिए: Us (Hum dono) > Backup > Delete cloud backup।\n\nउम्र\nऐप सिर्फ़ 18 साल या उससे ऊपर के लोगों के लिए है।\n\nयह मेडिकल डिवाइस नहीं है\nऐप किसी बीमारी का इलाज या पहचान नहीं करता और गर्भावस्था रोकने का तरीक़ा नहीं है।"
+    "hg": "Ye ek draft hai. Launch se pehle vakeel se jaanch karwayein aur apna naam aur sampark yahan likhein.\n\nAapka data phone par\nPeriod, symptoms, notes, reminders aur pasand aapke phone par encrypted database me rehte hain. Phone number nahi maanga jaata, aur login banana aapki marzi hai.\n\nPartner sharing\nPartner ko sirf wahi dikhta hai jo aap on karte hain. Update aapke phone par lock hota hai aur partner ke phone par khulta hai. Notes kabhi share nahi hote.\n\nServer par kya aata hai\nPartner se judne par message locked ho kar server se guzarte hain, aur naya message aane par server Google ki push service (Firebase) se phone ko jagata hai. Google ko sirf itna pata chalta hai ki is phone ke liye kuch aaya: na message, na naam. Iske liye Google phone ko ek push ID deta hai, jo server par rehti hai jab tak aap jude ho. Turant notification band karne par ye ID hat jaati hai. Jahan Google push nahi chalta, wahan phone server se ek connection khula rakhta hai. Locked message pahunchne tak, ya zyada se zyada 7 din, server par rehta hai. Hum use padh nahi sakte. Cloud backup on ho to locked file server par rehti hai jab tak aap delete na karein. Server jodne walon ka IP address request ke dauraan dekhta hai aur rate limit ke liye thodi der memory me rakhta hai. Din me ek baar app server se poochta hai ki naya version aaya ya nahi; isme aapki koi jaankari nahi jaati. Raaste me Cloudflare bhi hai, wo bhi IP address dekhta hai, message ke andar ka kuch nahi.\n\nPhoto\nJo photo aap chat me bhejte hain wo aapke phone par lock hoti hai aur locked haalat me server par jaati hai. Partner ke phone tak pahunchte hi server se hat jaati hai, aur zyada se zyada 30 din rehti hai. Photo se cartoon ya GIF aapke phone par hi banta hai, kisi aur company ko nahi bheja jaata. Photo ki location jaankari bhejne se pehle hata di jaati hai. Cloud backup on ho to photo bhi locked haalat me backup me rehti hai.\n\nAnonymous ginti\nSirf aapki permission se: app khulne aur notification ki ginti, bina kisi pehchaan ke. Health data isme nahi hota.\n\nFeedback\nJo aap feedback me likhte hain wo hume dikhta hai, saath me app ka version aur phone ka model. Usme niji jaankari na likhein.\n\nAapka email\nEmail dena zaroori nahi hai. Doge to hum aapko pehchaan kar madad kar sakte hain. Tab server par ye rehta hai: email, app ka version aur bhasha, phone ka model, app aakhri baar kab khuli, aur hamari team ka note. Ye aapki chat, photo, backup ya period ki jaankari se kabhi nahi judta, aur kisi ko becha nahi jaata. Settings > Mera email (My email) se kabhi bhi hata sakte ho. Ek saal app na khole to apne aap mit jaata hai. Server ke backup me purani copy aur 14 din tak reh sakti hai.\n\nLogin\nLogin banate ho to server par email, login banane ka waqt, pichhle backup ka waqt, aur password aur recovery code se bane check code rehte hain. Password aur recovery code khud server par nahi aate. Isliye hum aapka backup khol nahi sakte, aur dono kho jaayein to password badal bhi nahi sakte. Login tab tak rehta hai jab tak aap use na mitaein.\n\nDelete\nSettings > Delete all data (Sab data mitao) se phone ka data, cloud backup aur login mit jaata hai. Sirf cloud backup aur login mitane ke liye: Us (Hum dono) > Backup > Delete cloud backup.\n\nUmar\nApp sirf 18 saal ya usse upar ke logon ke liye hai.\n\nYe medical device nahi hai\nApp kisi bimaari ka ilaaj ya pehchaan nahi karta aur pregnancy rokne ka tareeka nahi hai.",
+    "hi": "यह एक ड्राफ़्ट है। लॉन्च से पहले वकील से जाँच करवाएँ और अपना नाम और संपर्क यहाँ लिखें।\n\nआपका डेटा फ़ोन पर\nपीरियड, लक्षण, नोट्स, रिमाइंडर और पसंद आपके फ़ोन पर एन्क्रिप्टेड डेटाबेस में रहते हैं। फ़ोन नंबर नहीं माँगा जाता, और लॉगिन बनाना आपकी मर्ज़ी है।\n\nपार्टनर शेयरिंग\nपार्टनर को सिर्फ़ वही दिखता है जो आप चालू करते हैं। अपडेट आपके फ़ोन पर लॉक होता है और पार्टनर के फ़ोन पर खुलता है। नोट्स कभी शेयर नहीं होते।\n\nसर्वर पर क्या आता है\nपार्टनर से जुड़ने पर मैसेज लॉक होकर सर्वर से गुज़रते हैं, और नया मैसेज आने पर सर्वर Google की पुश सर्विस (Firebase) से फ़ोन को जगाता है। Google को सिर्फ़ इतना पता चलता है कि इस फ़ोन के लिए कुछ आया: न मैसेज, न नाम। इसके लिए Google फ़ोन को एक पुश ID देता है, जो सर्वर पर रहती है जब तक आप जुड़े हो। तुरंत नोटिफ़िकेशन बंद करने पर ये ID हट जाती है। जहाँ Google पुश नहीं चलता, वहाँ फ़ोन सर्वर से एक कनेक्शन खुला रखता है। लॉक किया मैसेज पहुँचने तक, या ज़्यादा से ज़्यादा 7 दिन, सर्वर पर रहता है। हम उसे पढ़ नहीं सकते। क्लाउड बैकअप चालू हो तो लॉक की हुई फ़ाइल सर्वर पर रहती है जब तक आप डिलीट न करें। सर्वर जुड़ने वालों का IP address रिक्वेस्ट के दौरान देखता है और रेट लिमिट के लिए थोड़ी देर मेमोरी में रखता है। दिन में एक बार ऐप सर्वर से पूछता है कि नया वर्शन आया या नहीं; इसमें आपकी कोई जानकारी नहीं जाती। रास्ते में Cloudflare भी है, वह भी IP address देखता है, मैसेज के अंदर का कुछ नहीं।\n\nफ़ोटो\nजो फ़ोटो आप चैट में भेजते हैं वो आपके फ़ोन पर लॉक होती है और लॉक हालत में सर्वर पर जाती है। पार्टनर के फ़ोन तक पहुँचते ही सर्वर से हट जाती है, और ज़्यादा से ज़्यादा 30 दिन रहती है। फ़ोटो से कार्टून या GIF आपके फ़ोन पर ही बनता है, किसी और कंपनी को नहीं भेजा जाता। फ़ोटो की लोकेशन जानकारी भेजने से पहले हटा दी जाती है। क्लाउड बैकअप चालू हो तो फ़ोटो भी लॉक हालत में बैकअप में रहती है।\n\nगुमनाम गिनती\nसिर्फ़ आपकी अनुमति से: ऐप खुलने और नोटिफ़िकेशन की गिनती, बिना किसी पहचान के। हेल्थ डेटा इसमें नहीं होता।\n\nफ़ीडबैक\nजो आप फ़ीडबैक में लिखते हैं वो हमें दिखता है, साथ में ऐप का वर्शन और फ़ोन का मॉडल। उसमें निजी जानकारी न लिखें।\n\nआपका ईमेल\nईमेल देना ज़रूरी नहीं है। देंगे तो हम आपको पहचान कर मदद कर सकते हैं। तब सर्वर पर यह रहता है: ईमेल, ऐप का वर्शन और भाषा, फ़ोन का मॉडल, ऐप आख़िरी बार कब खुला, और हमारी टीम का नोट। यह आपकी चैट, फ़ोटो, बैकअप या पीरियड की जानकारी से कभी नहीं जुड़ता, और किसी को बेचा नहीं जाता। Settings > Mera email (My email) से कभी भी हटा सकते हैं। एक साल ऐप न खोलें तो अपने आप मिट जाता है। सर्वर के बैकअप में पुरानी कॉपी और 14 दिन तक रह सकती है।\n\nलॉगिन\nलॉगिन बनाते हैं तो सर्वर पर ईमेल, लॉगिन बनाने का समय, पिछले बैकअप का समय, और पासवर्ड और रिकवरी कोड से बने जाँच कोड रहते हैं। पासवर्ड और रिकवरी कोड ख़ुद सर्वर पर नहीं आते। इसलिए हम आपका बैकअप खोल नहीं सकते, और दोनों खो जाएँ तो पासवर्ड बदल भी नहीं सकते। लॉगिन तब तक रहता है जब तक आप उसे न मिटाएँ।\n\nडिलीट\nSettings > Delete all data (Sab data mitao) से फ़ोन का डेटा, क्लाउड बैकअप और लॉगिन मिट जाता है। सिर्फ़ क्लाउड बैकअप और लॉगिन मिटाने के लिए: Us (Hum dono) > Backup > Delete cloud backup।\n\nउम्र\nऐप सिर्फ़ 18 साल या उससे ऊपर के लोगों के लिए है।\n\nयह मेडिकल डिवाइस नहीं है\nऐप किसी बीमारी का इलाज या पहचान नहीं करता और गर्भावस्था रोकने का तरीक़ा नहीं है।"
    }
   },
   {

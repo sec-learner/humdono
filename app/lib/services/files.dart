@@ -39,6 +39,15 @@ class Files {
     }
   }
 
+  /// A web page, in the phone's own browser.
+  static Future<bool> open(String url) async {
+    try {
+      return can && await _ch.invokeMethod<bool>('open', {'url': url}) == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Those the phone cannot draw.
   static Future<Set<String>> missing(List<String> emoji) async {
     if (!can) return const {};

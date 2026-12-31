@@ -33,6 +33,8 @@ export const MOODS = { pyar: 'Love', yaad: 'Missing you', tareef: 'Praise', shuk
 const PHOTOS = Object.fromEntries(['none', 'paneer', 'biryani', 'dal', 'rajma', 'chole', 'kadhi', 'palak', 'bhindi', 'khichdi', 'butterchicken', 'egg', 'fish', 'thali', 'paratha', 'poha', 'dosa', 'idli', 'puri', 'pavbhaji', 'pakora', 'chowmein', 'pasta', 'chai', 'halwa', 'kheer', 'chocolate', 'icecream', 'cake', 'gulabjamun', 'jalebi', 'rasmalai', 'samosa', 'golgappa', 'momos', 'pizza', 'chips', 'rose', 'gajra', 'fruits'].map((k) => [k, k === 'none' ? 'No photo, show the emoji' : k]));
 // In “Who is it?” the app puts the two names in place of the answers.
 export const GAME_ROUNDS = { khana: 'Food', ghoom: 'Travel', ghar: 'Home', hum: 'The two of us', pasand: 'Favourites', sapne: 'Dreams', masti: 'Silly', kaun: 'Who is it?' };
+const FEST_GROUPS = { hindu: 'Hindu', muslim: 'Muslim', sikh: 'Sikh', isai: 'Christian', jain: 'Jain and Buddhist', kshetra: 'Regional', desh: 'National', pyar: 'For couples', parivaar: 'Family and friends' };
+const FEST_LOOKS = { diya: 'Lamps', rang: 'Colours', suraj: 'Sun', chaand: 'Moon', raat: 'Night sky', aag: 'Fire', phool: 'Flowers', jhanda: 'Tricolour', dil: 'Hearts' };
 const f = (name, label, type, extra = {}) => ({ name, label, type, ...extra });
 export const KINDS = {
   task: { label: 'Care tasks', hint: 'One task a day on the home screen. “When to show” matches it to how the partner is doing.', fields: [
@@ -56,9 +58,12 @@ export const KINDS = {
     f('kind', 'Type', 'select', { options: { date: 'Date', gift: 'Gift' } }),
     f('cost', 'Cost', 'select', { options: { free: 'Free', low: 'Up to ₹500', mid: '₹500 to ₹3,000', high: 'Over ₹3,000' } }),
     f('place', 'Where', 'select', { options: { home: 'Home', out: 'Out', any: 'Anywhere' } })] },
-  event: { label: 'Festivals and special days', hint: 'Diwali, Karva Chauth and similar days move every year: leave “every year” off and set the right date. The app reminds people 3 days before.', fields: [
+  event: { label: 'Festivals and special days', hint: 'Days like Diwali move every year: leave “every year” off, set the next date, and write the dates of later years below it. The app reminds people 3 days before and on the morning itself.', fields: [
     f('title', 'Name', 'text2', { max: 40 }), f('body', 'Small suggestion', 'text2', { max: 140 }),
-    f('date', 'Date', 'date'), f('yearly', 'Same date every year', 'bool')] },
+    f('date', 'Date', 'date'), f('yearly', 'Same date every year', 'bool'), f('dates', 'Dates of later years (2028-10-17, 2029-11-05)', 'text', { max: 200, optional: true }),
+    f('group', 'Section', 'select', { options: FEST_GROUPS }), f('emoji', 'Emoji', 'text', { max: 16 }), f('look', 'Colours of the card', 'select', { options: FEST_LOOKS }),
+    f('big', 'Remind everyone (others only if they turn it on)', 'bool'), f('moon', 'Depends on the moon, may be a day off', 'bool'),
+    f('wish', 'Lines to send, one on each line', 'long2', { max: 1200, optional: true }), f('tips', 'Things to do together, one on each line', 'long2', { max: 1200, optional: true })] },
   love: { label: 'Love messages', hint: 'Each line must suit both a wife and a husband as sender. Avoid gendered verbs such as “karta/karti”.', fields: [
     f('text', 'Message', 'text2', { max: 160 }), f('mood', 'Occasion', 'select', { options: MOODS })] },
   wish: { label: 'Food and requests', hint: 'The lists for “What shall we eat?” and “Please bring”. Choose older emoji: new ones show as empty boxes on old phones. No brand names.', fields: [
@@ -105,7 +110,7 @@ export function validate(kind, data) {
       out[x.name] = o;
     } else if (x.type === 'text') {
       const s = typeof v === 'string' ? v.trim() : '';
-      if (!s || s.length > x.max) errors.push(`${x.label}: 1 to ${x.max} characters`); else out[x.name] = s;
+      if (!s && x.optional) out[x.name] = ''; else if (!s || s.length > x.max) errors.push(`${x.label}: 1 to ${x.max} characters`); else out[x.name] = s;
     } else if (x.type === 'number') {
       if (!Number.isInteger(v) || v < x.min || v > x.max) errors.push(`${x.label}: enter a number from ${x.min} to ${x.max}`);
       else out[x.name] = v;
@@ -124,6 +129,12 @@ export function validate(kind, data) {
   // India: copyright lasts until 60 full calendar years after the poet's death.
   if (kind === 'shayari' && out.died && out.died < 1000) errors.push('Year of death: a four-digit year, or 0 for your own lines');
   if (kind === 'shayari' && out.died && out.died + 60 >= new Date().getUTCFullYear()) errors.push('This poet’s work may still be under copyright. 60 full years must have passed since their death.');
+  if (kind === 'event' && !errors.length) {
+    const days = out.dates.split(/[\s,]+/).filter(Boolean), bad = days.find((d) => !/^20\d\d-\d\d-\d\d$/.test(d) || Number.isNaN(+new Date(d + 'T00:00:00Z')) || new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) !== d);
+    if (bad) errors.push(`Dates of later years: “${bad}” is not a date like 2028-10-17`); else out.dates = days.join(', ');
+    if (out.wish.hg.split('\n').length !== out.wish.hi.split('\n').length) errors.push('Lines to send: Roman and Devanagari need the same number of lines');
+    if (out.tips.hg.split('\n').length !== out.tips.hi.split('\n').length) errors.push('Things to do together: Roman and Devanagari need the same number of lines');
+  }
   // Event titles also become notifications.
   if ((kind === 'nudge' || kind === 'event') && !errors.length) {
     const all = [out.title.hg, out.title.hi, out.body.hg, out.body.hi].join(' \n ');

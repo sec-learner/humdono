@@ -20,10 +20,10 @@ import 'services/watch.dart';
 typedef J = Map<String, dynamic>;
 
 /// What a partner may be shown. Everything starts off.
-const shareKeys = ['phase', 'range', 'symptoms', 'need', 'work', 'day', 'preg', 'chores', 'shop', 'dates', 'meds', 'info', 'care'];
+const shareKeys = ['about', 'range', 'history', 'phase', 'symptoms', 'need', 'work', 'day', 'preg', 'chores', 'shop', 'dates', 'meds', 'info', 'care'];
 
 /// Never leaves the phone in any backup or update.
-const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link', 'gl', 'play'};
+const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link', 'gl', 'play', 'newer'};
 
 class LinkProblem implements Exception {
   final String code; // bad | self | old | nopair | used | offline | premium
@@ -190,6 +190,10 @@ class AppState extends ChangeNotifier {
     return p;
   }
 
+  /// Theirs, when they chose to show it: the latest first.
+  List<Period> get peerPeriods => [for (final p in peer['hist'] as List? ?? const []) if (p is List && p.length == 2 && p[0] is int && p[1] is int?) Period(p[0], p[1])]..sort((a, b) => b.start - a.start);
+  bool get peerWife => peer['m'] == null ? !wife : peer['m'] == 'wife';
+
   String? get peerNeed => peer['need']?['d'] == today ? peer['need']['v'] : null;
   List<String> get peerDay => peer['day']?['d'] == today ? List<String>.from(peer['day']['v']) : const [];
   static bool worksOn(J w, int day) => (w['days'] as List).contains(weekdayOf(day)) && !(w['off'] as List? ?? const []).contains(day);
@@ -304,6 +308,7 @@ class AppState extends ChangeNotifier {
     await reschedule();
     refreshContent().then((_) => sendStats()).ignore();
     greet().ignore();
+    lookForNewer().ignore();
     if (auto) syncNow().ignore();
     if (inviting) checkInvite().ignore();
     backupIfDue();
@@ -332,10 +337,10 @@ class AppState extends ChangeNotifier {
       }
     }
     for (final e in content.events) {
-      if (!setting('festivals', true)) break;
       final day = eventDay(e);
-      if (day == null || !atTime(day - 3, 10 * 60).isAfter(now)) continue;
-      out.add(Alarm('event|${e.id}', atTime(day - 3, 10 * 60), tr('3 din baad: ${e.title.get(hindi)}', 'In 3 days: ${e.title.get(hindi)}'), e.body.get(hindi), payload: 'reminder'));
+      if (day == null || !follows(e)) continue;
+      if (e.wishes.isNotEmpty && atTime(day, 8 * 60 + 30).isAfter(now)) out.add(Alarm('eventday|${e.id}', atTime(day, 8 * 60 + 30), tr('Aaj ${e.title.get(hindi)} hai ${e.emoji}', 'Today is ${e.title.get(hindi)} ${e.emoji}'), tr('$partner ko wish karo. Lines taiyar hain.', 'Send $partner a wish. The lines are ready.'), payload: 'fest'));
+      if (atTime(day - 3, 10 * 60).isAfter(now)) out.add(Alarm('event|${e.id}', atTime(day - 3, 10 * 60), tr('3 din baad: ${e.title.get(hindi)}', 'In 3 days: ${e.title.get(hindi)}'), e.body.get(hindi), payload: 'reminder'));
     }
     if (list('reminders').any((r) => r['type'] == 'medicine' && r['on'] == true && lowStock(r))) {
       out.add(Alarm('stock', atTime(today + 1, 10 * 60), tr('Ek care reminder hai', 'You have a care reminder'), tr('Kuch cheez khatam hone wali hai. App me dekho.', 'Something is running low. Check the app.'), payload: 'reminder'));
@@ -361,9 +366,18 @@ class AppState extends ChangeNotifier {
   /// The next time a festival comes, or null when its one date has passed.
   int? eventDay(Festival e) {
     if (e.yearly) return nextYearly(today, e.date.month, e.date.day);
-    final d = dayOf(e.date);
-    return d >= today ? d : null;
+    return ([for (final d in [e.date, ...e.more]) if (dayOf(d) >= today) dayOf(d)]..sort()).firstOrNull;
   }
+
+  /// All that are still to come, the nearest first.
+  List<(int, Festival)> get festivals => [for (final e in content.events) if (eventDay(e) case final d?) (d, e)]..sort((a, b) => a.$1 == b.$1 ? (a.$2.big ? 0 : 1) - (b.$2.big ? 0 : 1) : a.$1 - b.$1);
+  /// Whether this one reminds: the big ones do until switched off.
+  bool follows(Festival e) => setting('festivals', true) && (map('fests')[e.id] ?? e.big) == true;
+  Future<void> follow(Festival e, bool v) async {
+    await put({'fests': {...map('fests'), e.id: v}, if (v && !setting('festivals', true)) 'settings': {...map('settings'), 'festivals': true}});
+    await reschedule();
+  }
+  Festival? festival(String? id) => content.events.where((e) => e.id == id).firstOrNull;
 
   Future<void> reschedule() async {
     if (!onboarded) return;
@@ -431,6 +445,16 @@ class AppState extends ChangeNotifier {
       // Deleted by us, or refused: the app must not go on showing it.
       if ((e.status == 404 || e.status == 400) && map('person')['email'] == p['email']) await put({'person': null});
     }
+  }
+
+  /// The version on our website, when it is newer than this one.
+  String? get newer => (map('newer')['code'] as int? ?? 0) > build ? '${map('newer')['version']}' : null;
+  Future<void> lookForNewer() async {
+    if (!server.on || map('newer')['day'] == today) return;
+    try {
+      final j = await server.latest();
+      await _quiet({'newer': {...j, 'day': today}});
+    } catch (_) {/* tomorrow */}
   }
 
   Future<void> sendFeedback(String kind, String text, {required bool named}) async => server.feedback(kind, text, await _about(), person: named && email.isNotEmpty ? map('person')['key'] : null);
@@ -513,6 +537,9 @@ class AppState extends ChangeNotifier {
       if (map('answers').keys.any((k) => int.parse(k) > today - 7 && int.parse(k) >= since)) 'answers': {for (final e in map('answers').entries) if (int.parse(e.key) > today - 7 && int.parse(e.key) >= since) e.key: e.value},
       if (shares('phase') && c != null) 'phases': _segments(),
       if (shares('range') && c != null && !c.late) 'range': [c.from, c.to],
+      if (shares('range') && c != null && c.late) 'late': true,
+      if (shares('history') && periodOn && periods.isNotEmpty) 'hist': [for (final p in periods.take(6)) [p.start, p.end]],
+      if (shares('about') && map('about').isNotEmpty) 'about': map('about'),
       if (shares('symptoms') && periodOn && (log['sym'] as List? ?? const []).isNotEmpty) 'sym': {'d': today, 'v': log['sym']},
       if (shares('need') && log['need'] != null) 'need': {'d': today, 'v': log['need']},
       if (shares('day') && (log['day'] as List? ?? const []).isNotEmpty) 'day': {'d': today, 'v': log['day']},
@@ -520,10 +547,11 @@ class AppState extends ChangeNotifier {
       if (shares('chores')) 'chores': list('chores'),
       if (shares('care')) 'care': _doneDays.where((d) => d > today - 14).toList()..sort(),
       if (list('thanks').any((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) 'thanks': [for (final t in list('thanks').where((t) => t['out'] == true && t['d'] > today - 14 && t['d'] >= since)) {for (final k in ['id', 'd', 'x', 'at']) if (t[k] != null) k: t[k]}],
-      if (_loveOut(since).isNotEmpty) 'love': [for (final x in _loveOut(since)) {for (final k in ['id', 'd', 'at', 'k', 'x', 'by', 'op', 'w', 's', 'i', 'eta', 're', 'p', 'g', 'dt', 'q', 'gr', 'v', 'o', 'st']) if (x[k] != null) k: x[k]}],
+      if (_loveOut(since).isNotEmpty) 'love': [for (final x in _loveOut(since)) {for (final k in ['id', 'd', 'at', 'k', 'x', 'by', 'op', 'w', 's', 'i', 'eta', 're', 'p', 'g', 'dt', 'q', 'gr', 'v', 'o', 'st', 'e']) if (x[k] != null) k: x[k]}],
       // "Got it" for each, so the sender's phone stops repeating it. The
       // sender is never told: only a reaction, which is a choice, is shown.
       if (_loveIn(since).isNotEmpty) 'lb': [for (final x in _loveIn(since)) [x['id'], x['r'], x['u']]],
+      if (_marks(since).isNotEmpty) 'em': [for (final x in _marks(since)) [x['id'], x['e1']]],
       if (premiumUntil > 0) 'premium': map('premium'),
     };
   }
@@ -563,11 +591,14 @@ class AppState extends ChangeNotifier {
 
   List<J> _loveIn(int since) => _last([for (final x in list('love')) if (x['out'] == false && (map('pair')['sat'] != null && x['got'] != null ? x['got'] >= map('pair')['sat'] : x['d'] >= since) && x['d'] > today - 30) x], 150);
 
+  /// Messages this side put an emoji on, or took it back from.
+  List<J> _marks(int since) => _last([for (final x in list('love')) if (x['e1at'] != null && (x['out'] == true ? x['at'] >= (map('pair')['sat'] ?? 0) : map('pair')['sat'] == null || (x['got'] ?? x['at']) >= map('pair')['sat']) && x['d'] >= since && x['d'] > today - 30) x], 100);
+
   /// Changes only when the partner has something to look at.
   String get _loud {
     // These move on their own from day to day; nobody did anything.
-    final s = snapshot()..removeWhere((k, _) => const {'lb', 'love', 'phases', 'range', 'care', 'premium'}.contains(k));
-    final last = list('love').fold(0, (int n, x) => [n, if (x['out'] == true) x['at'] as int, x['rat'] as int? ?? 0].reduce((a, b) => a > b ? a : b));
+    final s = snapshot()..removeWhere((k, _) => const {'lb', 'love', 'phases', 'range', 'late', 'hist', 'about', 'em', 'care', 'premium'}.contains(k));
+    final last = list('love').fold(0, (int n, x) => [n, if (x['out'] == true) x['at'] as int, x['rat'] as int? ?? 0, x['e1at'] as int? ?? 0].reduce((a, b) => a > b ? a : b));
     return '${mix(jsonEncode(s))}.$last';
   }
 
@@ -976,18 +1007,20 @@ class AppState extends ChangeNotifier {
     final known = {for (final x in list('thanks')) x['id']};
     final fresh = [for (final x in s['thanks'] as List? ?? const []) if (!known.contains(x['id'])) {...(x as Map).cast<String, dynamic>(), 'out': false}];
     final back = {for (final b in s['lb'] as List? ?? const []) (b as List)[0]: b};
+    final marks = {for (final m in s['em'] as List? ?? const []) if (m is List && m.length == 2 && (m[1] == null || m[1] is String && (m[1] as String).length <= 40)) m[0]: m[1]};
+    J marked(J x) => marks.containsKey(x['id']) ? {...x, 'e2': marks[x['id']]} : x;
     final have = {for (final x in allLove) x['id']}, now = clockNow().millisecondsSinceEpoch;
     final gone = {...List<String>.from(map('lovegone')['v'] ?? const [])};
     final love = [
-      for (final x in list('love')) x['out'] == true && back.containsKey(x['id']) ? {...x, 'ok': true, 'r': back[x['id']]![1], 'u': ?back[x['id']]![2]} : x,
-      for (final x in s['love'] as List? ?? const []) if (!have.contains(x['id']) && !gone.contains(x['id'])) {..._known((x as Map).cast<String, dynamic>()), 'at': (x['at'] as int? ?? now).clamp(0, now), 'got': now, 'out': false},
+      for (final x in list('love')) marked(x['out'] == true && back.containsKey(x['id']) ? {...x, 'ok': true, 'r': back[x['id']]![1], 'u': ?back[x['id']]![2]} : x),
+      for (final x in s['love'] as List? ?? const []) if (!have.contains(x['id']) && !gone.contains(x['id'])) marked({..._known((x as Map).cast<String, dynamic>()), 'at': (x['at'] as int? ?? now).clamp(0, now), 'got': now, 'out': false}),
     ];
     final theirs = (s['premium'] as Map?)?.cast<String, dynamic>();
     final takePremium = theirs != null && (theirs['until'] as int) > premiumUntil;
     if (takePremium) server.token = theirs['token'];
     await put({
-      'pair': {...pair, 'seen': t}, 'peer': {...s, 'at': t}..remove('premium')..remove('chores')..remove('shop')..remove('answers')..remove('thanks')..remove('love')..remove('lb'),
-      if (s['love'] != null || back.isNotEmpty) 'love': love,
+      'pair': {...pair, 'seen': t}, 'peer': {...s, 'at': t}..remove('premium')..remove('chores')..remove('shop')..remove('answers')..remove('thanks')..remove('love')..remove('lb')..remove('em'),
+      if (s['love'] != null || back.isNotEmpty || marks.isNotEmpty) 'love': love,
       if (s['answers'] != null) 'panswers': {...map('panswers'), ...(s['answers'] as Map).cast<String, dynamic>()},
       if ((profile['partner'] as String? ?? '').isEmpty) 'profile': {...profile, 'partner': s['n']},
       if (fresh.isNotEmpty) 'thanks': [...list('thanks'), ...fresh],
@@ -1129,6 +1162,9 @@ class AppState extends ChangeNotifier {
   Future<void> usedEmoji(String e) => _quiet({'emoji': {...map('emoji'), 'recent': [e, ...recentEmoji.where((x) => x != e)].take(32).toList()}});
 
   Future<void> reactLove(String id, String? r) => editLove(id, {'r': r, 'rat': clockNow().millisecondsSinceEpoch});
+  /// An emoji of my own on any message, mine too. It lies beside `r`, which is
+  /// the receiver's answer, so both people can have one on the same message.
+  Future<void> markLove(String id, String? e) => editLove(id, {'e1': e, 'e1at': clockNow().millisecondsSinceEpoch});
   Future<void> useCoupon(String id) => editLove(id, {'u': today, 'rat': clockNow().millisecondsSinceEpoch});
   bool sealed(J x) => x['op'] != null && (x['op'] as int) > today;
 

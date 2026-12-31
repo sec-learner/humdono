@@ -6,6 +6,7 @@ import '../core/dates.dart';
 import 'backup_page.dart';
 import 'emoji.dart';
 import 'fun_page.dart';
+import 'fest_page.dart';
 import 'gift.dart';
 import 'home.dart' show ThankSheet;
 import 'round_page.dart';
@@ -137,6 +138,10 @@ class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
             () => a.premium ? a.set('autoSync', true) : context.go(const PremiumPage()),
           ),
           if (a.auto) const SetupStrip(),
+          if (a.paired && l.isNotEmpty && a.map('ui')['tipHold'] != true) _Strip(
+            a.tr('Kisi bhi message ko dabaye rakho: emoji, jawab, copy. Dono laga sakte ho.', 'Press and hold any message for emoji, reply and copy. You can both react.'), a.tr('Samajh gaye', 'Got it'),
+            () => a.put({'ui': {...a.map('ui'), 'tipHold': true}}),
+          ),
           if (!a.hasVault && a.allLove.length >= 12 && a.map('ui')['askBackup'] != true) _Strip(
             a.tr('Phone kho jaye to bhi chat bachi rahe?', 'Keep this chat even if the phone is lost?'), a.tr('Backup', 'Back up'),
             () => a.put({'ui': {...a.map('ui'), 'askBackup': true}}).then((_) => context.mounted ? context.go(const BackupPage()) : null).ignore(),
@@ -195,6 +200,7 @@ String brief(AppState a, J x) => switch (x['k']) {
       'sticker' => 'GIF: ${x['x']}',
       'pic' => x['x'] == '📷' ? a.tr('📷 Photo', '📷 Photo') : '📷 ${x['x']}',
       'gift' => '🎁 ${x['x']}',
+      'fest' => '${a.festival(x['e'])?.emoji ?? '🎉'} ${x['x']}',
       'way' => wayLines(x).join('  '),
       _ => (x['x'] as String).replaceAll('\n', '  '),
     };
@@ -312,7 +318,7 @@ class _BubbleState extends State<Bubble> {
     final pics = [for (final i in x['i'] as List? ?? const []) ...a.content.wishes.where((w) => w.id == i)].take(3).toList();
     final at = DateTime.fromMillisecondsSinceEpoch(x['at']);
     final game = k == 'game' && x['g'] is Map ? x['g'] as Map : null, photo = k == 'pic' && x['p'] != null, big = k == 'note' && x['re'] == null ? emojiOnly(x['x']) : null;
-    final bare = big != null || k == 'gift' || sticker != null;
+    final bare = big != null || k == 'gift' || k == 'fest' || sticker != null;
     final foot = Row(mainAxisSize: MainAxisSize.min, children: [
       Text(clock(at.hour * 60 + at.minute), style: TextStyle(fontSize: 12, color: bare ? p.mut : dim)),
       if (mine && !const {'thanks', 'answer'}.contains(k)) ...[
@@ -322,7 +328,7 @@ class _BubbleState extends State<Bubble> {
             semanticLabel: x['ok'] == true ? a.tr('Unke phone par pahunch gaya', 'Reached their phone') : x['up'] == true ? a.tr('Bhej diya', 'Sent') : a.tr('Jaana baaki hai', 'Not sent yet')),
       ],
     ]);
-    final said = ownButtons.contains(k) ? null : replyText(a, x);
+    final said = answers == null || ownButtons.contains(k) ? null : replyText(a, x), marks = [(theirMark(x), a.partner, a.wife ? p.him : p.her), (myMark(x), a.tr('Aap', 'You'), a.wife ? p.her : p.him)];
     final list = k == 'bring' && x['o'] is List;
     final light = Color.lerp(p.neel, a.wife ? p.her : p.him, .38)!;
     final pill = Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1), decoration: BoxDecoration(color: p.card.withValues(alpha: .88), borderRadius: BorderRadius.circular(10)), child: foot);
@@ -342,6 +348,8 @@ class _BubbleState extends State<Bubble> {
             ),
             const SizedBox(height: 3), pill,
           ])
+        : k == 'fest'
+        ? Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [SizedBox(width: 236, child: FestArt(a.festival(x['e']), text: x['x'], still: true)), const SizedBox(height: 3), pill])
         : sticker != null
         ? Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [ClipRRect(borderRadius: BorderRadius.circular(18), child: StickerArt(sticker, text: x['x'], size: 170)), const SizedBox(height: 3), pill])
         : Container(
@@ -391,6 +399,7 @@ class _BubbleState extends State<Bubble> {
                 case 'picks': break;
                 case 'pic' when photo: if (a.hasPic(x)) context.go(PhotoPage(x['id'])).ignore();
                 case 'gift': context.go(GiftPage(x)).ignore();
+                case 'fest': context.go(FestCardPage(x)).ignore();
                 case 'mile': context.go(const StoryPage()).ignore();
                 default: openLove(context, x);
               }
@@ -402,7 +411,10 @@ class _BubbleState extends State<Bubble> {
               if (asksToBring(x)) ActionChip(avatar: const Icon(Icons.shopping_bag_outlined, size: 18), label: Text(a.tr('Haan, ye le aana…', 'Yes, please bring…')), onPressed: () => context.go(const WishPage('bring'))),
               for (final e in offers(a, x)!.entries) ActionChip(label: Text(e.value), onPressed: () => _react(context, e.key))]))
           else if (said != null)
-            Padding(padding: const EdgeInsets.only(top: 3), child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(12)), child: Text(answers == null ? said : '${mine ? a.partner : a.tr('Aap', 'You')}: $said', style: const TextStyle(fontSize: 15)))),
+            Padding(padding: const EdgeInsets.only(top: 3), child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(12)), child: Text('${mine ? a.partner : a.tr('Aap', 'You')}: $said', style: const TextStyle(fontSize: 15)))),
+          if (marks.any((m) => m.$1 != null)) Padding(padding: const EdgeInsets.only(top: 3), child: Wrap(spacing: 5, children: [
+            for (final (e, who, c) in marks) if (e != null) Semantics(label: '$who: $e', excludeSemantics: true, button: true, child: GestureDetector(onTap: () => context.sheet(ActSheet(x)), child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(12), border: Border.all(color: c, width: 1.5)), child: Text(e, style: const TextStyle(fontSize: 15))))),
+          ])),
         ]),
       )),
     );
@@ -473,13 +485,15 @@ class ActSheet extends StatelessWidget {
           f().ignore();
         });
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (!plain && x['out'] != true && repliesTo(x) == null && !ownButtons.contains(x['k']))
-        QuickRow(chosen: reactionOf(x['r']), onPick: (e) {
+      if (!plain) ...[
+        QuickRow(chosen: myMark(x), onPick: (e) {
           final nav = Navigator.of(context), root = nav.context;
           nav.pop();
           if (e != null) burst(root, e);
-          a.reactLove(x['id'], e == null ? null : reactionKey(e)).then((_) => a.auto ? a.syncNow() : null).ignore();
+          setMark(a, x, e).ignore();
         }),
+        if (theirMark(x) != null) Text('${a.partner}: ${theirMark(x)}', style: context.text.titleMedium),
+      ],
       if (!plain) act(Icons.reply, a.tr('Jawab do', 'Reply'), () async => a.replyTo.value = x['id']),
       if (x['hide'] != true && x['x'] != '📷') act(Icons.copy, a.tr('Copy karo', 'Copy'), () => Clipboard.setData(ClipboardData(text: x['x']))),
       if (x['hide'] != true && x['k'] != 'pic') act(Icons.share_outlined, a.tr('Kahin aur bhejo', 'Share elsewhere'), () => SharePlus.instance.share(ShareParams(text: x['x']))),
@@ -495,6 +509,7 @@ class MoreSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.app;
     final all = <(IconData, String, Widget)>[
+      (Icons.celebration_outlined, a.tr('Tyohaar ki wish', 'Festival wish'), const FestPage()),
       (Icons.redeem, a.tr('Surprise', 'Surprise'), const GiftMaker()), (Icons.sports_esports_outlined, a.tr('Ye ya wo?', 'This or that?'), const GamePage()),
       (Icons.gif_box_outlined, 'GIF', const StickerPage()), (Icons.restaurant, a.tr('Kya khayein?', 'What to eat?'), const WishPage('cook')),
       (Icons.shopping_bag_outlined, a.tr('Ye le aana', 'Please bring'), const WishPage('bring')), (Icons.directions_walk, a.tr('Ghar aa rahe hain', 'Coming home'), const WayPage()),
