@@ -34,7 +34,7 @@ const PHOTOS = Object.fromEntries(['none', 'paneer', 'biryani', 'dal', 'rajma', 
 // In “Who is it?” the app puts the two names in place of the answers.
 export const GAME_ROUNDS = { khana: 'Food', ghoom: 'Travel', ghar: 'Home', hum: 'The two of us', pasand: 'Favourites', sapne: 'Dreams', masti: 'Silly', kaun: 'Who is it?' };
 const FEST_GROUPS = { hindu: 'Hindu', muslim: 'Muslim', sikh: 'Sikh', isai: 'Christian', jain: 'Jain and Buddhist', kshetra: 'Regional', desh: 'National', pyar: 'For couples', parivaar: 'Family and friends' };
-const FEST_LOOKS = { diya: 'Lamps', rang: 'Colours', suraj: 'Sun', chaand: 'Moon', raat: 'Night sky', aag: 'Fire', phool: 'Flowers', jhanda: 'Tricolour', dil: 'Hearts' };
+const FEST_LOOKS = { diya: 'Lamps', rang: 'Colours', suraj: 'Sun', chaand: 'Moon', raat: 'Night sky', aag: 'Fire', phool: 'Flowers', jhanda: 'Tricolour', dil: 'Hearts', fatake: 'Fireworks', toran: 'Marigold garland', rangoli: 'Rangoli', ladi: 'Fairy lights', patang: 'Kites', barf: 'Snow', sona: 'Gold border' };
 const f = (name, label, type, extra = {}) => ({ name, label, type, ...extra });
 export const KINDS = {
   task: { label: 'Care tasks', hint: 'One task a day on the home screen. “When to show” matches it to how the partner is doing.', fields: [

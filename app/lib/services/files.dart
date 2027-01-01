@@ -29,6 +29,15 @@ class Files {
         return await _ch.invokeMethod<bool>('gallery', {'path': path, 'name': name, 'mime': mime}) == true || await saveAs(path, mime: mime) != null;
       });
 
+  /// Whether the app came from the Play Store, which then brings its updates.
+  static Future<bool> fromPlay() async {
+    try {
+      return can && await _ch.invokeMethod<bool>('store') == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Like "Xiaomi 23053RN02A, Android 14". Goes along with a problem report.
   static Future<String> phone() async {
     if (!can) return '';

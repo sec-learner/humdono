@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 import 'package:flutter/services.dart';
@@ -13,6 +14,9 @@ import 'package:humdono/ui/emoji.dart';
 import 'package:humdono/ui/fest_page.dart';
 import 'package:humdono/ui/fun_page.dart';
 import 'package:humdono/ui/know_page.dart';
+import 'package:humdono/ui/mark_page.dart';
+import 'package:humdono/core/marks.dart';
+import 'package:image/image.dart' as img;
 import 'package:humdono/ui/gift.dart';
 import 'package:humdono/ui/photo_page.dart';
 import 'package:humdono/ui/round_page.dart';
@@ -279,11 +283,14 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('दिवाली'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Another line'));
-    await t.pumpAndSettle();
     final line = a.festival('e-diwali')!.wishes[1].get(true);
-    expect(find.text(line), findsOneWidget);
-    await a.sendLove('fest', line, extra: {'e': 'e-diwali'});
+    await t.tap(find.text(line));
+    await t.tap(find.byKey(const ValueKey('design-fatake')));
+    await t.pumpAndSettle();
+    expect(find.text(line), findsNWidgets(2), reason: 'on the card and in the list');
+    await t.tap(find.textContaining('Send the wish'));
+    await t.pumpAndSettle();
+    expect([a.allLove.single['k'], a.allLove.single['x'], a.allLove.single['e'], a.allLove.single['v']], ['fest', line, 'e-diwali', 'fatake']);
     await t.pumpWidget(const SizedBox());
     await show(t, a, const ChatPage());
     await t.longPress(find.text(line));
@@ -301,6 +308,99 @@ void main() {
     await t.enterText(find.byType(TextField), 'pin');
     await t.pumpAndSettle();
     expect(find.byType(ListTile), findsOneWidget);
+    await done(t, a);
+  });
+
+  testWidgets('chat: a quote leads to its message, and typed words stay', (t) async {
+    final a = await make(mode: 'husband', lang: 'en');
+    final d = a.today, now = a.clockNow().millisecondsSinceEpoch;
+    await a.put({
+      'ui': {'tipHold': true, 'start': 'no', 'askLogin': 'no', 'askBackup': true},
+      'pair': {'s': b64u(List.filled(32, 7)), 'side': 'A', 'seen': 0}, 'peer': {'n': 'Priya'},
+      'love': [
+        for (var i = 0; i < 300; i++) {'id': 'm$i', 'd': d, 'at': now - 90000000 + i * 200000, 'k': 'note', 'x': 'Baat number $i ${'lambi ' * (i % 23 * 4)}', 'out': i.isEven, 'seen': d, 're': ?(i == 299 ? 'm4' : i == 5 ? 'm290' : null)},
+      ],
+    });
+    await show(t, a, const Home());
+    await t.tap(find.text('Chat'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Baat number 4 '), findsOneWidget, reason: 'only the quote of it');
+    await t.tap(find.textContaining('You: Baat number 4 '));
+    await t.pumpAndSettle();
+    final far = find.byWidgetPredicate((w) => w is Text && (w.data ?? '').startsWith('Baat number 4 '));
+    expect(far, findsOneWidget);
+    expect(t.getCenter(far).dy, inInclusiveRange(120, 680));
+    // And back down from there, to one that is newer.
+    await t.ensureVisible(find.textContaining('You: Baat number 290 '));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('You: Baat number 290 '));
+    await t.pumpAndSettle();
+    expect(find.byWidgetPredicate((w) => w is Text && (w.data ?? '').startsWith('Baat number 290 ')), findsOneWidget);
+    await t.tap(find.byTooltip('Go to the newest message'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Baat number 299 '), findsOneWidget);
+    // A swipe opens the keyboard at once.
+    expect(t.testTextInput.isVisible, false);
+    await t.drag(find.textContaining('Baat number 299 '), const Offset(260, 0));
+    await t.pumpAndSettle();
+    expect(a.replyTo.value, 'm299');
+    expect(t.testTextInput.isVisible, true);
+    await t.enterText(find.byType(TextField), 'aadhi likhi baat');
+    for (final tab in ['My day', 'Reminders', 'Us', 'Today']) {
+      await t.tap(find.text(tab).last);
+      await t.pumpAndSettle();
+      await t.tap(find.text('Chat'));
+      await t.pumpAndSettle();
+      expect(find.text('aadhi likhi baat'), findsOneWidget, reason: tab);
+    }
+    expect(a.replyTo.value, 'm299');
+    expect(jsonDecode((await a.store.readAll())['draft']!)['chat'], 'aadhi likhi baat', reason: 'also when the phone closes the app');
+    await t.tap(find.byTooltip('Send'));
+    await t.pumpAndSettle();
+    expect([a.allLove.last['x'], a.allLove.last['re'], a.drafts['chat']], ['aadhi likhi baat', 'm299', null]);
+    await done(t, a);
+  });
+
+  testWidgets('a form left without Save waits as a draft and is not shared', (t) async {
+    final a = await make(mode: 'wife', lang: 'en');
+    await show(t, a, const AboutMePage());
+    await t.enterText(find.byType(TextField).first, 'Chai pehle');
+    await t.pumpWidget(const SizedBox());
+    await t.pumpAndSettle();
+    expect(a.map('about'), isEmpty);
+    await show(t, a, const AboutMePage());
+    expect(find.text('Chai pehle'), findsOneWidget);
+    await t.scrollUntilVisible(find.text('Save'), 300, scrollable: find.byType(Scrollable).first);
+    await t.tap(find.text('Save'));
+    await t.pumpAndSettle();
+    await t.pump(const Duration(seconds: 6));
+    await t.pumpWidget(const SizedBox());
+    await t.pumpAndSettle();
+    expect([a.map('about').values.single, a.drafts['about']], ['Chai pehle', null]);
+    await done(t, a);
+  });
+
+  testWidgets('photo: marks are drawn, undone and kept', (t) async {
+    final a = await make(mode: 'husband', lang: 'en'), marks = <Stroke>[];
+    final white = img.encodeJpg(img.Image(width: 60, height: 80)..clear(img.ColorRgb8(255, 255, 255)));
+    await show(t, a, MarkPage((data: white, type: 'jpg', w: 60, h: 80, thumb: ''), marks));
+    final box = t.getRect(find.byKey(const ValueKey('paper')));
+    await t.dragFrom(box.center, const Offset(60, 40));
+    await t.tap(find.byKey(const ValueKey('ink-Blue')));
+    await t.tap(find.text('Circle'));
+    await t.pumpAndSettle();
+    await t.dragFrom(box.topLeft + const Offset(40, 40), const Offset(90, 70));
+    await t.tapAt(box.center); // a tap with the circle leaves nothing
+    await t.pumpAndSettle();
+    expect([for (final m in marks) m.pen], [Pen.pencil, Pen.ring]);
+    expect(marks.last.color, const Color(0xFF2F80FF));
+    expect(marks.expand((m) => m.at).every((o) => o.dx >= 0 && o.dx <= 1 && o.dy >= 0 && o.dy <= 1), true);
+    await t.tap(find.byTooltip('Undo'));
+    await t.pumpAndSettle();
+    expect(marks.length, 1);
+    await t.tap(find.byTooltip('Redo'));
+    await t.pumpAndSettle();
+    expect(marks.length, 2);
     await done(t, a);
   });
 
@@ -639,7 +739,7 @@ void main() {
           const Home(), const DayPage().scaffold, const RemindersPage().scaffold, const UsPage().scaffold, const ReminderEditor(), const PartnerWorkPage(), const LikesPage(),
           const SharePage(), const PairPage(), const PremiumPage(), const BackupPage(), const RestorePage(), const MakeLoginPage(), const LoginPage(), const RecoveryPage('ABCDEFGHJKLMNPQRSTUV'), const SettingsPage(), const ReportPage(),
           const ThankSheet().scaffold, const ChoreSheet().scaffold, const PinSheet().scaffold, const EmailSheet().scaffold, const FeedbackSheet().scaffold, const Onboarding(),
-          const FestPage(), const FestDay('e-diwali'), FestCardPage({'id': 'f1', 'k': 'fest', 'x': 'Shubh Diwali! Mere ghar ki roshni tum ho.', 'e': 'e-diwali', 'out': false}), const PartnerPage(), const AboutMePage(), const HelpPage(),
+          const FestPage(), const FestDay('e-diwali'), const FestDay('e-newyear'), MarkPage((data: img.encodeJpg(img.Image(width: 60, height: 80)), type: 'jpg', w: 60, h: 80, thumb: ''), []), FestCardPage({'id': 'f1', 'k': 'fest', 'x': 'Shubh Diwali! Mere ghar ki roshni tum ho.', 'e': 'e-diwali', 'out': false}), const PartnerPage(), const AboutMePage(), const HelpPage(),
           const IdeasPage(), const MonthPage(), const BreathPage(), const InfoPage(), const AnswersPage(), const CalendarPage(), const InsightsPage(), DaySheet(d - 26).scaffold,
           const LovePage(), const ShayariPage(), const CouponPage(), const LettersPage(), const ChatPage(), const JoinedPage(), const MoreSheet().scaffold, const ActSheet({'id': 'l1', 'k': 'note', 'x': 'x', 'out': false}).scaffold, const LoveSheet('l1').scaffold, const LoveSheet('l2').scaffold, const LoveSheet('l4').scaffold, const LoveSheet('l5').scaffold,
           const LoveSheet('b1').scaffold, const LoveSheet('k1').scaffold, const LoveSheet('y1').scaffold, const LoveSheet('s1').scaffold, const WishPage('cook'), const WishPage('bring'), const WayPage(), const StickerPage(), const CreditsPage(), const GamePage(), const RoundPage('r1'), const RoundPage('r2'), const RoundPage('gone'), const TripCards().scaffold, const StoryPage(), const GiftMaker(), const AlbumPage(), const PhotoSheet().scaffold, const WallSheet().scaffold, const QuickEdit().scaffold, const ChatSearch(), const PhotoPage('p1'), GiftPage(a.loveOf('g1')!),
@@ -649,6 +749,7 @@ void main() {
         for (final s in screens) {
           await show(t, a, s, size: size, scale: scale, b: b);
           for (final sc in find.byType(ListView).evaluate().toList()) {
+            if (!sc.mounted) continue; // one inside another may have scrolled away
             await t.drag(find.byWidget(sc.widget), const Offset(0, -1500), warnIfMissed: false);
             await t.pumpAndSettle();
           }

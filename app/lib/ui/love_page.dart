@@ -192,7 +192,8 @@ class SendSheet extends StatefulWidget {
 }
 
 class _SendSheetState extends State<SendSheet> {
-  late final c = TextEditingController(text: widget.text);
+  // Own words are kept; a line from the list is there to be picked again.
+  late final c = widget.text.isEmpty ? Draft(context.appNow, 'send-${widget.kind}') : TextEditingController(text: widget.text);
   final art = GlobalKey();
   @override
   void initState() {
@@ -225,6 +226,7 @@ class _SendSheetState extends State<SendSheet> {
             final page = Navigator.of(context), root = page.context, re = a.replyTo.value;
             a.replyTo.value = null;
             await a.sendLove(widget.kind, x, by: widget.by, extra: {...widget.extra, 're': ?re});
+            c.clear();
             // Back to the chat, where it can be seen going out.
             page.popUntil((r) => r.isFirst);
             a.showChat();
@@ -367,7 +369,7 @@ class LettersPage extends StatefulWidget {
 }
 
 class _LettersPageState extends State<LettersPage> {
-  final c = TextEditingController();
+  late final c = Draft(context.appNow, 'letter');
   String? mood = 'sad';
   int? day;
   @override

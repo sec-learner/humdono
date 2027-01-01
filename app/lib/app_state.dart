@@ -23,7 +23,7 @@ typedef J = Map<String, dynamic>;
 const shareKeys = ['about', 'range', 'history', 'phase', 'symptoms', 'need', 'work', 'day', 'preg', 'chores', 'shop', 'dates', 'meds', 'info', 'care'];
 
 /// Never leaves the phone in any backup or update.
-const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link', 'gl', 'play', 'newer'};
+const _localOnly = {'content', 'lock', 'plan', 'stats', 'invite', 'join', 'link', 'gl', 'play', 'newer', 'draft'};
 
 class LinkProblem implements Exception {
   final String code; // bad | self | old | nopair | used | offline | premium
@@ -50,8 +50,38 @@ class AppState extends ChangeNotifier {
 
   /// Rises by one each time something asks for the chat to be shown.
   final chatAsked = ValueNotifier(0);
+  /// The message the chat should go to and show.
+  final goTo = ValueNotifier<String?>(null);
+  void showMessage(String id) {
+    goTo.value = null;
+    goTo.value = id;
+    chatAsked.value++;
+  }
+
+  /// What was typed but not sent yet, by field. It outlives its page.
+  final drafts = <String, String>{};
+  /// A form left without "Save" waits as a draft. It is not saved, because
+  /// what is saved here may be shown to the partner.
+  J formOf(String k) => drafts[k] == null ? map(k) : jsonDecode(drafts[k]!);
+  void leaveForm(String k, J now) {
+    final was = map(k);
+    now.values.every((v) => v == '') && was.isEmpty || now.entries.every((e) => e.value == (was[e.key] ?? '')) ? drafts.remove(k) : drafts[k] = jsonEncode(now);
+    saveDrafts().ignore();
+  }
+
+  Future<void> saveDrafts() async {
+    if (!onboarded || jsonEncode(drafts) == jsonEncode(map('draft'))) return;
+    _d['draft'] = {...drafts};
+    await store.write({'draft': jsonEncode(drafts)});
+  }
+
+  /// Set when a page that is not the chat asked to answer a message.
+  bool writeNow = false;
   void showChat({String? reply}) {
-    if (reply != null) replyTo.value = reply;
+    if (reply != null) {
+      writeNow = true;
+      replyTo.value = reply;
+    }
     chatAsked.value++;
   }
 
@@ -86,6 +116,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> load(String bundledContent) async {
     (await store.readAll()).forEach((k, v) => _d[k] = jsonDecode(v));
+    map('draft').forEach((k, v) => drafts[k] = '$v');
     final seed = Content(jsonDecode(bundledContent));
     _games = seed.games;
     _pics = await store.pics();
@@ -452,6 +483,8 @@ class AppState extends ChangeNotifier {
   Future<void> lookForNewer() async {
     if (!server.on || map('newer')['day'] == today) return;
     try {
+      // Then the Play Store tells about it, and our own file must not.
+      if (await Files.fromPlay()) return await _quiet({'newer': {'day': today}});
       final j = await server.latest();
       await _quiet({'newer': {...j, 'day': today}});
     } catch (_) {/* tomorrow */}
@@ -1481,6 +1514,8 @@ class AppState extends ChangeNotifier {
   Future<void> eraseAll() async {
     _t?.cancel();
     _allLove = _timeline = null;
+    drafts.clear();
+    replyTo.value = null;
     _d.clear();
     _pics = {};
     _seen.clear();

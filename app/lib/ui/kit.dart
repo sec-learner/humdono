@@ -89,6 +89,22 @@ class Body extends StatelessWidget {
       );
 }
 
+/// A field that keeps what was typed when its page goes away, until it is
+/// sent: a wrong tap on another tab must not cost anybody their words.
+class Draft extends TextEditingController {
+  final AppState app;
+  final String id;
+  Draft(this.app, this.id) : super(text: app.drafts[id]) {
+    addListener(() => text.isEmpty ? app.drafts.remove(id) : app.drafts[id] = text);
+  }
+
+  @override
+  void dispose() {
+    app.saveDrafts().ignore();
+    super.dispose();
+  }
+}
+
 class SubPage extends StatelessWidget {
   final String title;
   final List<Widget> children;

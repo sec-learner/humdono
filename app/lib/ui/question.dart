@@ -11,8 +11,14 @@ class QuestionCard extends StatefulWidget {
 }
 
 class _QuestionCardState extends State<QuestionCard> {
-  final c = TextEditingController();
-  bool edit = false;
+  late final c = Draft(context.appNow, 'question${context.appNow.today}');
+  late bool edit = c.text.isNotEmpty, fresh = false;
+  @override
+  void initState() {
+    super.initState();
+    edit;
+  }
+
   @override
   void dispose() {
     c.dispose();
@@ -36,12 +42,15 @@ class _QuestionCardState extends State<QuestionCard> {
       if (theirs != null && mine == null) Padding(padding: const EdgeInsets.only(top: 6), child: Text(a.tr('${a.partner} ne jawab de diya hai. Aapke jawab ke baad khulega.', '${a.partner} has answered. It opens after you answer.'), style: context.text.bodySmall)),
       if (mine == null && edit) ...[
         const SizedBox(height: 10),
-        TextField(controller: c, autofocus: true, maxLength: 200, maxLines: null, decoration: InputDecoration(labelText: a.tr('Aapka jawab', 'Your answer'), helperText: a.paired ? a.tr('${a.partner} ko dikhega', '${a.partner} will see this') : a.tr('Jab tak jude nahi, sirf aapko dikhega', 'Only you see this until you connect'))),
+        TextField(controller: c, autofocus: fresh, maxLength: 200, maxLines: null, decoration: InputDecoration(labelText: a.tr('Aapka jawab', 'Your answer'), helperText: a.paired ? a.tr('${a.partner} ko dikhega', '${a.partner} will see this') : a.tr('Jab tak jude nahi, sirf aapko dikhega', 'Only you see this until you connect'))),
         Doing(a.tr('Jawab do', 'Send answer'), () async {
-          if (c.text.trim().isNotEmpty) await a.answer(c.text.trim());
+          final x = c.text.trim();
+          if (x.isEmpty) return;
+          await a.answer(x);
+          c.clear();
         }),
       ] else if (mine == null)
-        Align(alignment: Alignment.centerLeft, child: TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => setState(() => edit = true), child: Text(a.tr('Jawab likho', 'Write an answer')))),
+        Align(alignment: Alignment.centerLeft, child: TextButton(style: TextButton.styleFrom(padding: EdgeInsets.zero), onPressed: () => setState(() => edit = fresh = true), child: Text(a.tr('Jawab likho', 'Write an answer')))),
     ]));
   }
 }

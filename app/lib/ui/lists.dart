@@ -61,7 +61,7 @@ class ShoppingList extends StatefulWidget {
 }
 
 class _ShoppingListState extends State<ShoppingList> {
-  final c = TextEditingController();
+  late final c = Draft(context.appNow, 'shop');
   @override
   void dispose() {
     c.dispose();

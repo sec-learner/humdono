@@ -12,7 +12,14 @@ import 'wish_page.dart';
 const _looks = {
   'diya': (Color(0xFF3A1245), Color(0xFF8E2A3E), Color(0xFFFFC34D)), 'rang': (Color(0xFF7A2482), Color(0xFFC2355B), Color(0xFFFFD166)), 'suraj': (Color(0xFF8F3A12), Color(0xFFB8611A), Color(0xFFFFE08A)),
   'chaand': (Color(0xFF0E2A3F), Color(0xFF17605A), Color(0xFFF4E3A8)), 'raat': (Color(0xFF141B4D), Color(0xFF3B3A8C), Color(0xFFFFE6A3)), 'aag': (Color(0xFF5A1414), Color(0xFFA8401A), Color(0xFFFFB74A)),
+  'fatake': (Color(0xFF0C1033), Color(0xFF3A1B5C), Color(0xFFFFD978)), 'toran': (Color(0xFF6E1F1A), Color(0xFF9C3B1B), Color(0xFFFFC24A)), 'rangoli': (Color(0xFF12324A), Color(0xFF5A2A63), Color(0xFFFFCF6B)),
+  'ladi': (Color(0xFF10212F), Color(0xFF2C3E63), Color(0xFFFFE3A0)), 'patang': (Color(0xFF1C5C97), Color(0xFF2F6FA3), Color(0xFFFFF0B8)), 'barf': (Color(0xFF12405A), Color(0xFF2B6C86), Color(0xFFFFFFFF)), 'sona': (Color(0xFF0F3A33), Color(0xFF0B2A2A), Color(0xFFE9C46A)),
   'phool': (Color(0xFF7A2350), Color(0xFFAE4468), Color(0xFFFFD0DC)), 'jhanda': (Color(0xFF14315E), Color(0xFF1F5A4C), Color(0xFFFFFFFF)), 'dil': (Color(0xFF7D1738), Color(0xFFB9345A), Color(0xFFFFB3C4)),
+};
+
+const Lab festDesigns = {
+  'diya': ('Diye', 'Lamps'), 'fatake': ('Aatishbaazi', 'Fireworks'), 'toran': ('Gende ki toran', 'Marigold garland'), 'rangoli': ('Rangoli', 'Rangoli'), 'ladi': ('Lights ki ladi', 'Fairy lights'), 'sona': ('Sunehra', 'Gold border'),
+  'phool': ('Phool', 'Flowers'), 'dil': ('Dil', 'Hearts'), 'rang': ('Gulaal', 'Colours'), 'suraj': ('Suraj', 'Sun'), 'chaand': ('Chaand', 'Moon'), 'raat': ('Taare', 'Night sky'), 'aag': ('Aag', 'Fire'), 'patang': ('Patang', 'Kites'), 'barf': ('Barf', 'Snow'), 'jhanda': ('Tiranga', 'Tricolour'),
 };
 
 String daysTo(AppState a, int day) => switch (day - a.today) { 0 => a.tr('Aaj', 'Today'), 1 => a.tr('Kal', 'Tomorrow'), final n => a.tr('$n din baad', 'In $n days') };
@@ -25,7 +32,9 @@ class FestArt extends StatefulWidget {
   final String text;
   final String? from;
   final bool still;
-  const FestArt(this.fest, {super.key, required this.text, this.from, this.still = false});
+  /// One of [festDesigns]. Without it, the day's own.
+  final Object? design;
+  const FestArt(this.fest, {super.key, required this.text, this.from, this.design, this.still = false});
   @override
   State<FestArt> createState() => _FestArtState();
 }
@@ -48,14 +57,14 @@ class _FestArtState extends State<FestArt> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.app, f = widget.fest, look = _looks[f?.look] ?? _looks['rang']!, small = widget.still;
+    final a = context.app, f = widget.fest, id = [widget.design, f?.look].where(_looks.containsKey).firstOrNull as String? ?? 'rang', look = _looks[id]!, small = widget.still, hung = const {'toran', 'ladi'}.contains(id) ? (small ? 14.0 : 24.0) : 0.0;
     return Container(
       clipBehavior: Clip.antiAlias, constraints: BoxConstraints(minHeight: small ? 190 : 300),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), boxShadow: softShadow(context), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [look.$1, look.$2])),
       child: CustomPaint(
-        painter: _FestPainter(c, _looks.containsKey(f?.look) ? f!.look : 'rang', look.$3),
+        painter: _FestPainter(c, id, look.$3),
         child: Padding(
-          padding: small ? const EdgeInsets.fromLTRB(16, 18, 16, 40) : const EdgeInsets.fromLTRB(24, 30, 24, 64),
+          padding: small ? EdgeInsets.fromLTRB(16, 18 + hung, 16, 40) : EdgeInsets.fromLTRB(24, 30 + hung, 24, 64),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(f?.emoji ?? '🎉', textScaler: TextScaler.noScaling, style: TextStyle(fontSize: small ? 40 : 60, height: 1.25)),
             SizedBox(height: small ? 6 : 12),
@@ -163,6 +172,118 @@ class _FestPainter extends CustomPainter {
           final o = i < 11 ? edge(i) : Offset(r.nextDouble() * w, h * (.88 + r.nextDouble() * .1)), z = (5 + r.nextDouble() * 9) * u * beat(i);
           c.drawPath(Path()..moveTo(o.dx, o.dy + z)..cubicTo(o.dx - z * 1.5, o.dy, o.dx - z * .8, o.dy - z * 1.1, o.dx, o.dy - z * .3)..cubicTo(o.dx + z * .8, o.dy - z * 1.1, o.dx + z * 1.5, o.dy, o.dx, o.dy + z)..close(), p..color = ink.withValues(alpha: .4));
         }
+      case 'fatake':
+        stars(30);
+        const colors = [Color(0xFFFFD978), Color(0xFFFF7BAC), Color(0xFF7BE0FF), Color(0xFF9BFF9B), Color(0xFFFFA45C)];
+        for (final (i, o) in [Offset(w * .15, h * .16), Offset(w * .87, h * .2), Offset(w * .12, h * .93), Offset(w * .88, h * .9), Offset(w * .37, h * .94), Offset(w * .63, h * .96)].indexed) {
+          final n = ((t.value * 2.2 - i * .18).clamp(0.0, 1.0)), z = (i < 2 ? 30 : 20) * u * Curves.easeOut.transform(n);
+          for (var k = 0; k < 16; k++) {
+            final d = k * pi / 8 + i;
+            c.drawLine(o + Offset.fromDirection(d, z * .35), o + Offset.fromDirection(d, z * (k.isEven ? 1 : .75)), Paint()..color = colors[i % 5].withValues(alpha: .8)..strokeWidth = 1.5 * u..strokeCap = StrokeCap.round);
+            c.drawCircle(o + Offset.fromDirection(d, z * (k.isEven ? 1.12 : .87)), 1.3 * u, p..color = colors[(i + 1) % 5].withValues(alpha: .9 * beat(k)));
+          }
+        }
+      case 'toran':
+        for (var i = 0; i < 4; i++) {
+          for (var k = 0; k <= 8; k++) {
+            final x = w * (i + k / 8) / 4, y = 5 * u + sin(k / 8 * pi) * 17 * u;
+            c.drawCircle(Offset(x, y), 4.6 * u, p..color = k.isEven ? const Color(0xFFFF9F1C) : const Color(0xFFFFC83D));
+            c.drawCircle(Offset(x, y), 2 * u, p..color = const Color(0xFFE2711D));
+          }
+        }
+        for (var i = 0; i <= 4; i++) {
+          final x = w * i / 4, sway = sin(t.value * 9 + i) * 2 * u;
+          for (var k = 0; k < 4; k++) {
+            c.drawCircle(Offset(x + sway * k / 3, (9 + k * 8) * u), 4.4 * u, p..color = k.isOdd ? const Color(0xFFFF9F1C) : const Color(0xFFFFC83D));
+          }
+          c.save();
+          c.translate(x + sway, 41 * u);
+          c.drawOval(Rect.fromCenter(center: Offset(0, 6 * u), width: 8 * u, height: 17 * u), p..color = const Color(0xFF3F9142));
+          c.restore();
+        }
+        for (var i = 0; i < 9; i++) {
+          flower(Offset(w * (i + .5) / 9, h - 8 * u), 9 * u, .6);
+        }
+      case 'rangoli':
+        final o = Offset(w / 2, h + 4 * u), turn = (1 - t.value) * .6;
+        for (final (ring, n, size, color) in const [(43.0, 18, 10.5, Color(0xFFE5487A)), (32.0, 14, 9.0, Color(0xFFFFB238)), (21.5, 10, 7.5, Color(0xFF3FC1A5)), (12.0, 8, 6.0, Color(0xFFFFF1C9))]) {
+          for (var k = 0; k < n; k++) {
+            c.save();
+            c.translate(o.dx, o.dy);
+            c.rotate(k * 2 * pi / n + turn * (n.isEven && ring > 30 ? 1 : -1));
+            drop(Offset(0, -ring * u + 4 * u), size * u, color.withValues(alpha: .85));
+            c.drawCircle(Offset(0, -(ring + 8) * u), 1.3 * u, p..color = Colors.white.withValues(alpha: .7));
+            c.restore();
+          }
+        }
+        c.drawCircle(o, 6 * u, p..color = const Color(0xFFE5487A));
+        for (var i = 0; i < 14; i++) {
+          c.drawCircle(edge(i), 1.8 * u, p..color = [ink, const Color(0xFFE5487A), const Color(0xFF3FC1A5)][i % 3].withValues(alpha: .7));
+        }
+      case 'ladi':
+        stars(14);
+        const colors = [Color(0xFFFF6B6B), Color(0xFFFFD93D), Color(0xFF6BCB77), Color(0xFF4DA8FF), Color(0xFFFF8AD8)];
+        for (final (row, top, deep) in const [(0, 4.0, 20.0), (1, 190.0, 12.0)]) {
+          final y0 = row == 0 ? top * u : h - 34 * u, wire = Path()..moveTo(0, y0);
+          for (var i = 0; i < 3; i++) {
+            wire.quadraticBezierTo(w * (i + .5) / 3, y0 + deep * 2 * u, w * (i + 1) / 3, y0);
+          }
+          c.drawPath(wire, Paint()..color = Colors.white.withValues(alpha: .35)..style = PaintingStyle.stroke..strokeWidth = 1.2 * u);
+          for (var i = 0; i < 15; i++) {
+            final f = (i % 5 + .5) / 5, q = Offset(w * (i ~/ 5 + f) / 3, y0 + 4 * deep * u * f * (1 - f) + 5 * u), col = colors[(i + row) % 5];
+            c.drawCircle(q, 11 * u * beat(i), Paint()..shader = RadialGradient(colors: [col.withValues(alpha: .6), col.withValues(alpha: 0)]).createShader(Rect.fromCircle(center: q, radius: 11 * u)));
+            c.drawOval(Rect.fromCenter(center: q, width: 5.5 * u, height: 8 * u), p..color = col);
+          }
+        }
+      case 'patang':
+        for (var i = 0; i < 3; i++) {
+          c.drawOval(Rect.fromCenter(center: Offset(w * (.2 + i * .33), h * (.93 - (i % 2) * .05)), width: 92 * u, height: 26 * u), p..color = Colors.white.withValues(alpha: .16));
+        }
+        for (final (i, x, y, z, col, two) in const [(0, .13, .15, 17.0, Color(0xFFFF5D5D), Color(0xFFFFD166)), (1, .87, .24, 20.0, Color(0xFFFFC233), Color(0xFFE5487A)), (2, .09, .8, 12.0, Color(0xFF58D68D), Color(0xFFFFFFFF)), (3, .92, .76, 13.0, Color(0xFFFF8AD8), Color(0xFF5B3FA0))]) {
+          final o = Offset(w * x, h * y + sin(t.value * 8 + i * 2) * 5 * u), s0 = z * u;
+          c.save();
+          c.translate(o.dx, o.dy);
+          c.rotate(.35 * (i.isEven ? 1 : -1) + sin(t.value * 7 + i) * .08);
+          c.drawPath(Path()..moveTo(0, -s0)..lineTo(s0 * .8, 0)..lineTo(0, s0)..lineTo(-s0 * .8, 0)..close(), p..color = col);
+          c.drawPath(Path()..moveTo(0, -s0)..lineTo(s0 * .8, 0)..lineTo(0, s0)..close(), p..color = two);
+          c.drawPath(Path()..moveTo(0, s0 * .9)..lineTo(s0 * .3, s0 * 1.4)..lineTo(-s0 * .3, s0 * 1.4)..close(), p..color = col);
+          c.drawPath(Path()..moveTo(0, s0 * 1.4)..quadraticBezierTo(s0, s0 * 2, 0, s0 * 3), Paint()..color = Colors.white.withValues(alpha: .6)..style = PaintingStyle.stroke..strokeWidth = u);
+          c.restore();
+        }
+      case 'barf':
+        for (var i = 0; i < 40; i++) {
+          final y = (r.nextDouble() + t.value * .25) % 1;
+          c.drawCircle(Offset(r.nextDouble() * w, y * h), (1 + r.nextDouble() * 1.6) * u, p..color = Colors.white.withValues(alpha: .5));
+        }
+        for (var i = 0; i < 6; i++) {
+          final o = Offset(w * const [.12, .3, .86, .95, .05, .7][i], h * const [.12, .25, .1, .3, .36, .22][i]), z = (7 + r.nextDouble() * 5) * u;
+          for (var k = 0; k < 6; k++) {
+            final d = k * pi / 3 + t.value, line = Paint()..color = Colors.white.withValues(alpha: .6)..strokeWidth = 1.3 * u..strokeCap = StrokeCap.round, tip = o + Offset.fromDirection(d, z), mid = o + Offset.fromDirection(d, z * .6);
+            c.drawLine(o, tip, line);
+            c.drawLine(mid, mid + Offset.fromDirection(d + .8, z * .35), line);
+            c.drawLine(mid, mid + Offset.fromDirection(d - .8, z * .35), line);
+          }
+        }
+        c.drawOval(Rect.fromCenter(center: Offset(w * .2, h + 8 * u), width: w * .9, height: 52 * u), p..color = Colors.white.withValues(alpha: .75));
+        c.drawOval(Rect.fromCenter(center: Offset(w * .8, h + 12 * u), width: w, height: 58 * u), p..color = Colors.white.withValues(alpha: .9));
+      case 'sona':
+        final line = Paint()..color = ink..style = PaintingStyle.stroke..strokeWidth = 1.6 * u, box = Rect.fromLTWH(8 * u, 8 * u, w - 16 * u, h - 16 * u);
+        c.drawRRect(RRect.fromRectAndRadius(box, Radius.circular(14 * u)), line);
+        c.drawRRect(RRect.fromRectAndRadius(box.deflate(5 * u), Radius.circular(10 * u)), line..strokeWidth = .7 * u);
+        for (final q in [box.topLeft, box.topRight, box.bottomLeft, box.bottomRight]) {
+          final o = Offset.lerp(q, box.center, .07)!;
+          for (var k = 0; k < 8; k++) {
+            c.save();
+            c.translate(o.dx, o.dy);
+            c.rotate(k * pi / 4);
+            drop(Offset(0, -7 * u), 6 * u, ink.withValues(alpha: .9));
+            c.restore();
+          }
+          c.drawCircle(o, 2.6 * u, p..color = const Color(0xFF0F3A33));
+        }
+        for (var i = 0; i < 12; i++) {
+          c.drawCircle(edge(i), 1.1 * u, p..color = ink.withValues(alpha: .7 * beat(i)));
+        }
       default: // flowers
         for (var i = 0; i < 9; i++) {
           flower(edge(i), (6 + r.nextDouble() * 6) * u * beat(i), .32);
@@ -217,8 +338,9 @@ class FestDay extends StatefulWidget {
 }
 
 class _FestDayState extends State<FestDay> {
-  final c = TextEditingController();
+  late final c = Draft(context.appNow, 'fest-${widget.id}');
   int line = 0;
+  String? design;
   @override
   void initState() {
     super.initState();
@@ -238,14 +360,37 @@ class _FestDayState extends State<FestDay> {
     final own = c.text.trim(), text = own.isNotEmpty ? own : e.wishes.isEmpty ? e.title.get(a.hindi) : e.wishes[line % e.wishes.length].get(a.hindi);
     return SubPage(e.title.get(a.hindi), [
       if (day != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text('${daysTo(a, day)}, ${festDate(a, day)}', style: context.text.titleMedium)),
-      FestArt(e, text: text),
-      const SizedBox(height: 12),
-      if (e.wishes.length > 1) Center(child: TextButton.icon(onPressed: () => setState(() {
-        c.clear();
-        line++;
-      }), icon: const Icon(Icons.refresh), label: Text(a.tr('Doosri line', 'Another line')))),
+      FestArt(e, text: text, design: design, key: ValueKey(design)),
+      Heading(a.tr('Card ka design', 'Card design')),
+      SizedBox(height: 104, child: ListView(scrollDirection: Axis.horizontal, children: [
+        for (final k in {if (festDesigns.containsKey(e.look)) e.look, ...festDesigns.keys})
+          Padding(padding: const EdgeInsets.only(right: 10), child: Semantics(button: true, selected: (design ?? e.look) == k, label: a.tr(festDesigns[k]!.$1, festDesigns[k]!.$2), excludeSemantics: true, child: GestureDetector(
+            key: ValueKey('design-$k'), onTap: () => setState(() => design = k),
+            child: Container(
+              width: 76, clipBehavior: Clip.antiAlias, foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: (design ?? e.look) == k ? context.pal.haldi : Colors.transparent, width: 4)),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_looks[k]!.$1, _looks[k]!.$2])),
+              child: CustomPaint(painter: _FestPainter(const AlwaysStoppedAnimation(1), k, _looks[k]!.$3), child: Center(child: Text(e.emoji, textScaler: TextScaler.noScaling, style: const TextStyle(fontSize: 22)))),
+            ),
+          ))),
+      ])),
+      Heading(a.tr('Line chuno', 'Pick a line')),
+      if (e.wishes.isNotEmpty) Rows([
+        for (final (i, x) in e.wishes.indexed)
+          ListTile(
+            dense: true, selected: own.isEmpty && i == line % e.wishes.length, leading: Icon(own.isEmpty && i == line % e.wishes.length ? Icons.check_circle : Icons.circle_outlined, size: 20),
+            title: Text(x.get(a.hindi), style: context.text.bodyLarge), onTap: () {
+              c.clear();
+              setState(() => line = i);
+            },
+          ),
+      ]),
       TextField(controller: c, maxLength: 160, minLines: 1, maxLines: 4, decoration: InputDecoration(labelText: a.tr('Ya apne shabdon me', 'Or in your own words'))),
-      Doing(a.paired ? a.tr('${a.partner} ko wish bhejo', 'Send the wish to ${a.partner}') : a.tr('Wish bhejo', 'Send the wish'), () => a.paired ? sendNow(context, 'fest', text, {'e': e.id}) : context.sheet(SendSheet(text: text))),
+      Doing(a.paired ? a.tr('${a.partner} ko wish bhejo', 'Send the wish to ${a.partner}') : a.tr('Wish bhejo', 'Send the wish'), () async {
+        if (!a.paired) return context.sheet(SendSheet(text: text)).ignore();
+        final v = design;
+        c.clear();
+        await sendNow(context, 'fest', text, {'e': e.id, 'v': ?v});
+      }),
       const SizedBox(height: 10),
       Heading(a.tr('Saath me kya karein', 'Do it together')),
       Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -269,7 +414,7 @@ class FestCardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.app, e = a.festival(x['e'] as String?);
     return SubPage('', [
-      FestArt(e, text: x['x'], from: x['out'] == true ? a.name : a.partner),
+      FestArt(e, text: x['x'], design: x['v'], from: x['out'] == true ? a.name : a.partner),
       const SizedBox(height: 18),
       if (e != null) Doing(x['out'] == true ? a.tr('Is din ke idea dekho', 'See ideas for this day') : a.tr('Wapas wish karo', 'Wish them back'), () async => context.go(FestDay(e.id)).ignore()),
     ]);

@@ -83,6 +83,12 @@ class MainActivity : FlutterFragmentActivity() {
                 "intoFolder" -> work(result) { intoFolder(Uri.parse(s("tree")), File(s("path")), s("name"), call.argument<List<String>>("old")!!) }
                 "gallery" -> work(result) { toGallery(File(s("path")), s("name"), s("mime")) }
                 "phone" -> result.success("${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}, Android ${android.os.Build.VERSION.RELEASE}")
+                // An app from the Play Store is updated there, and only there.
+                "store" -> result.success(try {
+                    val by = if (android.os.Build.VERSION.SDK_INT >= 30) packageManager.getInstallSourceInfo(packageName).installingPackageName
+                    else @Suppress("DEPRECATION") packageManager.getInstallerPackageName(packageName)
+                    by == "com.android.vending"
+                } catch (_: Exception) { false })
                 "open" -> result.success(try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s("url")))); true } catch (_: Exception) { false })
                 // Emoji newer than the phone would show as empty boxes.
                 "glyphs" -> work(result) { val p = Paint(); (call.arguments as List<*>).filter { !p.hasGlyph(it as String) } }

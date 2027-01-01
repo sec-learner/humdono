@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'dart:ui' show Color, Offset;
+import 'package:humdono/core/marks.dart';
 import 'package:humdono/core/movie.dart';
 import 'package:humdono/core/photo.dart';
 import 'package:image/image.dart' as img;
@@ -965,6 +967,19 @@ void main() {
       expect(w.map('cloud')['err'], null);
     });
 
+    test('marks lie over the look, stay under the frame, and move with the photo', () async {
+      final r = Raster(Uint8List.fromList([for (var i = 0; i < 200 * 160 * 4; i++) i % 4 == 3 ? 255 : 128]), 200, 160);
+      final m = Stroke(Pen.pencil, const Color(0xFFFF0000), .1, const Offset(.2, .5))..at.addAll([const Offset(.5, .5), const Offset(.8, .5)]);
+      final ink = await inkOf([m], 200, 160);
+      expect(await inkOf([], 200, 160), null);
+      bool red(img.Image i, num x, num y) => i.getPixel(x.toInt(), y.toInt()).r > 180 && i.getPixel(x.toInt(), y.toInt()).g < 90;
+      final bw = img.decodeJpg((await makePhoto(r, look: 'bw', ink: ink)).data)!;
+      expect([red(bw, 100, 80), red(bw, 100, 20), red(bw, 10, 80)], [true, false, false]);
+      final mov = Movie.read((await makePhoto(r, motion: 'hearts', side: 120, ink: ink)).data)!, f = img.decodeJpg(mov.frames.first)!;
+      expect(red(f, f.width / 2, f.height / 2), true);
+      final framed = await makePhoto(r, frame: 'polaroid', ink: ink);
+      expect(framed.w > 200, true);
+    });
     test('every look, motion and frame gives a real picture', () async {
       final r = Raster(Uint8List.fromList([for (var i = 0; i < 90 * 70; i++) ...[i % 256, i * 3 % 256, i ~/ 90 * 3, 255]]), 90, 70);
       for (final (l, m, f) in [for (final l in looks) (l, 'none', 'none'), for (final m in motions) ('cartoon', m, 'none'), for (final f in frames) ('none', 'hearts', f)]) {

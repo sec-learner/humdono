@@ -28,9 +28,19 @@ class AboutMePage extends StatefulWidget {
 }
 
 class _AboutMePageState extends State<AboutMePage> {
-  late final f = {for (final k in aboutFields.keys) k: TextEditingController(text: context.appNow.map('about')[k] ?? '')};
+  late final f = {for (final k in aboutFields.keys) k: TextEditingController(text: context.appNow.formOf('about')[k] ?? '')};
+  late final AppState app = context.appNow;
+  J get _filled => {for (final e in f.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim()};
+  @override
+  void initState() {
+    super.initState();
+    f;
+    app;
+  }
+
   @override
   void dispose() {
+    app.leaveForm('about', {for (final e in f.entries) e.key: e.value.text.trim()});
     for (final c in f.values) {
       c.dispose();
     }
@@ -47,8 +57,9 @@ class _AboutMePageState extends State<AboutMePage> {
       for (final k in aboutFields.keys)
         if (k != 'pain' || a.periodOn) TextField(controller: f[k], maxLength: 160, minLines: 1, maxLines: 4, decoration: InputDecoration(labelText: l[k], counterText: '')).spaced,
       Doing(a.tr('Save karo', 'Save'), () async {
-        final v = {for (final e in f.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim()};
+        final v = _filled;
         await a.put({'about': v.isEmpty ? null : v});
+        a.leaveForm('about', v);
         if (!context.mounted) return;
         if (a.paired && !a.shares('about') && v.isNotEmpty) {
           if (await context.sure(a.tr('${a.partner} ko dikhayein?', 'Show ${a.partner}?'), a.tr('Save ho gaya. Abhi ye sirf aapko dikhta hai. Kabhi bhi band kar sakte ho.', 'Saved. Only you can see it right now. You can turn it off any time.'), a.tr('Dikhao', 'Show'))) await a.share('about', true);

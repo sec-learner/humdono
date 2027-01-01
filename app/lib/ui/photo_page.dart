@@ -5,11 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import '../app_state.dart';
 import '../core/dates.dart';
+import '../core/marks.dart';
 import '../core/movie.dart';
 import '../core/photo.dart';
 import '../services/files.dart';
 import 'kit.dart';
 import 'labels.dart';
+import 'mark_page.dart';
 import 'premium_page.dart';
 
 const Lab lookNames = {
@@ -79,6 +81,7 @@ class _StudioPageState extends State<StudioPage> {
   int part = 0, _turn = 0;
   Made? seen;
   final small = <String, Uint8List>{};
+  final marks = <Stroke>[];
   bool get many => widget.files.length > 1;
   @override
   void initState() {
@@ -118,7 +121,19 @@ class _StudioPageState extends State<StudioPage> {
   }
 
   /// The preview is smaller, so that it comes at once.
-  Future<Made> _made({bool full = false}) => many ? makeShow(all!) : makePhoto(full ? all!.first : shrink(all!.first, 720), look: look, motion: motion, frame: frame, side: full ? 620 : 380);
+  Future<Made> _made({bool full = false}) async {
+    if (many) return makeShow(all!);
+    final r = full ? all!.first : shrink(all!.first, 720);
+    return makePhoto(r, look: look, motion: motion, frame: frame, side: full ? 620 : 380, ink: await inkOf(marks, r.w, r.h));
+  }
+
+  Future<void> _draw() async {
+    final nav = Navigator.of(context), m = await makePhoto(shrink(all!.first, 1080), look: look);
+    if (!mounted) return;
+    await nav.push(MaterialPageRoute<void>(builder: (_) => MarkPage(m, marks)));
+    if (mounted) _set(() {});
+  }
+
   Future<void> _show() async {
     final me = ++_turn, m = await _made();
     if (mounted && me == _turn) setState(() => seen = m);
@@ -166,6 +181,7 @@ class _StudioPageState extends State<StudioPage> {
                   ? const CircularProgressIndicator()
                   : Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: softShadow(context)), clipBehavior: Clip.antiAlias, child: Image(image: picOf(m.data), gaplessPlayback: true, fit: BoxFit.contain, filterQuality: FilterQuality.medium, semanticLabel: a.tr('Aapki photo', 'Your photo')))))),
               if (!many) ...[
+                FilledButton.tonalIcon(onPressed: all == null || sending ? null : () => _draw().ignore(), icon: const Icon(Icons.draw_outlined), label: Text(marks.isEmpty ? a.tr('Pencil se likho ya nishaan lagao', 'Draw or mark with a pencil') : a.tr('Nishaan badlo', 'Change the marks'))),
                 SizedBox(height: 40, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   for (final (i, t) in [a.tr('Roop', 'Look'), a.tr('Hilta hua', 'Motion'), a.tr('Frame', 'Frame')].indexed)
                     TextButton(onPressed: () {

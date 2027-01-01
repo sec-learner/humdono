@@ -51,7 +51,49 @@ const steps = 20;
 typedef Made = ({Uint8List data, String type, int w, int h, String thumb});
 
 /// The finished photo: JPEG, or a [Movie] of [side] dots when it moves.
-Future<Made> makePhoto(Raster r, {String look = 'none', String motion = 'none', String frame = 'none', int side = 620}) => compute(_make, (r, look, motion, frame, side));
+Future<Made> makePhoto(Raster r, {String look = 'none', String motion = 'none', String frame = 'none', int side = 620, Raster? ink}) => compute(_make, (r, look, motion, frame, side, ink));
+
+/// What was drawn on the photo: over its look, so that red stays red on a
+/// black and white one, and under its frame.
+Raster _inked(Raster r, Raster? ink) {
+  if (ink == null) return r;
+  final k = ink.w == r.w && ink.h == r.h ? ink : _clear(ink, r.w, r.h);
+  return _each(r, (i, x, y, p, at) {
+    final a = k.px[at + 3];
+    if (a == 0) return;
+    for (var c = 0; c < 3; c++) {
+      p[at + c] = (p[at + c] * (255 - a) + k.px[at + c] * a) ~/ 255;
+    }
+  });
+}
+
+/// Like [_scaled], for a sheet that is mostly see-through.
+Raster _clear(Raster r, int w, int h) {
+  final o = Raster.empty(w, h);
+  for (var y = 0; y < h; y++) {
+    final a = y * r.h ~/ h, b = max(a + 1, (y + 1) * r.h ~/ h);
+    for (var x = 0; x < w; x++) {
+      final c = x * r.w ~/ w, d = max(c + 1, (x + 1) * r.w ~/ w), q = (y * w + x) * 4;
+      var n = 0, all = 0, s0 = 0, s1 = 0, s2 = 0;
+      for (var j = a; j < b; j++) {
+        for (var i = c, p = (j * r.w + c) * 4; i < d; i++, p += 4) {
+          final v = r.px[p + 3];
+          s0 += r.px[p] * v;
+          s1 += r.px[p + 1] * v;
+          s2 += r.px[p + 2] * v;
+          all += v;
+          n++;
+        }
+      }
+      if (all == 0) continue;
+      o.px[q] = s0 ~/ all;
+      o.px[q + 1] = s1 ~/ all;
+      o.px[q + 2] = s2 ~/ all;
+      o.px[q + 3] = all ~/ n;
+    }
+  }
+  return o;
+}
 
 /// For other apps, which only know GIF.
 Future<Uint8List> toGif(Uint8List movie) => compute(_toGif, movie);
@@ -77,12 +119,12 @@ Future<Raster> lookOf(Raster r, String look, [String frame = 'none']) => compute
 Future<Made> makeShow(List<Raster> all) => compute(_show, all);
 
 Raster _look((Raster, String, String) a) => framed(styled(a.$1, a.$2), a.$3);
-Made _make((Raster, String, String, String, int) a) {
+Made _make((Raster, String, String, String, int, Raster?) a) {
   if (a.$3 == 'none') {
-    final r = _look((a.$1, a.$2, a.$4));
+    final r = framed(_inked(styled(a.$1, a.$2), a.$6), a.$4);
     return (data: _jpg(r, 82), type: 'jpg', w: r.w, h: r.h, thumb: _thumb(r));
   }
-  final base = styled(shrink(a.$1, a.$4 == 'none' ? a.$5 : a.$5 * 11 ~/ 12), a.$2), over = _Over(base.w, base.h, a.$4);
+  final base = _inked(styled(shrink(a.$1, a.$4 == 'none' ? a.$5 : a.$5 * 11 ~/ 12), a.$2), a.$6), over = _Over(base.w, base.h, a.$4);
   return _movie([for (var i = 0; i < steps; i++) over.on(moved(base, a.$3, i / steps))], List.filled(steps, 6), _thumb(over.on(base)));
 }
 

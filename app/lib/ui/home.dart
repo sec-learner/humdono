@@ -69,6 +69,7 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed) _open();
     if (s == AppLifecycleState.paused) app.listen(false);
+    if (s == AppLifecycleState.paused || s == AppLifecycleState.inactive) app.saveDrafts().ignore();
   }
 
   void _chat() {

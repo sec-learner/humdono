@@ -29,7 +29,12 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
-  final c = TextEditingController(), scroll = ScrollController(), focus = FocusNode();
+  late final c = Draft(context.appNow, 'chat');
+  late final AppState app = context.appNow;
+  final scroll = ScrollController(), focus = FocusNode();
+  final _built = <String, BuildContext>{}; // the messages that are laid out now
+  String? _lit;
+  int _flash = 0;
   bool emoji = false;
   String? _last; // the newest message seen so far
   Uint8List? _own;
@@ -39,16 +44,70 @@ class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     c.addListener(() => setState(() {}));
+    app.goTo.addListener(_goTo);
+    app.replyTo.addListener(_answer);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _goTo());
+    if (app.writeNow) _answer();
     focus.addListener(() => focus.hasFocus && emoji ? setState(() => emoji = false) : null);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    app.goTo.removeListener(_goTo);
+    app.replyTo.removeListener(_answer);
     c.dispose();
     scroll.dispose();
     focus.dispose();
     super.dispose();
+  }
+
+  /// Choosing a message to answer means wanting to write, so the keyboard
+  /// opens. It is asked for by itself too: a field that still has the focus
+  /// does not bring back a keyboard that was put away.
+  void _answer() {
+    if (app.replyTo.value == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      app.writeNow = false;
+      focus.requestFocus();
+      SystemChannels.textInput.invokeMethod<void>('TextInput.show').ignore();
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  void _goTo() {
+    final id = app.goTo.value;
+    if (!mounted || id == null) return;
+    app.goTo.value = null;
+    _jump(id).ignore();
+  }
+
+  /// Goes to a message and lights it up. Far ones have no place yet, so the
+  /// list is moved by a good guess until the message is there.
+  Future<void> _jump(String id) async {
+    final l = app.timeline, re = app.loveOf(id), want = l.any((x) => x['id'] == id) ? id : re?['re'];
+    final i = l.indexWhere((x) => x['id'] == want);
+    if (i < 0 || !scroll.hasClients) return context.say(app.tr('Wo message ab yahan nahi hai.', 'That message is no longer here.'));
+    final place = {for (final (k, x) in l.indexed) x['id'] as String: l.length - 1 - k}, n = l.length - 1 - i;
+    for (var step = 0; step < 90 && !_built.containsKey(want); step++) {
+      final here = [for (final k in _built.keys) ?place[k]]..sort(), p = scroll.position;
+      if (here.isEmpty) break;
+      final each = (p.viewportDimension + 500) / here.length, off = n > here.last ? n - here.last : n - here.first;
+      final by = (off * each).clamp(-p.viewportDimension * 15, p.viewportDimension * 15), least = p.viewportDimension * .6;
+      final to = (p.pixels + (by.abs() < least ? least * by.sign : by)).clamp(p.minScrollExtent, p.maxScrollExtent);
+      if (to == p.pixels) break;
+      scroll.jumpTo(to);
+      await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !scroll.hasClients) return;
+    }
+    final at = _built[want];
+    if (at == null || !at.mounted) return;
+    setState(() {
+      _lit = want;
+      _flash++;
+    });
+    await Scrollable.ensureVisible(at, alignment: .5, duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 300), curve: Curves.easeOut);
   }
 
   void _add(String e) {
@@ -151,22 +210,30 @@ class _ChatPageState extends State<ChatPage> with WidgetsBindingObserver {
                 ? const _NotPaired()
                 : l.isEmpty
                 ? Center(child: SingleChildScrollView(padding: const EdgeInsets.all(28), child: Column(children: [const Mark(size: 64), const SizedBox(height: 18), Text(a.tr('Pehla message bhejo. Yahan sab jama rahega.', 'Send the first message. Everything is kept here.'), textAlign: TextAlign.center, style: context.text.bodyLarge)])))
-                : ListView.builder(
+                : Stack(children: [Positioned.fill(child: ListView.builder(
                     controller: scroll, reverse: true, padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), itemCount: l.length,
                     itemBuilder: (context, n) {
                       final i = l.length - 1 - n, x = l[i], day = _day(x), first = i == 0 || _day(l[i - 1]) != day;
                       bool joined(J a, J b) => a['out'] == b['out'] && ((a['at'] as int) - (b['at'] as int)).abs() < 180000;
-                      return Column(key: ValueKey('${x['k']}${x['id']}${x['out']}'), children: [
+                      return _Spot(x['id'], _built, key: ValueKey('${x['k']}${x['id']}${x['out']}'), lit: x['id'] == _lit ? _flash : 0, child: Column(children: [
                         if (first) Container(margin: const EdgeInsets.symmetric(vertical: 12), padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4), decoration: BoxDecoration(color: p.card.withValues(alpha: .88), borderRadius: BorderRadius.circular(14)), child: Text(day == a.today ? a.tr('Aaj', 'Today') : day == a.today - 1 ? a.tr('Kal', 'Yesterday') : '${weekdayName(weekdayOf(day), a.en)}, ${shortDate(day)}', style: context.text.bodySmall)),
                         _Arrive(fresh: x['id'] == _last && DateTime.now().millisecondsSinceEpoch - (x['got'] ?? x['at'] as int) < 4000, mine: x['out'] == true, child: _Swipe(x, child: Bubble(x, tail: i == l.length - 1 || !joined(l[i + 1], x)))),
-                      ]);
-                    }),
+                      ]));
+                    })),
+                    Positioned(right: 12, bottom: 10, child: ListenableBuilder(listenable: scroll, builder: (context, _) {
+                      final up = scroll.hasClients && scroll.position.hasPixels && scroll.offset > 500;
+                      return !up ? const SizedBox.shrink() : IconButton.filled(
+                        tooltip: a.tr('Sabse naye message par jao', 'Go to the newest message'), style: IconButton.styleFrom(backgroundColor: p.card, foregroundColor: p.ink, elevation: 3, shadowColor: Colors.black),
+                        icon: const Icon(Icons.keyboard_double_arrow_down), onPressed: () => scroll.jumpTo(0),
+                      );
+                    })),
+                  ]),
           ),
           if (a.paired) ...[
             if (re != null) Container(
               margin: const EdgeInsets.fromLTRB(12, 0, 12, 0), padding: const EdgeInsets.only(left: 12), decoration: BoxDecoration(color: p.soft, borderRadius: BorderRadius.circular(12)),
               child: Row(children: [
-                Expanded(child: Text('${re['out'] == true ? a.tr('Aap', 'You') : a.partner}: ${brief(a, re)}', maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Expanded(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => a.showMessage(re['id']), child: Text('${re['out'] == true ? a.tr('Aap', 'You') : a.partner}: ${brief(a, re)}', maxLines: 1, overflow: TextOverflow.ellipsis))),
                 IconButton(tooltip: a.tr('Jawab band karo', 'Stop replying'), icon: const Icon(Icons.close, size: 20), onPressed: () => a.replyTo.value = null),
               ]),
             ),
@@ -233,7 +300,13 @@ class _ChatSearchState extends State<ChatSearch> {
       body: SafeArea(child: l.isEmpty
           ? Center(child: Text(q.length < 2 ? a.tr('Kam se kam do akshar likho', 'Type at least two letters') : a.tr('Kuch nahi mila', 'Nothing found')))
           : ListView.builder(padding: const EdgeInsets.all(12), itemCount: l.length, itemBuilder: (_, i) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('${shortDate(l[i]['d'])} ${dateOf(l[i]['d']).year}', textAlign: l[i]['out'] == true ? TextAlign.right : TextAlign.left, style: context.text.bodySmall),
+              Align(alignment: l[i]['out'] == true ? Alignment.centerRight : Alignment.centerLeft, child: TextButton.icon(
+                onPressed: () {
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                  a.showMessage(l[i]['id']);
+                },
+                icon: const Icon(Icons.my_location, size: 17), label: Text('${shortDate(l[i]['d'])} ${dateOf(l[i]['d']).year}, ${a.tr('chat me dikhao', 'show in chat')}'),
+              )),
               Bubble(l[i], key: ValueKey('${l[i]['k']}${l[i]['id']}')),
             ]))),
     );
@@ -262,6 +335,64 @@ class _NotPaired extends StatelessWidget {
       const SizedBox(height: 22),
       Doing(a.inviting ? a.tr('Link dobara dekho', 'See the link again') : a.tr('${a.partner} ko jodo', 'Connect ${a.partner}'), () async => context.go(const PairPage()).ignore()),
     ])));
+  }
+}
+
+/// Knows where a message is on the screen, and lights it up once it was sought.
+class _Spot extends StatefulWidget {
+  final String id;
+  final Map<String, BuildContext> built;
+  final int lit;
+  final Widget child;
+  const _Spot(this.id, this.built, {super.key, required this.lit, required this.child});
+  @override
+  State<_Spot> createState() => _SpotState();
+}
+
+class _SpotState extends State<_Spot> {
+  @override
+  void initState() {
+    super.initState();
+    widget.built[widget.id] = context;
+  }
+
+  @override
+  void dispose() {
+    if (widget.built[widget.id] == context) widget.built.remove(widget.id);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        if (widget.lit > 0) Positioned.fill(child: TweenAnimationBuilder<double>(
+          key: ValueKey(widget.lit), tween: Tween(begin: 1, end: 0), duration: const Duration(milliseconds: 2200), curve: Curves.easeIn,
+          builder: (context, v, _) => DecoratedBox(decoration: BoxDecoration(color: context.pal.haldi.withValues(alpha: .5 * v), borderRadius: BorderRadius.circular(16))),
+        )),
+        SizedBox(width: double.infinity, child: widget.child),
+      ]);
+}
+
+/// The message that was answered. A tap goes to it.
+class _Quote extends StatelessWidget {
+  final J x;
+  final Color ink, back;
+  const _Quote(this.x, {required this.ink, required this.back});
+  @override
+  Widget build(BuildContext context) {
+    final a = context.app, mine = x['out'] == true;
+    return Semantics(button: true, hint: a.tr('Us message par jao', 'Go to that message'), child: GestureDetector(
+      onTap: () {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+        a.showMessage(x['id']);
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6), clipBehavior: Clip.antiAlias, decoration: BoxDecoration(color: back, borderRadius: BorderRadius.circular(9)),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(9, 6, 12, 6), decoration: BoxDecoration(border: Border(left: BorderSide(color: mine == a.wife ? context.pal.her : context.pal.him, width: 4))),
+          child: Text('${mine ? a.tr('Aap', 'You') : a.partner}: ${brief(a, x)}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: ink, fontSize: 14)),
+        ),
+      ),
+    ));
   }
 }
 
@@ -349,7 +480,7 @@ class _BubbleState extends State<Bubble> {
             const SizedBox(height: 3), pill,
           ])
         : k == 'fest'
-        ? Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [SizedBox(width: 236, child: FestArt(a.festival(x['e']), text: x['x'], still: true)), const SizedBox(height: 3), pill])
+        ? Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [SizedBox(width: 236, child: FestArt(a.festival(x['e']), text: x['x'], design: x['v'], still: true)), const SizedBox(height: 3), pill])
         : sticker != null
         ? Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [ClipRRect(borderRadius: BorderRadius.circular(18), child: StickerArt(sticker, text: x['x'], size: 170)), const SizedBox(height: 3), pill])
         : Container(
@@ -357,7 +488,7 @@ class _BubbleState extends State<Bubble> {
             // Lit from above, like everything else in the app.
             decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: mine ? [light, p.neel, p.neel] : [p.card, p.card, Color.lerp(p.card, a.wife ? p.him : p.her, .07)!]), border: Border.all(color: mine ? Colors.white.withValues(alpha: .10) : p.line), boxShadow: softShadow(context), borderRadius: BorderRadius.circular(20).copyWith(bottomRight: mine && widget.tail ? const Radius.circular(5) : null, bottomLeft: !mine && widget.tail ? const Radius.circular(5) : null)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (quoted != null) Container(margin: const EdgeInsets.only(bottom: 6), padding: const EdgeInsets.fromLTRB(10, 5, 10, 5), decoration: BoxDecoration(color: ink.withValues(alpha: .09), borderRadius: BorderRadius.circular(9)), child: Text('${quoted['out'] == true ? a.tr('Aap', 'You') : a.partner}: ${brief(a, quoted)}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: dim, fontSize: 14))),
+              if (quoted != null) _Quote(quoted, ink: dim, back: ink.withValues(alpha: .09)),
               if (pics.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8, top: 3), child: Row(children: [for (final w in pics) Expanded(child: Padding(padding: const EdgeInsets.only(right: 5), child: ClipRRect(borderRadius: BorderRadius.circular(11), child: AspectRatio(aspectRatio: pics.length == 1 ? 1.7 : 1, child: WishPic(w)))))])),
               ...switch (k) {
                 'coupon' => [small(x['u'] == null ? 'Love coupon' : a.tr('Coupon, ${shortDate(x['u'])} ko istemal hua', 'Coupon, used on ${shortDate(x['u'])}'), Icons.confirmation_number_outlined)],
@@ -404,7 +535,8 @@ class _BubbleState extends State<Bubble> {
                 default: openLove(context, x);
               }
             },
-            onLongPress: a.sealed(x) && !mine ? null : () => context.sheet(ActSheet(x)), child: box,
+            onLongPress: a.sealed(x) && !mine ? null : () => context.sheet(ActSheet(x)),
+            child: bare && quoted != null ? Column(crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [_Quote(quoted, ink: p.ink, back: p.card.withValues(alpha: .9)), box]) : box,
           )),
           if (!mine && answers != null && x['r'] == null && x['d'] >= a.today - 1)
             Padding(padding: const EdgeInsets.only(top: 6), child: Wrap(spacing: 6, runSpacing: 6, children: [

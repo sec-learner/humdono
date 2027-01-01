@@ -10,9 +10,19 @@ class InfoPage extends StatefulWidget {
 }
 
 class _InfoPageState extends State<InfoPage> {
-  late final f = {for (final k in infoFields.keys) k: TextEditingController(text: context.appNow.map('info')[k] ?? '')};
+  late final f = {for (final k in infoFields.keys) k: TextEditingController(text: context.appNow.formOf('info')[k] ?? '')};
+  late final app = context.appNow;
+  Map<String, dynamic> get _filled => {for (final e in f.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim()};
+  @override
+  void initState() {
+    super.initState();
+    f;
+    app;
+  }
+
   @override
   void dispose() {
+    app.leaveForm('info', {for (final e in f.entries) e.key: e.value.text.trim()});
     for (final c in f.values) {
       c.dispose();
     }
@@ -35,8 +45,9 @@ class _InfoPageState extends State<InfoPage> {
       for (final k in infoFields.keys) TextField(controller: f[k], maxLength: 100, decoration: InputDecoration(labelText: l[k])),
       if (a.paired) Rows([SwitchListTile(title: Text(a.tr('${a.partner} ko dikhao', 'Show ${a.partner}')), value: a.shares('info'), onChanged: (v) => a.share('info', v))]),
       Doing(a.tr('Save karo', 'Save'), () async {
-        final v = {for (final e in f.entries) if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim()};
+        final v = _filled;
         await a.put({'info': v.isEmpty ? null : v});
+        a.leaveForm('info', v);
         if (context.mounted) context.say(a.tr('Save ho gaya.', 'Saved.'));
       }),
     ]);

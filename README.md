@@ -66,7 +66,9 @@ cd app && flutter test   # asli server ke saath: SERVER=http://127.0.0.1:8080 fl
 
 ## Content ke naye hisse
 
-`question` (roz ka sawaal), `idea` (date aur gift), `event` (tyohaar). 63 tyohaar aur khaas din hain, wish ki lines aur saath karne ke idea ke saath (`ui/fest_page.dart`). Diwali jaise din ki date har saal badalti hai: admin me “Same date every year” off rakho, agli date daalo, aur neeche aage ke saal ki dates. 2031 tak ki dates bhari hui hain (panchang ke hisaab se nikaali, Eid chaand par ek din badal sakti hai). Aage ke saal ki dates 2031 se pehle admin me jodni hongi.
+`question` (roz ka sawaal), `idea` (date aur gift), `event` (tyohaar). 63 tyohaar aur khaas din hain, wish ki 479 lines aur saath karne ke idea ke saath, aur card ke 16 design jo kisi bhi din par lag sakte hain (`festDesigns` in `ui/fest_page.dart`; chuna hua design message ke `v` me jaata hai, purane app me us din ka apna design dikhta hai). Diwali jaise din ki date har saal badalti hai: admin me “Same date every year” off rakho, agli date daalo, aur neeche aage ke saal ki dates. 2031 tak ki dates bhari hui hain (panchang ke hisaab se nikaali, Eid chaand par ek din badal sakti hai). Aage ke saal ki dates 2031 se pehle admin me jodni hongi.
+
+**Chat aur likhna.** Jawab wale message me upar dikhne wala purana message dabao to chat wahin jaati hai (`AppState.showMessage`, `ChatPage._jump`). Message ko daayein kheencho to keyboard khulta hai. Jo likha par bheja nahi wo `AppState.drafts` me rehta hai: field banate waqt `TextEditingController` ki jagah `Draft(app, 'naam')` lagao. Photo par pencil: `core/marks.dart`, `ui/mark_page.dart`.
 
 `love` (pyar ke message aur coupon) aur `shayari`. Shayari me shayar ke dehant ka saal zaroori hai: 60 saal poore na hue hon to server save nahi karta. Apni likhi line ke liye saal 0 daalo. Text hamesha kisi chhapi kitaab se milao.
 

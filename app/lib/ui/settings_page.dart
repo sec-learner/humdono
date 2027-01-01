@@ -128,7 +128,7 @@ class FeedbackSheet extends StatefulWidget {
 }
 
 class _FeedbackSheetState extends State<FeedbackSheet> {
-  final c = TextEditingController();
+  late final c = Draft(context.appNow, 'feedback');
   late final mail = TextEditingController(text: context.appNow.email);
   String kind = 'bug';
   @override
@@ -156,6 +156,7 @@ class _FeedbackSheetState extends State<FeedbackSheet> {
         try {
           if (m.isNotEmpty && m != a.email) await a.setEmail(m);
           await a.sendFeedback(kind, c.text.trim(), named: m.isNotEmpty);
+          c.clear();
           if (!context.mounted) return;
           Navigator.pop(context);
           context.say(a.tr('Mil gaya. Shukriya.', 'Got it. Thank you.'));
